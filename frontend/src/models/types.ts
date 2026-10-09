@@ -1,0 +1,45 @@
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl?: string;
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
+export interface PaymentInfo {
+  cardNumber: string;
+  expirationDate: string;
+  cvvCode: string;
+  cardHolderName: string;
+}
+
+export interface ShippingInfo {
+  name: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface OrderLine {
+  productId: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderSummary {
+  lines: OrderLine[];
+  totalCost: number;
+}
+
+export interface OrderConfirmation {
+  confirmationNumber: string;
+  order: OrderSummary;
+}
