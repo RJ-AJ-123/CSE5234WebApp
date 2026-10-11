@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { CartItem, Product } from './types';
+import type { CartItem, OrderSummary, Product } from './types';
 
 export interface CartWidgetProps {
   cart: CartItem[];
@@ -14,8 +14,20 @@ export interface AppLayoutProps {
 
 export interface ProductListProps {
   products: Product[];
+  onAddToCart: (productId: string, quantity: number) => void;
 }
 
 export interface ProductCardProps {
   product: Product;
+  onAddToCart: (productId: string, quantity: number) => void;
+}
+
+export interface QuantityInputProps {
+  id: string;
+  value: number;
+  onChange: (next: number) => void;
+}
+
+export interface OrderItemsProps {
+  order: OrderSummary;
 }
