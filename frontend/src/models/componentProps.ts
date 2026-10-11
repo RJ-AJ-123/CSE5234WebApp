@@ -11,3 +11,11 @@ export interface CartWidgetProps {
 export interface AppLayoutProps {
   children: ReactNode;
 }
+
+export interface ProductListProps {
+  products: Product[];
+}
+
+export interface ProductCardProps {
+  product: Product;
+}
