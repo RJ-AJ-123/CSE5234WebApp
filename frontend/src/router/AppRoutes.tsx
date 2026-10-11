@@ -1,0 +1,22 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import PaymentEntryPage from '../pages/PaymentEntryPage';
+import PurchasePage from '../pages/PurchasePage';
+import ShippingEntryPage from '../pages/ShippingEntryPage';
+import ViewConfirmationPage from '../pages/ViewConfirmationPage';
+import ViewOrderPage from '../pages/ViewOrderPage';
+import { PATHS } from './paths';
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path={PATHS.purchase} element={<PurchasePage />} />
+      <Route path={PATHS.paymentEntry} element={<PaymentEntryPage />} />
+      <Route path={PATHS.shippingEntry} element={<ShippingEntryPage />} />
+      <Route path={PATHS.viewOrder} element={<ViewOrderPage />} />
+      <Route path={PATHS.viewConfirmation} element={<ViewConfirmationPage />} />
+      <Route path="*" element={<Navigate to={PATHS.purchase} replace />} />
+    </Routes>
+  );
+}
+
+export default AppRoutes;
