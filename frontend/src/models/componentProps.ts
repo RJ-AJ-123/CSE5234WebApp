@@ -1,11 +1,19 @@
 import type { ReactNode } from 'react';
-import type { CartItem, OrderSummary, Product } from './types';
+import type { OrderSummary, Product } from './types';
 
-export interface CartWidgetProps {
-  cart: CartItem[];
-  products: Product[];
+export interface CartTriggerProps {
+  itemCount: number;
+  isOpen: boolean;
+  onOpen: () => void;
+}
+
+export interface CartPanelProps {
+  order: OrderSummary;
+  isOpen: boolean;
   onSetQuantity: (productId: string, quantity: number) => void;
   onRemove: (productId: string) => void;
+  onClose: () => void;
+  onCheckout: () => void;
 }
 
 export interface AppLayoutProps {

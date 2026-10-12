@@ -1,0 +1,18 @@
+import type { CartTriggerProps } from '../../models/componentProps';
+
+function CartTrigger({ itemCount, isOpen, onOpen }: CartTriggerProps) {
+  return (
+    <button
+      className="cart-trigger"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="shopping-cart"
+      aria-expanded={isOpen}
+      onClick={onOpen}
+    >
+      <span aria-live="polite" aria-atomic="true">Cart ({itemCount})</span>
+    </button>
+  );
+}
+
+export default CartTrigger;
