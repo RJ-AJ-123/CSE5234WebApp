@@ -1,9 +1,10 @@
 import type { ProductListProps } from '../../models/componentProps';
+import '../../styles/products.css';
 import ProductCard from './ProductCard';
 
 function ProductList({ products, onAddToCart }: ProductListProps) {
   return (
-    <ul>
+    <ul className="product-grid" aria-label="Products">
       {products.map((product) => (
         <ProductCard
           key={product.id}

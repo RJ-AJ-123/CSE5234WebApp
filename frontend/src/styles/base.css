@@ -31,6 +31,12 @@ body {
   margin-inline: auto;
 }
 
+/* The storefront fills the viewport; checkout content keeps a readable width. */
+#root > main:not(.purchase-page) {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
 /* Texture sits behind content and cannot intercept pointer events. */
 body::before,
 .noise::before {

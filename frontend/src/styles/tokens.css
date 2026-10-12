@@ -45,9 +45,10 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-20: 5rem;
-  --page-max-width: 80rem;
+  --page-max-width: 100%;
+  --content-max-width: 80rem;
   --page-gutter-mobile: var(--space-4);
-  --page-gutter-desktop: var(--space-8);
+  --page-gutter-desktop: clamp(2rem, 4vw, 8rem);
   --section-gap-mobile: var(--space-12);
   --section-gap-desktop: var(--space-20);
   --grid-gap: var(--space-4);

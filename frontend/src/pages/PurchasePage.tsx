@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { LuArrowRight } from 'react-icons/lu';
 import ProductList from '../components/purchase/ProductList';
 import { useCheckout } from '../context/useCheckout';
 import { PRODUCTS } from '../data/products';
@@ -10,13 +11,24 @@ function PurchasePage() {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <main>
-      <h1>Purchase</h1>
+    <main className="purchase-page">
+      <header className="purchase-heading">
+        <div>
+          <p className="purchase-eyebrow">All products</p>
+          <h1>Purchase</h1>
+        </div>
+        <p className="purchase-product-count">{PRODUCTS.length} products</p>
+      </header>
       <ProductList products={PRODUCTS} onAddToCart={addToCart} />
-      <p>Items in cart: {itemCount}</p>
-      <div>
-        <button type="button" onClick={() => navigate(PATHS.paymentEntry)}>
+      <div className="purchase-checkout">
+        <p>Items in cart: <strong>{itemCount}</strong></p>
+        <button
+          className="purchase-next"
+          type="button"
+          onClick={() => navigate(PATHS.paymentEntry)}
+        >
           Next
+          <LuArrowRight aria-hidden="true" focusable="false" />
         </button>
       </div>
     </main>
