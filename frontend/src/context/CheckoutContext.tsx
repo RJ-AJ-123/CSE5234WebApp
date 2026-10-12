@@ -70,6 +70,7 @@ function CheckoutProvider({ children }: { children: ReactNode }) {
       confirmationNumber: 'CONF-0001',
       order: buildOrderSummary(cart, PRODUCTS),
     });
+    setCart([]);
   };
 
   const value: CheckoutContextValue = {
