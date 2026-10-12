@@ -1,0 +1,30 @@
+Brand asset generation record
+
+Tool: built-in image_gen (reference-image editing, transparent_background=true).
+Reference: the user's attached pixel star and stitched scarecrow image.
+Outputs: src/assets/brand/pixel-scarecrow.png and pixel-star.png.
+Both are 1254 x 1254 RGBA PNGs. Black artwork is preserved; only the
+surrounding background is transparent. The head's black cloth was checked
+against a light background. These assets are ready to import in later UI work;
+they have not yet been inserted into the navbar or product components.
+
+Final prompt: pixel-scarecrow.png
+
+Use case: precise-object-edit.
+Asset type: production PNG website mascot asset with actual transparent background.
+Reference image role: exact visual reference of the pixel scarecrow at RIGHT. Extract/reconstruct ONLY that same scarecrow, preserving its identity and recognizable design; omit the star at left entirely. Deliver ONE centered complete mascot, comfortable transparent margin on all sides, roughly square canvas, all body parts visible.
+CRITICAL USER CORRECTION: the head MUST INCLUDE ITS BLACK CLOTH PART. Make the entire head a complete opaque black fabric head/hood silhouette with a clearly visible substantial BLACK top cap/band above the white rectangular stitched face, and black fabric border around the face. Preserve the black angular top outline against transparency. Do NOT accidentally erase the black pixels when removing the original black background; black is part of the art. Transparent pixels belong only OUTSIDE the silhouette, not inside black fabric. The top right checkerboard stitched patch should still protrude from the black head and remain recognizable.
+Match reference: chunky black-and-white 8-bit rag doll/scarecrow, slightly tilted head, one black X eye, one black square eye with a tiny white square pupil, simple horizontal stitched black mouth, white thread fringe around the white face, squat black opaque body with white vertical stitching, short arms with white cross stitches, light checkerboard belly patch and checkerboard shoe/toe patches. All black limbs have a readable complete outer contour on a light page. Keep its quirky asymmetrical handcrafted punk/zine character.
+Rendering: flat crisp black/white pixel illustration, solid opaque black and white artwork, consistent square pixel grid and stair-step edges; no soft glow, no gray gradients, no paper texture, no lighting, no drop shadow. Preserve white stitches and checkerboard patches. Enough detail to be useful at both logo and decorative sizes, not overly intricate.
+Background: genuinely transparent alpha, NOT a solid black/white background and NOT a drawn checkerboard pattern behind the subject.
+Avoid: redesigning as a skeleton, adding spikes/hair/hats unrelated to the reference, extra objects, star, labels, text, product/UI, logos, cropping, washed-out or semitransparent black fabric. This is the finished standalone scarecrow PNG, not a mockup.
+
+Final prompt: pixel-star.png
+
+Use case: precise-object-edit.
+Asset type: production PNG website decoration with actual transparent background.
+Reference image role: exact visual reference of the four-point pixel STAR at LEFT. Extract/reconstruct ONLY that star as ONE standalone centered asset, no scarecrow, no other objects.
+Match: long vertical four-point twinkle star with shorter horizontal points, white filled central diamond, crisp stepped black outer border and small black-and-white checkerboard transition pixels where points meet the center. Preserve its narrow, angular, handmade 8-bit silhouette. Symmetrical upright axes, complete top/bottom/left/right tips, generous transparent margin.
+CRITICAL: all black pixels along the star border and points must remain fully opaque black; remove only background OUTSIDE the star silhouette. The original black background must not be mistaken for its black outline. White center fully opaque white. Actual transparent alpha outside, no drawn checkerboard background.
+Rendering: flat crisp regular square pixels, consistent staircase edges, only black and white opaque artwork, no gray shading, no glow, no blur, no texture, no shadow. Image will be used on a warm paper website background and must remain recognizable small.
+Deliver: one centered isolated star on roughly square transparent canvas. No text, UI, additional stars or mascot. This is the finished standalone star PNG, not a mockup.

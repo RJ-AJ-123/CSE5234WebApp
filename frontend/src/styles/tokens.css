@@ -1,0 +1,79 @@
+/* Punk / zine foundation. Component layouts are introduced separately.
+   Breakpoints: 640px / 768px / 1024px / 1280px.
+   Use literal values in @media queries; CSS variables cannot be used there. */
+:root {
+  --color-ink: #000000;
+  --color-paper: #f2efe6;
+  --color-white: #ffffff;
+  --color-primary: var(--color-ink);
+  --color-bg: var(--color-paper);
+  --color-surface: var(--color-white);
+  --color-text: #0a0a0a;
+  --color-muted: #525252;
+  --color-border: var(--color-ink);
+  --color-inverse: var(--color-white);
+  --color-error-bg: var(--color-ink);
+  --color-error-text: var(--color-white);
+  --color-success-bg: var(--color-white);
+  --color-success-text: var(--color-ink);
+  --color-backdrop: rgb(0 0 0 / 45%);
+
+  --font-display: 'Press Start 2P', 'Courier New', monospace;
+  --font-heading: 'VT323', 'Courier New', monospace;
+  --font-body: 'JetBrains Mono', 'Courier New', monospace;
+  --size-display: 3rem;
+  --size-h1: 4rem;
+  --size-h2: 2.5rem;
+  --size-h3: 1.25rem;
+  --size-product-name: 1rem;
+  --size-body: 0.875rem;
+  --size-price: 1.125rem;
+  --size-meta: 0.75rem;
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --line-display: 1.2;
+  --line-heading: 1.1;
+  --line-body: 1.5;
+  --tracking-heading: 0.05em;
+  --tracking-product: 0.03em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-20: 5rem;
+  --page-max-width: 80rem;
+  --page-gutter-mobile: var(--space-4);
+  --page-gutter-desktop: var(--space-8);
+  --section-gap-mobile: var(--space-12);
+  --section-gap-desktop: var(--space-20);
+  --grid-gap: var(--space-4);
+  --nav-height: 4rem;
+  --marquee-height: 2rem;
+  --hero-height: 30rem;
+  --control-min-height: 2.75rem;
+
+  --radius: 0px;
+  --border-width: 2px;
+  --border: var(--border-width) solid var(--color-border);
+  --border-container: 3px solid var(--color-border);
+  --border-divider: 1px dashed var(--color-border);
+  --shadow-hard: 6px 6px 0 0 var(--color-ink);
+  --shadow-small: 3px 3px 0 0 var(--color-ink);
+  --shadow-raised: 10px 10px 0 0 var(--color-ink);
+  --focus-ring: 3px solid var(--color-ink);
+  --focus-offset: 3px;
+  --noise-opacity: 0.08;
+  --halftone-opacity: 0.14;
+  --image-filter: grayscale(1) contrast(1.2);
+  --pattern-warning: repeating-linear-gradient(45deg, var(--color-ink) 0 4px, var(--color-white) 4px 8px);
+
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --motion-slow: 400ms;
+  --motion-easing: steps(4, end);
+  --motion-marquee: 20s;
+}

@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&family=VT323&display=swap');
+
+/* Gentle reset: retain native list, form and dialog behavior. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  padding: 0 var(--page-gutter-mobile) var(--space-8);
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-body);
+  overflow-wrap: break-word;
+  isolation: isolate;
+}
+
+#root {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+/* Texture sits behind content and cannot intercept pointer events. */
+body::before,
+.noise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+
+body::before {
+  position: fixed;
+}
+
+:where(h1, h2, h3) {
+  margin-block: var(--space-6) var(--space-4);
+  font-weight: var(--weight-regular);
+}
+
+:where(h1, h2) {
+  font-family: var(--font-heading);
+  line-height: var(--line-heading);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 2rem + 3vw, var(--size-h1));
+}
+
+h2 {
+  font-size: clamp(2rem, 1.5rem + 2vw, var(--size-h2));
+}
+
+h3 {
+  font-size: var(--size-h3);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.75rem + 3vw, var(--size-display));
+  font-weight: var(--weight-regular);
+  line-height: var(--line-display);
+  letter-spacing: 0;
+}
+
+:where(a) {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:where(button, input, select, textarea) {
+  max-width: 100%;
+  min-height: var(--control-min-height);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  padding: var(--space-2);
+}
+
+:where(button) {
+  padding-inline: var(--space-4);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  color: var(--color-muted);
+  background: var(--color-bg);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:where(hr) {
+  border: 0;
+  border-top: var(--border-divider);
+}
+
+::selection {
+  color: var(--color-inverse);
+  background: var(--color-primary);
+}
+
+/* Opt-in building blocks; images and decoration remain separate from text. */
+.hard-shadow {
+  box-shadow: var(--shadow-hard);
+}
+
+.pixel-border {
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+.noise,
+.scanlines,
+.halftone-filter:not(img) {
+  position: relative;
+  isolation: isolate;
+}
+
+img.halftone-filter,
+.halftone-filter > img {
+  filter: var(--image-filter);
+}
+
+/* Apply halftone/scanlines to an artwork-only wrapper, never to form/text. */
+.halftone-filter:not(img)::after,
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.halftone-filter:not(img)::after {
+  opacity: var(--halftone-opacity);
+  background-image: radial-gradient(var(--color-ink) 0.75px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.scanlines::after {
+  opacity: var(--noise-opacity);
+  background-image: repeating-linear-gradient(transparent 0 3px, var(--color-ink) 3px 4px);
+}
+
+/* Structure: .marquee > .marquee-track with two equal-width content groups.
+   Hide the duplicate group from assistive technology with aria-hidden="true".
+   A component must supply a pause control before setting data-running="true". */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--motion-marquee) linear infinite paused;
+}
+
+.marquee[data-running='true'] > .marquee-track {
+  animation-play-state: running;
+}
+
+.marquee:is(:hover, :focus-within, [data-paused='true']) > .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-inline: var(--page-gutter-desktop);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
