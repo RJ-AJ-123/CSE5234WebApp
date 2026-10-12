@@ -191,9 +191,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
-  margin-top: var(--space-8);
   padding-block: var(--space-6);
-  border-top: var(--border-container);
 }
 
 .purchase-checkout p {
