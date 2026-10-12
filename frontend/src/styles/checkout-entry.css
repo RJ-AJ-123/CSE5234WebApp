@@ -1,4 +1,4 @@
-#root > main.payment-page {
+#root > main.checkout-entry-page {
   position: relative;
   isolation: isolate;
   margin-top: var(--space-8);
@@ -7,7 +7,7 @@
   box-shadow: none;
 }
 
-.payment-page::before {
+.checkout-entry-page::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -16,7 +16,7 @@
   pointer-events: none;
 }
 
-.payment-page::after {
+.checkout-entry-page::after {
   content: '';
   position: absolute;
   inset: var(--space-4);
@@ -36,12 +36,12 @@
     3% 42%, 16% 83%;
 }
 
-.payment-page > * {
+.checkout-entry-page > * {
   position: relative;
   z-index: 1;
 }
 
-.payment-panels {
+.checkout-entry-panels {
   display: grid;
   grid-template-columns: minmax(0, 40rem) minmax(0, 22rem);
   align-items: start;
@@ -49,12 +49,12 @@
   gap: var(--space-12);
 }
 
-.payment-panels > .checkout-window {
+.checkout-entry-panels > .checkout-window {
   position: relative;
   z-index: 1;
 }
 
-.payment-panels::before {
+.checkout-entry-panels::before {
   content: '';
   position: absolute;
   top: 0;
@@ -68,7 +68,7 @@
     url('../assets/brand/pixel-star.png') center 71% / 32px 32px no-repeat;
 }
 
-.payment-actions {
+.checkout-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
@@ -76,7 +76,7 @@
   margin-top: var(--space-12);
 }
 
-.payment-action {
+.checkout-action {
   min-width: 7.5rem;
   min-height: 3rem;
   padding: var(--space-2) var(--space-6);
@@ -90,19 +90,19 @@
   line-height: var(--line-heading);
 }
 
-.payment-action-primary {
+.checkout-action-primary {
   background: var(--color-ink);
   color: var(--color-inverse);
 }
 
 @media (hover: hover) {
-  .payment-action:hover {
+  .checkout-action:hover {
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
 }
 
-.payment-action:active {
+.checkout-action:active {
   box-shadow: none;
 }
 
@@ -116,7 +116,7 @@
   pointer-events: none;
 }
 
-.checkout-payment-bunny {
+.checkout-mascot {
   position: absolute;
   bottom: -4rem;
   left: clamp(0px, calc(9rem - 10vw), 3rem);
@@ -130,24 +130,24 @@
 }
 
 @media (max-width: 1199px) {
-  .payment-panels {
+  .checkout-entry-panels {
     grid-template-columns: minmax(0, 40rem);
     gap: var(--space-8);
   }
 
-  .payment-panels .order-summary-panel {
+  .checkout-entry-panels .order-summary-panel {
     width: 100%;
   }
 
-  .payment-panels::before {
+  .checkout-entry-panels::before {
     display: none;
   }
 
-  .payment-window {
+  .checkout-entry-window {
     margin-bottom: var(--space-20);
   }
 
-  .payment-window::after {
+  .checkout-entry-window::after {
     content: '';
     position: absolute;
     top: 100%;
@@ -161,27 +161,27 @@
       url('../assets/brand/pixel-star.png') 85% 35% / 20px 20px no-repeat;
   }
 
-  .checkout-payment-bunny {
+  .checkout-mascot {
     left: clamp(1.5rem, calc(12rem - 14vw), 6rem);
   }
 }
 
 @media (max-width: 639px) {
-  #root > main.payment-page {
+  #root > main.checkout-entry-page {
     padding: var(--space-6) var(--space-3) var(--space-4);
   }
 
-  .payment-page::after {
+  .checkout-entry-page::after {
     background-position: 12% 76px, 54% 84px, 86% 73px, 30% 92%, 48% 84%, 75% 83%, 92% 89%,
       3% 42%, 16% 83%;
   }
 
-  .payment-actions {
+  .checkout-actions {
     gap: var(--space-4);
     margin-top: var(--space-8);
   }
 
-  .payment-action {
+  .checkout-action {
     min-width: 6rem;
     padding-inline: var(--space-4);
   }
@@ -190,11 +190,11 @@
     gap: var(--space-2);
   }
 
-  .payment-window {
+  .checkout-entry-window {
     margin-bottom: 8rem;
   }
 
-  .checkout-payment-bunny {
+  .checkout-mascot {
     top: calc(100% - 1rem);
     bottom: auto;
     left: -2rem;

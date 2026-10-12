@@ -1,7 +1,7 @@
 import { useId, type ChangeEvent } from 'react';
 import type { PaymentInfo } from '../../models/types';
 import { getPaymentErrors } from '../../utils/validation';
-import '../../styles/payment-form.css';
+import '../../styles/checkout-form.css';
 
 interface PaymentFormProps {
   value: PaymentInfo;
@@ -19,10 +19,10 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
     };
 
   return (
-    <div className="payment-form">
-      <div className="payment-field">
+    <div className="checkout-form">
+      <div className="checkout-field">
         <label htmlFor={`${formId}-cardHolderName`}>Card Holder Name</label>
-        <div className="payment-field-control">
+        <div className="checkout-field-control">
           <input
             id={`${formId}-cardHolderName`}
             type="text"
@@ -33,15 +33,15 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
             aria-describedby={errors.cardHolderName ? `${formId}-cardHolderName-error` : undefined}
           />
           {errors.cardHolderName && (
-            <p id={`${formId}-cardHolderName-error`} className="payment-field-error" role="alert">
+            <p id={`${formId}-cardHolderName-error`} className="checkout-field-error" role="alert">
               {errors.cardHolderName}
             </p>
           )}
         </div>
       </div>
-      <div className="payment-field">
+      <div className="checkout-field">
         <label htmlFor={`${formId}-cardNumber`}>Card Number</label>
-        <div className="payment-field-control">
+        <div className="checkout-field-control">
           <input
             id={`${formId}-cardNumber`}
             type="text"
@@ -53,15 +53,15 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
             aria-describedby={errors.cardNumber ? `${formId}-cardNumber-error` : undefined}
           />
           {errors.cardNumber && (
-            <p id={`${formId}-cardNumber-error`} className="payment-field-error" role="alert">
+            <p id={`${formId}-cardNumber-error`} className="checkout-field-error" role="alert">
               {errors.cardNumber}
             </p>
           )}
         </div>
       </div>
-      <div className="payment-field">
+      <div className="checkout-field">
         <label htmlFor={`${formId}-expirationDate`}>Expiration Date (MM/YY)</label>
-        <div className="payment-field-control">
+        <div className="checkout-field-control">
           <input
             id={`${formId}-expirationDate`}
             type="text"
@@ -73,15 +73,15 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
             aria-describedby={errors.expirationDate ? `${formId}-expirationDate-error` : undefined}
           />
           {errors.expirationDate && (
-            <p id={`${formId}-expirationDate-error`} className="payment-field-error" role="alert">
+            <p id={`${formId}-expirationDate-error`} className="checkout-field-error" role="alert">
               {errors.expirationDate}
             </p>
           )}
         </div>
       </div>
-      <div className="payment-field">
+      <div className="checkout-field">
         <label htmlFor={`${formId}-cvvCode`}>CVV</label>
-        <div className="payment-field-control">
+        <div className="checkout-field-control">
           <input
             id={`${formId}-cvvCode`}
             type="text"
@@ -93,7 +93,7 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
             aria-describedby={errors.cvvCode ? `${formId}-cvvCode-error` : undefined}
           />
           {errors.cvvCode && (
-            <p id={`${formId}-cvvCode-error`} className="payment-field-error" role="alert">
+            <p id={`${formId}-cvvCode-error`} className="checkout-field-error" role="alert">
               {errors.cvvCode}
             </p>
           )}

@@ -1,10 +1,10 @@
-.payment-form {
+.checkout-form {
   display: grid;
   gap: var(--space-6);
   min-width: 0;
 }
 
-.payment-field {
+.checkout-field {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
   align-items: start;
@@ -12,7 +12,7 @@
   min-width: 0;
 }
 
-.payment-field > label {
+.checkout-field > label {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -26,11 +26,18 @@
   text-transform: uppercase;
 }
 
-.payment-field-control {
+.checkout-field-optional {
+  color: var(--color-muted);
+  font-size: 0.875em;
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+.checkout-field-control {
   min-width: 0;
 }
 
-.payment-field-control > input {
+.checkout-field-control > input {
   display: block;
   width: 100%;
   min-width: 0;
@@ -45,11 +52,11 @@
   line-height: var(--line-body);
 }
 
-.payment-field-control > input[aria-invalid='true'] {
+.checkout-field-control > input[aria-invalid='true'] {
   border-style: dashed;
 }
 
-.payment-field-error {
+.checkout-field-error {
   margin: var(--space-2) 0 0;
   color: var(--color-text);
   font-size: var(--size-meta);
@@ -58,12 +65,12 @@
 }
 
 @media (max-width: 639px) {
-  .payment-field {
+  .checkout-field {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
 
-  .payment-field > label {
+  .checkout-field > label {
     justify-content: flex-start;
     min-height: 0;
     text-align: left;

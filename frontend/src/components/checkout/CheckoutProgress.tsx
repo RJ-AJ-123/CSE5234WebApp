@@ -1,9 +1,9 @@
 import '../../styles/checkout-progress.css';
 
 const STEPS = [
-  { id: 'cart', label: 'CART' },
   { id: 'pay', label: 'PAY' },
   { id: 'ship', label: 'SHIP' },
+  { id: 'confirm', label: 'CONFIRM' },
   { id: 'done', label: 'DONE' },
 ] as const;
 

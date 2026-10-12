@@ -1,9 +1,13 @@
 import CheckoutSecurityBadge from './CheckoutSecurityBadge';
 
-function CheckoutDecorations() {
+interface CheckoutDecorationsProps {
+  variant?: 'payment' | 'shipping';
+}
+
+function CheckoutDecorations({ variant = 'payment' }: CheckoutDecorationsProps) {
   return (
     <div className="checkout-decorations">
-      <CheckoutSecurityBadge />
+      <CheckoutSecurityBadge variant={variant} />
     </div>
   );
 }
