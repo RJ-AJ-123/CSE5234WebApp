@@ -18,7 +18,20 @@ function OrderItems({ order }: OrderItemsProps) {
       <tbody>
         {order.lines.map((line) => (
           <tr key={line.productId}>
-            <td>{line.name}</td>
+            <td>
+              <div className="order-item-product">
+                {line.imageUrl && (
+                  <img
+                    className="order-item-image"
+                    src={line.imageUrl}
+                    alt={line.name}
+                    width={72}
+                    height={54}
+                  />
+                )}
+                <span>{line.name}</span>
+              </div>
+            </td>
             <td>${line.unitPrice.toFixed(2)}</td>
             <td>{line.quantity}</td>
             <td>${line.lineTotal.toFixed(2)}</td>

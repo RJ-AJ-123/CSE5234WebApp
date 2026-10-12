@@ -9,6 +9,15 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <li>
       <h2>{product.name}</h2>
+      {product.imageUrl && (
+        <img
+          className="product-card-image"
+          src={product.imageUrl}
+          alt={product.name}
+          width={160}
+          height={120}
+        />
+      )}
       <p>${product.price.toFixed(2)}</p>
       <label htmlFor={inputId}>Quantity</label>
       <QuantityInput id={inputId} value={quantity} onChange={setQuantity} />

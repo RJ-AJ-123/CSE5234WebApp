@@ -29,6 +29,7 @@ export interface ShippingInfo {
 export interface OrderLine {
   productId: string;
   name: string;
+  imageUrl?: string;
   unitPrice: number;
   quantity: number;
   lineTotal: number;

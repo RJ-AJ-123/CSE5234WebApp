@@ -11,6 +11,7 @@ export function buildOrderSummary(
     lines.push({
       productId: product.id,
       name: product.name,
+      imageUrl: product.imageUrl,
       unitPrice: product.price,
       quantity: item.quantity,
       lineTotal: product.price * item.quantity,
