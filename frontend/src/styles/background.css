@@ -1,0 +1,53 @@
+/* A stable, irregular scatter shared by every route, below the paper texture. */
+body::after {
+  --star-image: url('../assets/brand/pixel-star.png');
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.3;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-image:
+    var(--star-image), var(--star-image), var(--star-image), var(--star-image),
+    var(--star-image), var(--star-image), var(--star-image), var(--star-image),
+    var(--star-image), var(--star-image), var(--star-image), var(--star-image),
+    var(--star-image), var(--star-image), var(--star-image), var(--star-image);
+  background-position:
+    1% 14%, 23% 6%, 61% 12%, 98% 23%,
+    8% 39%, 39% 31%, 74% 43%, 92% 51%,
+    2% 67%, 27% 59%, 54% 71%, 98% 79%,
+    12% 91%, 36% 85%, 70% 95%, 87% 84%;
+  background-size:
+    72px 72px, 48px 48px, 80px 80px, 96px 96px,
+    56px 56px, 88px 88px, 48px 48px, 80px 80px,
+    96px 96px, 64px 64px, 56px 56px, 72px 72px,
+    64px 64px, 104px 104px, 80px 80px, 48px 48px;
+}
+
+/* Keep even transparent text areas opaque to the decoration behind them. */
+.site-header,
+.purchase-heading,
+.purchase-checkout,
+#root > main:not(.purchase-page) {
+  background-color: var(--color-bg);
+  box-shadow: 0 0 0 var(--space-2) var(--color-bg);
+}
+
+@media (max-width: 639px) {
+  body::after {
+    opacity: 0.24;
+    background-image:
+      var(--star-image), var(--star-image), var(--star-image),
+      var(--star-image), var(--star-image), var(--star-image);
+    background-position: 0% 24%, 100% 43%, 69% 57%, 34% 76%, 2% 94%, 97% 90%;
+    background-size: 48px 48px, 56px 56px, 40px 40px, 64px 64px, 48px 48px, 56px 56px;
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}

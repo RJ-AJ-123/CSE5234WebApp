@@ -22,7 +22,7 @@
   --font-heading: 'VT323', 'Courier New', monospace;
   --font-body: 'JetBrains Mono', 'Courier New', monospace;
   --size-display: 3rem;
-  --size-h1: 4rem;
+  --size-h1: 4.25rem;
   --size-h2: 2.5rem;
   --size-h3: 1.25rem;
   --size-product-name: 1rem;
@@ -36,6 +36,7 @@
   --line-body: 1.5;
   --tracking-heading: 0.05em;
   --tracking-product: 0.03em;
+  --tracking-pixel: 0.01em;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -45,7 +46,8 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-20: 5rem;
-  --page-max-width: 100%;
+  /* Center wide screens while preserving room for six cards on smaller desktops. */
+  --page-max-width: max(76rem, 84vw);
   --content-max-width: 80rem;
   --page-gutter-mobile: var(--space-4);
   --page-gutter-desktop: clamp(2rem, 4vw, 8rem);

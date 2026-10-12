@@ -15,7 +15,7 @@ function PurchasePage() {
       <header className="purchase-heading">
         <div>
           <p className="purchase-eyebrow">All products</p>
-          <h1>Purchase</h1>
+          <h1>THE SHELF</h1>
         </div>
         <p className="purchase-product-count">{PRODUCTS.length} products</p>
       </header>
