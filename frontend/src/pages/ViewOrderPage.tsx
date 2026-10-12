@@ -7,8 +7,13 @@ import { buildOrderSummary } from '../utils/orderPricing';
 
 function ViewOrderPage() {
   const navigate = useNavigate();
-  const { cart } = useCheckout();
+  const { cart, confirmOrder } = useCheckout();
   const order = buildOrderSummary(cart, PRODUCTS);
+
+  const handleConfirmOrder = () => {
+    confirmOrder();
+    navigate(PATHS.viewConfirmation);
+  };
 
   return (
     <main>
@@ -18,7 +23,11 @@ function ViewOrderPage() {
         <button type="button" onClick={() => navigate(PATHS.shippingEntry)}>
           Back
         </button>
-        <button type="button" onClick={() => navigate(PATHS.viewConfirmation)}>
+        <button
+          type="button"
+          onClick={handleConfirmOrder}
+          disabled={order.lines.length === 0}
+        >
           Confirm Order
         </button>
       </div>
