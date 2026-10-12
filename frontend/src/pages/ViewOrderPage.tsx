@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import OrderInformation from '../components/order/OrderInformation';
 import OrderItems from '../components/order/OrderItems';
 import { useCheckout } from '../context/useCheckout';
 import { PRODUCTS } from '../data/products';
@@ -7,7 +8,7 @@ import { buildOrderSummary } from '../utils/orderPricing';
 
 function ViewOrderPage() {
   const navigate = useNavigate();
-  const { cart, confirmOrder } = useCheckout();
+  const { cart, payment, shipping, confirmOrder } = useCheckout();
   const order = buildOrderSummary(cart, PRODUCTS);
 
   const handleConfirmOrder = () => {
@@ -18,7 +19,9 @@ function ViewOrderPage() {
   return (
     <main>
       <h1>View Order</h1>
+      <h2>Order Summary</h2>
       <OrderItems order={order} />
+      <OrderInformation payment={payment} shipping={shipping} />
       <div>
         <button type="button" onClick={() => navigate(PATHS.shippingEntry)}>
           Back
