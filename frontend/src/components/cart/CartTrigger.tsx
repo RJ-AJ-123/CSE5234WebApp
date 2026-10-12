@@ -1,3 +1,4 @@
+import { LuShoppingBag } from 'react-icons/lu';
 import type { CartTriggerProps } from '../../models/componentProps';
 
 function CartTrigger({ itemCount, isOpen, onOpen }: CartTriggerProps) {
@@ -10,7 +11,8 @@ function CartTrigger({ itemCount, isOpen, onOpen }: CartTriggerProps) {
       aria-expanded={isOpen}
       onClick={onOpen}
     >
-      <span aria-live="polite" aria-atomic="true">Cart ({itemCount})</span>
+      <LuShoppingBag className="cart-trigger-icon" aria-hidden="true" focusable="false" />
+      <span aria-live="polite" aria-atomic="true">CART ({itemCount})</span>
     </button>
   );
 }

@@ -1,0 +1,17 @@
+Tool: built-in image_gen, reference-guided edit, transparent_background=true.
+Source assets: src/assets/brand/pixel-bunny-black.png and pixel-bunny-white.png.
+Output: src/assets/brand/pixel-bunny-pair.png.
+Purpose: static seated mascot pair for the shared navigation bar.
+
+Final prompt:
+Use case: precise-object-edit / compositing.
+Asset type: a production transparent PNG navbar brand icon, containing the TWO supplied rabbit characters sitting side by side.
+Input image 1: BLACK BUNNY identity reference / edit target.
+Input image 2: WHITE BUNNY identity reference / edit target.
+Primary request: preserve these approved cute pixel-art plush designs, change ONLY their poses into a paired SEATED arrangement, and remove the white backgrounds to real transparency. Black bunny on the LEFT, white bunny on the RIGHT, equal head sizes and equal apparent overall scale. This paired static icon will sit beside the text "CSE 5234 STORE" in a website navbar; no words in the image itself.
+CRITICAL identity invariants: NO HAIR, bangs, tufts, wigs or human hairstyles. Keep their soft round clean plush heads, two long rabbit ears with one softly flopped tip, large simple X-shaped button eyes, tiny heart noses and gentle ":3" stitched smiles. Preserve black rabbit's black fur, gray ear interiors, tiny cheek patch, small collar chain and friendly little skull-lock charm. Preserve white rabbit's white fur with a solid black outline, gray ear interiors, tiny striped ear bows and black heart locket. Keep them cute and gentle, never angry, edgy, aggressive or human-like. Use the reference faces closely.
+Pose: BOTH CLEARLY SITTING together on an implied baseline, not standing. Chubby small rounded bodies below oversized heads, hind legs bent with two small oval plush feet pointing forward and a little outward, short round forepaws resting softly near their laps. Close side by side with a small gap and no overlapping faces. Heads and ears fully visible. No chair, ground plane or shadow.
+Composition: tightly framed horizontal mascot-pair badge, centered, only a modest equal transparent safety margin (about 4%) around the complete two-character silhouette. Aim for an overall pair silhouette wider than tall to work well at roughly 100px wide x 64px tall. Both characters should share consistent pixel scale, outlines, gray shades and baseline. Do not make one larger than the other.
+Art style: chunky 16-bit pixel-art plush sprites, aliased blocky square-pixel stair-step edges, flat black/white/neutral gray only (#000000 #FFFFFF #555555 #AAAAAA), selective minimal pixel shading. Simplify very fine accessory lines only as needed for icon legibility while retaining key identity details. No blur, colored blush, glossy shading, gradients, photographic textures, antialiased vector style or busy details.
+Transparency rules: output actual transparent alpha OUTSIDE the silhouettes; all black fur and outlines MUST stay opaque black, and white rabbit's fur and both characters' white eye/detail pixels MUST stay opaque white. Do not remove white from inside the rabbit. No solid background, no baked checkerboard.
+Avoid: extra characters, star decorations, text, watermark, UI frame, cropped ears or feet, standing pose, replacing plush bodies with human clothes/boots. Deliver the completed paired seated rabbit asset only.

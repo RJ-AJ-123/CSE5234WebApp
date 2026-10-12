@@ -1,13 +1,3 @@
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.75rem;
-  border-bottom: var(--border);
-}
-
-.cart-trigger,
 .cart-panel button,
 .cart-panel input {
   font: inherit;
@@ -15,7 +5,6 @@
   box-sizing: border-box;
 }
 
-.cart-trigger,
 .cart-panel button {
   padding: 0.5rem 0.875rem;
   cursor: pointer;
@@ -25,7 +14,6 @@
   cursor: not-allowed;
 }
 
-.cart-trigger:focus-visible,
 .cart-panel button:focus-visible,
 .cart-panel input:focus-visible {
   outline: var(--focus-ring);
