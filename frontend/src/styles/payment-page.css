@@ -1,0 +1,205 @@
+#root > main.payment-page {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--space-8);
+  padding: var(--space-8) clamp(1rem, 4vw, 4rem) var(--space-4);
+  background: transparent;
+  box-shadow: none;
+}
+
+.payment-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../assets/brand/checkout-frame.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.payment-page::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-4);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  image-rendering: pixelated;
+  /* Opaque windows mask this layer, keeping every visible star on paper. */
+  --checkout-star: url('../assets/brand/pixel-star.png');
+  background-image: var(--checkout-star), var(--checkout-star), var(--checkout-star),
+    var(--checkout-star), var(--checkout-star), var(--checkout-star), var(--checkout-star),
+    var(--checkout-star), var(--checkout-star);
+  background-repeat: no-repeat;
+  background-size: 34px 34px, 20px 20px, 28px 28px, 42px 42px, 24px 24px, 32px 32px, 22px 22px,
+    22px 22px, 28px 28px;
+  background-position: 12% 100px, 54% 108px, 86% 97px, 30% 92%, 48% 84%, 75% 83%, 92% 89%,
+    3% 42%, 16% 83%;
+}
+
+.payment-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.payment-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 22rem);
+  align-items: start;
+  justify-content: center;
+  gap: var(--space-12);
+}
+
+.payment-panels > .checkout-window {
+  position: relative;
+  z-index: 1;
+}
+
+.payment-panels::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% + 9rem - 24px);
+  width: 48px;
+  pointer-events: none;
+  opacity: 0.65;
+  image-rendering: pixelated;
+  background: url('../assets/brand/pixel-star.png') center 24% / 24px 24px no-repeat,
+    url('../assets/brand/pixel-star.png') center 71% / 32px 32px no-repeat;
+}
+
+.payment-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
+}
+
+.payment-action {
+  min-width: 7.5rem;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-6);
+  border: var(--border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-small);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: var(--weight-regular);
+  line-height: var(--line-heading);
+}
+
+.payment-action-primary {
+  background: var(--color-ink);
+  color: var(--color-inverse);
+}
+
+@media (hover: hover) {
+  .payment-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.payment-action:active {
+  box-shadow: none;
+}
+
+.checkout-decorations {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  min-height: 0;
+  pointer-events: none;
+}
+
+.checkout-payment-bunny {
+  position: absolute;
+  bottom: -4rem;
+  left: clamp(0px, calc(9rem - 10vw), 3rem);
+  z-index: 3;
+  display: block;
+  width: auto;
+  max-width: none;
+  height: clamp(18rem, 62%, 22rem);
+  transform: translateX(-62%);
+  pointer-events: none;
+}
+
+@media (max-width: 1199px) {
+  .payment-panels {
+    grid-template-columns: minmax(0, 40rem);
+    gap: var(--space-8);
+  }
+
+  .payment-panels .order-summary-panel {
+    width: 100%;
+  }
+
+  .payment-panels::before {
+    display: none;
+  }
+
+  .payment-window {
+    margin-bottom: var(--space-20);
+  }
+
+  .payment-window::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 35%;
+    right: 0;
+    height: 7rem;
+    pointer-events: none;
+    opacity: 0.65;
+    image-rendering: pixelated;
+    background: url('../assets/brand/pixel-star.png') 25% 60% / 28px 28px no-repeat,
+      url('../assets/brand/pixel-star.png') 85% 35% / 20px 20px no-repeat;
+  }
+
+  .checkout-payment-bunny {
+    left: clamp(1.5rem, calc(12rem - 14vw), 6rem);
+  }
+}
+
+@media (max-width: 639px) {
+  #root > main.payment-page {
+    padding: var(--space-6) var(--space-3) var(--space-4);
+  }
+
+  .payment-page::after {
+    background-position: 12% 76px, 54% 84px, 86% 73px, 30% 92%, 48% 84%, 75% 83%, 92% 89%,
+      3% 42%, 16% 83%;
+  }
+
+  .payment-actions {
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .payment-action {
+    min-width: 6rem;
+    padding-inline: var(--space-4);
+  }
+
+  .checkout-decorations {
+    gap: var(--space-2);
+  }
+
+  .payment-window {
+    margin-bottom: 8rem;
+  }
+
+  .checkout-payment-bunny {
+    top: calc(100% - 1rem);
+    bottom: auto;
+    left: -2rem;
+    width: 9rem;
+    height: auto;
+    transform: none;
+  }
+}

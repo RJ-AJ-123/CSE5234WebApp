@@ -1,0 +1,71 @@
+.checkout-progress {
+  max-width: 48rem;
+  margin: 0 auto var(--space-12);
+  padding: var(--space-2);
+  background: var(--color-bg);
+}
+
+.checkout-progress ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-progress li {
+  position: relative;
+  min-width: 0;
+}
+
+.checkout-step-label {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: var(--space-2);
+  border: var(--border);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[aria-current='step'] .checkout-step-label {
+  color: var(--color-inverse);
+  background: var(--color-ink);
+}
+
+.checkout-step-arrow {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--space-8);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 639px) {
+  .checkout-progress {
+    margin-bottom: var(--space-8);
+    padding-inline: 0;
+  }
+
+  .checkout-progress ol {
+    gap: var(--space-4);
+  }
+
+  .checkout-step-label {
+    padding-inline: 2px;
+    font-size: clamp(1rem, 5vw, 1.25rem);
+  }
+
+  .checkout-step-arrow {
+    width: var(--space-4);
+    font-size: 1.25rem;
+  }
+}

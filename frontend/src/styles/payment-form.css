@@ -1,0 +1,71 @@
+.payment-form {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.payment-field {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.payment-field > label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 3rem;
+  font-family: var(--font-body);
+  font-size: var(--size-meta);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-body);
+  letter-spacing: var(--tracking-product);
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.payment-field-control {
+  min-width: 0;
+}
+
+.payment-field-control > input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: var(--line-body);
+}
+
+.payment-field-control > input[aria-invalid='true'] {
+  border-style: dashed;
+}
+
+.payment-field-error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text);
+  font-size: var(--size-meta);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-body);
+}
+
+@media (max-width: 639px) {
+  .payment-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .payment-field > label {
+    justify-content: flex-start;
+    min-height: 0;
+    text-align: left;
+  }
+}

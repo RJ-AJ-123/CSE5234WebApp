@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { CartPanelProps } from '../../models/componentProps';
+import CartLineItem from './CartLineItem';
 
 function CartPanel({
   order,
@@ -51,37 +52,13 @@ function CartPanel({
         ) : (
           <ul className="cart-items">
             {order.lines.map((line) => (
-              <li key={line.productId} className="cart-item">
-                <div className="cart-item-heading">
-                  <h3>{line.name}</h3>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${line.name}`}
-                    onClick={() => onRemove(line.productId)}
-                  >
-                    Remove
-                  </button>
-                </div>
-                <p>Price: ${line.unitPrice.toFixed(2)}</p>
-                <div className="cart-item-controls">
-                  <label htmlFor={`cart-qty-${line.productId}`}>Quantity</label>
-                  <input
-                    id={`cart-qty-${line.productId}`}
-                    aria-label={`Quantity for ${line.name}`}
-                    type="number"
-                    min={1}
-                    step={1}
-                    value={line.quantity}
-                    onChange={(event) => {
-                      const quantity = event.target.valueAsNumber;
-                      if (Number.isSafeInteger(quantity) && quantity > 0) {
-                        onSetQuantity(line.productId, quantity);
-                      }
-                    }}
-                  />
-                  <span>Subtotal: ${line.lineTotal.toFixed(2)}</span>
-                </div>
-              </li>
+              <CartLineItem
+                key={line.productId}
+                line={line}
+                mode="editable"
+                onSetQuantity={onSetQuantity}
+                onRemove={onRemove}
+              />
             ))}
           </ul>
         )}

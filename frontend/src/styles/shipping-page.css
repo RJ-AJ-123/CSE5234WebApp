@@ -1,0 +1,9 @@
+.shipping-page {
+  margin-top: var(--space-8);
+}
+
+.shipping-page-badge {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-8);
+}
