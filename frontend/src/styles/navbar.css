@@ -21,7 +21,7 @@
 .site-brand-mascots {
   display: block;
   flex: 0 0 auto;
-  width: 104px;
+  width: 64px;
   height: 64px;
   object-fit: contain;
 }
@@ -115,7 +115,7 @@
   }
 
   .site-brand-mascots {
-    width: 88px;
+    width: 56px;
     height: 56px;
   }
 

@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import bunnyPair from '../../assets/brand/pixel-bunny-pair.png';
+import scarecrow from '../../assets/brand/pixel-scarecrow.png';
 import type { AppLayoutProps } from '../../models/componentProps';
 import { PATHS } from '../../router/paths';
 import '../../styles/navbar.css';
@@ -12,9 +12,9 @@ function AppLayout({ children }: AppLayoutProps) {
         <Link className="site-brand" to={PATHS.purchase}>
           <img
             className="site-brand-mascots pixel-art"
-            src={bunnyPair}
+            src={scarecrow}
             alt=""
-            width="104"
+            width="64"
             height="64"
           />
           <span className="site-brand-name">CSE 5234 STORE</span>
