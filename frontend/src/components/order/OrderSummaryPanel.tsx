@@ -1,7 +1,7 @@
 import type { OrderSummary } from '../../models/types';
 import '../../styles/order-summary.css';
 import CartLineItem from '../cart/CartLineItem';
-import CheckoutWindow from '../checkout/CheckoutWindow';
+import WindowPanel from '../layout/WindowPanel';
 
 interface OrderSummaryPanelProps {
   order: OrderSummary;
@@ -9,7 +9,7 @@ interface OrderSummaryPanelProps {
 
 function OrderSummaryPanel({ order }: OrderSummaryPanelProps) {
   return (
-    <CheckoutWindow
+    <WindowPanel
       title="YOUR ORDER"
       headingId="order-summary-heading"
       className="order-summary-panel"
@@ -39,7 +39,7 @@ function OrderSummaryPanel({ order }: OrderSummaryPanelProps) {
         </div>
       </dl>
       <p className="order-summary-note">Shipping is not included.</p>
-    </CheckoutWindow>
+    </WindowPanel>
   );
 }
 

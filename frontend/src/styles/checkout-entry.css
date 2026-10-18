@@ -49,7 +49,7 @@
   gap: var(--space-12);
 }
 
-.checkout-entry-panels > .checkout-window {
+.checkout-entry-panels > .window-panel {
   position: relative;
   z-index: 1;
 }

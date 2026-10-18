@@ -1,11 +1,11 @@
-.checkout-window {
+.window-panel {
   min-width: 0;
   border: var(--border);
   background: var(--color-surface);
   box-shadow: var(--shadow-small);
 }
 
-.checkout-window-titlebar {
+.window-panel-titlebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -17,30 +17,30 @@
   font-family: var(--font-heading);
 }
 
-.checkout-window-titlebar :is(h1, h2) {
+.window-panel-titlebar :is(h1, h2) {
   margin: 0;
   font-size: 2rem;
   line-height: var(--line-heading);
   letter-spacing: var(--tracking-pixel);
 }
 
-.checkout-window-close {
+.window-panel-close {
   flex-shrink: 0;
   font-size: 1.75rem;
   line-height: 1;
   user-select: none;
 }
 
-.checkout-window-body {
+.window-panel-body {
   padding: var(--space-8);
 }
 
 @media (max-width: 639px) {
-  .checkout-window-body {
+  .window-panel-body {
     padding: var(--space-4);
   }
 
-  .checkout-window-titlebar :is(h1, h2) {
+  .window-panel-titlebar :is(h1, h2) {
     font-size: 1.75rem;
   }
 }
