@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AboutUsPage from '../pages/AboutUsPage';
+import ContactUsPage from '../pages/ContactUsPage';
 import PaymentEntryPage from '../pages/PaymentEntryPage';
 import PurchasePage from '../pages/PurchasePage';
 import ShippingEntryPage from '../pages/ShippingEntryPage';
@@ -10,6 +12,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path={PATHS.purchase} element={<PurchasePage />} />
+      <Route path={PATHS.aboutUs} element={<AboutUsPage />} />
+      <Route path={PATHS.contactUs} element={<ContactUsPage />} />
       <Route path={PATHS.paymentEntry} element={<PaymentEntryPage />} />
       <Route path={PATHS.shippingEntry} element={<ShippingEntryPage />} />
       <Route path={PATHS.viewOrder} element={<ViewOrderPage />} />
