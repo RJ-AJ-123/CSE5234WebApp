@@ -4,11 +4,12 @@ import type { AppLayoutProps } from '../../models/componentProps';
 import { PATHS } from '../../router/paths';
 import '../../styles/navbar.css';
 import CartWidget from '../cart/CartWidget';
+import Footer from './Footer';
 
 function AppLayout({ children }: AppLayoutProps) {
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" id="site-top" tabIndex={-1}>
         <Link className="site-brand" to={PATHS.purchase}>
           <img
             className="site-brand-mascots pixel-art"
@@ -28,6 +29,7 @@ function AppLayout({ children }: AppLayoutProps) {
         </nav>
       </header>
       {children}
+      <Footer />
     </>
   );
 }

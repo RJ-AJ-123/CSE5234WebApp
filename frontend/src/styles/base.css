@@ -27,12 +27,16 @@ body {
 }
 
 #root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--space-8));
   max-width: var(--page-max-width);
   margin-inline: auto;
 }
 
 /* The storefront fills the viewport; checkout content keeps a readable width. */
 #root > main:not(.purchase-page) {
+  width: 100%;
   max-width: var(--content-max-width);
   margin-inline: auto;
 }
