@@ -9,7 +9,7 @@ import { PATHS } from '../router/paths';
 
 function PurchasePage() {
   const navigate = useNavigate();
-  const { cart, addToCart } = useCheckout();
+  const { cart } = useCheckout();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -22,7 +22,7 @@ function PurchasePage() {
         </div>
         <p className="purchase-product-count">{PRODUCTS.length} products</p>
       </header>
-      <ProductList products={PRODUCTS} onAddToCart={addToCart} />
+      <ProductList products={PRODUCTS} />
       <ProductPagination />
       <div className="purchase-checkout">
         <p>Items in cart: <strong>{itemCount}</strong></p>

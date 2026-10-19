@@ -22,12 +22,10 @@ export interface AppLayoutProps {
 
 export interface ProductListProps {
   products: Product[];
-  onAddToCart: (productId: string, quantity: number) => void;
 }
 
 export interface ProductCardProps {
   product: Product;
-  onAddToCart: (productId: string, quantity: number) => void;
 }
 
 export interface QuantityInputProps {

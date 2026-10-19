@@ -2,15 +2,11 @@ import type { ProductListProps } from '../../models/componentProps';
 import '../../styles/products.css';
 import ProductCard from './ProductCard';
 
-function ProductList({ products, onAddToCart }: ProductListProps) {
+function ProductList({ products }: ProductListProps) {
   return (
     <ul className="product-grid" aria-label="Products">
       {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          onAddToCart={onAddToCart}
-        />
+        <ProductCard key={product.id} product={product} />
       ))}
     </ul>
   );
