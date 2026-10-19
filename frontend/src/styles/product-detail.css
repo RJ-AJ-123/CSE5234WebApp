@@ -93,6 +93,11 @@
   min-height: 3rem;
 }
 
+.product-detail-checkout {
+  margin-top: var(--space-8);
+  border-top: var(--border-divider);
+}
+
 @media (min-width: 768px) {
   .product-detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

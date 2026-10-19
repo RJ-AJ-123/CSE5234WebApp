@@ -5,10 +5,12 @@ import { PATHS } from '../../router/paths';
 import '../../styles/navbar.css';
 import CartWidget from '../cart/CartWidget';
 import Footer from './Footer';
+import ScrollToTop from './ScrollToTop';
 
 function AppLayout({ children }: AppLayoutProps) {
   return (
     <>
+      <ScrollToTop />
       <header className="site-header" id="site-top" tabIndex={-1}>
         <Link className="site-brand" to={PATHS.purchase}>
           <img

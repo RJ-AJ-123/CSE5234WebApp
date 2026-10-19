@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { LuArrowRight } from 'react-icons/lu';
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
 import { PRODUCTS } from '../data/products';
@@ -9,8 +10,16 @@ import '../styles/product-detail.css';
 
 function ProductDetailPage() {
   const { productId } = useParams();
-  const { addToCart } = useCheckout();
+  const navigate = useNavigate();
+  const { cart, addToCart } = useCheckout();
   const [quantity, setQuantity] = useState(1);
+  // The route reuses this component across products, so reset quantity when the product changes.
+  const [quantityFor, setQuantityFor] = useState(productId);
+  if (quantityFor !== productId) {
+    setQuantityFor(productId);
+    setQuantity(1);
+  }
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const product = PRODUCTS.find((p) => p.id === productId);
 
   if (!product) {
@@ -62,6 +71,17 @@ function ProductDetailPage() {
           </button>
         </div>
       </article>
+      <div className="purchase-checkout product-detail-checkout">
+        <p>Items in cart: <strong>{itemCount}</strong></p>
+        <button
+          className="purchase-next"
+          type="button"
+          onClick={() => navigate(PATHS.paymentEntry)}
+        >
+          Checkout
+          <LuArrowRight aria-hidden="true" focusable="false" />
+        </button>
+      </div>
     </main>
   );
 }

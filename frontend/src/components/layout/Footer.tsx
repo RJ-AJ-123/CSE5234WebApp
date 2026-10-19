@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { LuArrowUp } from 'react-icons/lu';
 import scarecrow from '../../assets/brand/pixel-scarecrow.png';
-import { PATHS } from '../../router/paths';
+import { PRODUCTS } from '../../data/products';
+import { PATHS, productPath } from '../../router/paths';
 import '../../styles/footer.css';
 
 const copyrightYear = new Date().getFullYear();
+const featuredProducts = PRODUCTS.slice(0, 3);
 
 function Footer() {
   return (
@@ -18,11 +20,41 @@ function Footer() {
           <p>A little character. Something for your shelf.</p>
         </div>
         <nav className="site-footer-nav" aria-label="Footer navigation">
-          <Link to={PATHS.purchase}>Shop all products</Link>
-          <a href="#site-top">
-            Back to top
-            <LuArrowUp aria-hidden="true" focusable="false" />
-          </a>
+          <div className="site-footer-column">
+            <h2 className="site-footer-heading">Shop</h2>
+            <ul>
+              <li>
+                <Link to={PATHS.purchase}>All products</Link>
+              </li>
+              {featuredProducts.map((product) => (
+                <li key={product.id}>
+                  <Link to={productPath(product.id)}>{product.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="site-footer-column">
+            <h2 className="site-footer-heading">About</h2>
+            <ul>
+              <li>
+                <Link to={PATHS.aboutUs}>About us</Link>
+              </li>
+            </ul>
+          </div>
+          <div className="site-footer-column">
+            <h2 className="site-footer-heading">Help</h2>
+            <ul>
+              <li>
+                <Link to={PATHS.contactUs}>Contact us</Link>
+              </li>
+              <li>
+                <a href="#site-top">
+                  Back to top
+                  <LuArrowUp aria-hidden="true" focusable="false" />
+                </a>
+              </li>
+            </ul>
+          </div>
         </nav>
       </div>
       <div className="site-footer-bottom">
