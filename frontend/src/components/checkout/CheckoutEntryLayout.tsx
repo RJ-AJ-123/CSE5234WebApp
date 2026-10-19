@@ -4,10 +4,10 @@ import shippingBunny from '../../assets/brand/pixel-bunny-shipping.png';
 import { useCheckout } from '../../context/useCheckout';
 import { PRODUCTS } from '../../data/products';
 import { buildOrderSummary } from '../../utils/orderPricing';
+import WindowPanel from '../layout/WindowPanel';
 import OrderSummaryPanel from '../order/OrderSummaryPanel';
 import CheckoutDecorations from './CheckoutDecorations';
 import CheckoutProgress from './CheckoutProgress';
-import CheckoutWindow from './CheckoutWindow';
 import '../../styles/checkout-entry.css';
 
 const ENTRY_VARIANTS = {
@@ -31,7 +31,7 @@ function CheckoutEntryLayout({ variant, onBack, onNext, children }: CheckoutEntr
     <main className="checkout-entry-page">
       <CheckoutProgress currentStep={step} />
       <div className="checkout-entry-panels">
-        <CheckoutWindow title={title} headingId={`${variant}-heading`} headingLevel="h1" className="checkout-entry-window">
+        <WindowPanel title={title} headingId={`${variant}-heading`} headingLevel="h1" className="checkout-entry-window">
           <form noValidate onSubmit={(event) => { event.preventDefault(); onNext(); }}>
             {children}
             <div className="checkout-actions">
@@ -50,7 +50,7 @@ function CheckoutEntryLayout({ variant, onBack, onNext, children }: CheckoutEntr
             width="1254"
             height="1254"
           />
-        </CheckoutWindow>
+        </WindowPanel>
         <OrderSummaryPanel order={order} />
       </div>
       <CheckoutDecorations variant={variant} />

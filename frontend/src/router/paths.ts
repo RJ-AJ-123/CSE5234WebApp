@@ -1,6 +1,8 @@
 export const PATHS = {
   purchase: '/purchase',
   product: '/purchase/product/:productId',
+  aboutUs: '/about',
+  contactUs: '/contact',
   paymentEntry: '/purchase/paymentEntry',
   shippingEntry: '/purchase/shippingEntry',
   viewOrder: '/purchase/viewOrder',

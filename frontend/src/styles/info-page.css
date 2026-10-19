@@ -1,0 +1,12 @@
+.info-page {
+  padding-block: var(--space-8);
+}
+
+.info-page > .window-panel {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.info-page-content {
+  min-height: 12rem;
+}

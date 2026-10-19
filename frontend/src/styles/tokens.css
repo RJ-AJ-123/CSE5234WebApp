@@ -1,4 +1,4 @@
-/* Punk / zine foundation. Component layouts are introduced separately.
+ /* Punk / zine foundation. Component layouts are introduced separately.
    Breakpoints: 640px / 768px / 1024px / 1280px.
    Use literal values in @media queries; CSS variables cannot be used there. */
 :root {
