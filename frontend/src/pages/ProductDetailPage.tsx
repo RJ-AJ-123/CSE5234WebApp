@@ -58,6 +58,7 @@ function ProductDetailPage() {
         <div className="product-detail-info">
           <h1 className="product-detail-name">{product.name}</h1>
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
+          <p className="product-detail-description">{product.description}</p>
           <div className="product-detail-quantity">
             <label htmlFor={inputId}>Quantity</label>
             <QuantityInput id={inputId} value={quantity} onChange={setQuantity} />

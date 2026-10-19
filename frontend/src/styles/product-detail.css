@@ -71,6 +71,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.product-detail-description {
+  max-width: 40rem;
+  margin: 0;
+  line-height: var(--line-body);
+}
+
 .product-detail-quantity {
   display: flex;
   align-items: center;
