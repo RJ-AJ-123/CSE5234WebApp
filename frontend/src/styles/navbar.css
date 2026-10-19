@@ -1,4 +1,7 @@
+/* Stack above page content so its backing halo can't cover the bottom border. */
 .site-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
