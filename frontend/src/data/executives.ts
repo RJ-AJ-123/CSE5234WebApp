@@ -1,5 +1,6 @@
 import personalImage1 from '../assets/static_image/personal_img1.png';
 import yujieAvatar from '../assets/static_image/yujie-yang-avatar.svg';
+import yuhanAvatar from '../assets/static_image/yuhan-zhou.jpg';
 
 // Use imported assets or web URLs for imageUrl, not Windows filesystem paths.
 export const EXECUTIVES = [
@@ -25,12 +26,12 @@ export const EXECUTIVES = [
   },
   {
     id: 'member-3',
-    name: '',
-    email: '',
-    jobTitle: '',
-    education: '',
-    experience: '',
-    passion: '',
-    imageUrl: '',
+    name: 'Yuhan Zhou',
+    email: 'zhou.4543@osu.edu',
+    jobTitle: 'Software Engineer',
+    education: 'Ohio State University, B.S. Computer Science',
+    experience: 'Research assistant in the AIMed lab.',
+    passion: 'Being a good hacker.',
+    imageUrl: yuhanAvatar,
   },
 ];
