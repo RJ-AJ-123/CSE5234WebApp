@@ -4,6 +4,7 @@ import type { AppLayoutProps } from '../../models/componentProps';
 import { PATHS } from '../../router/paths';
 import '../../styles/navbar.css';
 import CartWidget from '../cart/CartWidget';
+import CategoryMenu from './CategoryMenu';
 import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
 
@@ -22,6 +23,7 @@ function AppLayout({ children }: AppLayoutProps) {
           />
           <span className="site-brand-name">CSE 5234 STORE</span>
         </Link>
+        <CategoryMenu />
         <nav className="site-nav" aria-label="Store navigation">
           <NavLink className="site-nav-link" to={PATHS.purchase} end>
             SHOP

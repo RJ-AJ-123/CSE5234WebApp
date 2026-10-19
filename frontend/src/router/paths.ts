@@ -12,3 +12,7 @@ export const PATHS = {
 export function productPath(productId: string): string {
   return PATHS.product.replace(':productId', encodeURIComponent(productId));
 }
+
+export function categoryPath(categoryId: string): string {
+  return `${PATHS.purchase}?category=${encodeURIComponent(categoryId)}`;
+}

@@ -53,6 +53,22 @@
   padding: 0 var(--space-4) var(--space-6);
 }
 
+.product-detail-category {
+  align-self: flex-start;
+  margin-bottom: calc(-1 * var(--space-2));
+  color: var(--color-muted);
+  font-size: var(--size-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.product-detail-category:hover,
+.product-detail-category:focus-visible {
+  text-decoration: underline;
+}
+
 .product-detail-name {
   margin: 0;
   font-family: var(--font-body);

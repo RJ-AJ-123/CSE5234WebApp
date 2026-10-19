@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LuArrowRight } from 'react-icons/lu';
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
+import { CATEGORIES } from '../data/categories';
 import { PRODUCTS } from '../data/products';
-import { PATHS } from '../router/paths';
+import { PATHS, categoryPath } from '../router/paths';
 import '../styles/products.css';
 import '../styles/product-detail.css';
 
@@ -34,6 +35,7 @@ function ProductDetailPage() {
     );
   }
 
+  const category = CATEGORIES.find((c) => c.id === product.categoryId);
   const inputId = `detail-qty-${product.id}`;
 
   return (
@@ -56,6 +58,11 @@ function ProductDetailPage() {
           )}
         </div>
         <div className="product-detail-info">
+          {category && (
+            <Link className="product-detail-category" to={categoryPath(category.id)}>
+              {category.name}
+            </Link>
+          )}
           <h1 className="product-detail-name">{product.name}</h1>
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
           <p className="product-detail-description">{product.description}</p>

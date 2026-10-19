@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LuMenu } from 'react-icons/lu';
+import { CATEGORIES } from '../../data/categories';
+import { PRODUCTS } from '../../data/products';
+import { PATHS, categoryPath } from '../../router/paths';
+import '../../styles/category-menu.css';
+
+const categoryCounts = new Map(
+  CATEGORIES.map((category) => [
+    category.id,
+    PRODUCTS.filter((product) => product.categoryId === category.id).length,
+  ]),
+);
+
+function CategoryMenu() {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // Close on a click outside the menu or on Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const close = () => setIsOpen(false);
+
+  return (
+    <div className="category-menu" ref={menuRef}>
+      <button
+        ref={triggerRef}
+        className="category-menu-trigger"
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls="category-menu-list"
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        <LuMenu aria-hidden="true" focusable="false" />
+        CATEGORIES
+      </button>
+      {isOpen && (
+        <ul className="category-menu-list" id="category-menu-list">
+          <li>
+            <Link to={PATHS.purchase} onClick={close}>All products</Link>
+          </li>
+          {CATEGORIES.map((category) => (
+            <li key={category.id}>
+              <Link to={categoryPath(category.id)} onClick={close}>
+                {category.name} ({categoryCounts.get(category.id)})
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default CategoryMenu;
