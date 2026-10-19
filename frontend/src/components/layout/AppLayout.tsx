@@ -7,6 +7,7 @@ import CartWidget from '../cart/CartWidget';
 import CategoryMenu from './CategoryMenu';
 import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
+import SearchBox from './SearchBox';
 
 function AppLayout({ children }: AppLayoutProps) {
   return (
@@ -24,6 +25,7 @@ function AppLayout({ children }: AppLayoutProps) {
           <span className="site-brand-name">CSE 5234 STORE</span>
         </Link>
         <CategoryMenu />
+        <SearchBox />
         <nav className="site-nav" aria-label="Store navigation">
           <NavLink className="site-nav-link" to={PATHS.purchase} end>
             SHOP

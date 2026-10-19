@@ -16,3 +16,7 @@ export function productPath(productId: string): string {
 export function categoryPath(categoryId: string): string {
   return `${PATHS.purchase}?category=${encodeURIComponent(categoryId)}`;
 }
+
+export function searchPath(query: string): string {
+  return `${PATHS.purchase}?q=${encodeURIComponent(query)}`;
+}

@@ -129,6 +129,19 @@
   text-underline-offset: 0.2em;
 }
 
+.purchase-empty {
+  padding-block: var(--space-12);
+  text-align: center;
+}
+
+.purchase-empty p {
+  margin: 0 0 var(--space-4);
+}
+
+.purchase-empty a {
+  font-weight: var(--weight-bold);
+}
+
 .product-card-add,
 .purchase-next {
   display: inline-flex;
