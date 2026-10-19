@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import QuantityInput from '../components/purchase/QuantityInput';
+import { useCheckout } from '../context/useCheckout';
+import { PRODUCTS } from '../data/products';
+import { PATHS } from '../router/paths';
+import '../styles/products.css';
+import '../styles/product-detail.css';
+
+function ProductDetailPage() {
+  const { productId } = useParams();
+  const { addToCart } = useCheckout();
+  const [quantity, setQuantity] = useState(1);
+  const product = PRODUCTS.find((p) => p.id === productId);
+
+  if (!product) {
+    return (
+      <main className="product-detail-page">
+        <Link className="product-detail-back" to={PATHS.purchase}>
+          ← Back to shop
+        </Link>
+        <h1 className="product-detail-name">Product not found</h1>
+        <p>We couldn&apos;t find that product. It may have been removed.</p>
+      </main>
+    );
+  }
+
+  const inputId = `detail-qty-${product.id}`;
+
+  return (
+    <main className="product-detail-page">
+      <Link className="product-detail-back" to={PATHS.purchase}>
+        ← Back to shop
+      </Link>
+      <article className="product-detail">
+        <div className="product-detail-artwork halftone-filter">
+          {product.imageUrl ? (
+            <img
+              className="product-detail-image"
+              src={product.imageUrl}
+              alt={product.name}
+              width={480}
+              height={480}
+            />
+          ) : (
+            <span className="product-card-image-placeholder">No image yet</span>
+          )}
+        </div>
+        <div className="product-detail-info">
+          <h1 className="product-detail-name">{product.name}</h1>
+          <p className="product-detail-price">${product.price.toFixed(2)}</p>
+          <div className="product-detail-quantity">
+            <label htmlFor={inputId}>Quantity</label>
+            <QuantityInput id={inputId} value={quantity} onChange={setQuantity} />
+          </div>
+          <button
+            className="product-card-add product-detail-add"
+            type="button"
+            onClick={() => addToCart(product.id, quantity)}
+          >
+            Add to Cart
+          </button>
+        </div>
+      </article>
+    </main>
+  );
+}
+
+export default ProductDetailPage;

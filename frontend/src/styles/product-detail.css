@@ -1,0 +1,111 @@
+.product-detail-page {
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.product-detail-back {
+  display: inline-block;
+  margin-bottom: var(--space-6);
+  color: inherit;
+  font-size: var(--size-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.product-detail-back:hover,
+.product-detail-back:focus-visible {
+  text-decoration: underline;
+}
+
+.product-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  border: var(--border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-hard);
+}
+
+.product-detail-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-bottom: var(--border);
+  background: var(--color-bg);
+}
+
+.product-detail-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  object-fit: contain;
+}
+
+.product-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+.product-detail-name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: var(--weight-bold);
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+
+.product-detail-price {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  line-height: var(--line-heading);
+  letter-spacing: var(--tracking-pixel);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-detail-quantity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-divider);
+}
+
+.product-detail-quantity label {
+  font-size: var(--size-meta);
+}
+
+.product-detail-quantity input {
+  width: 5rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.product-detail-add {
+  min-height: 3rem;
+}
+
+@media (min-width: 768px) {
+  .product-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .product-detail-artwork {
+    border-bottom: 0;
+    border-right: var(--border);
+  }
+
+  .product-detail-info {
+    justify-content: center;
+    padding: var(--space-8);
+  }
+}
