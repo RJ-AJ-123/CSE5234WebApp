@@ -59,7 +59,7 @@ function AboutUsPage() {
                       <img
                         className="executive-photo"
                         src={member.imageUrl}
-                        alt={`Portrait of ${displayName}`}
+                        alt={`Avatar of ${displayName}`}
                         width="256"
                         height="256"
                         loading="lazy"
