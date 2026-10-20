@@ -1,0 +1,4 @@
+# Placeholder for optional local container development and integration checks.
+# TODO: Define services after choosing their runtimes and local invocation setup.
+# No runnable services are configured yet. AWS Lambda deployment belongs in infra/.
+services: {}

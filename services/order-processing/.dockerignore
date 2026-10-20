@@ -1,0 +1,6 @@
+# Add runtime-specific build exclusions when the implementation is selected.
+.git
+.env
+.env.*
+!.env.example
+*.log
