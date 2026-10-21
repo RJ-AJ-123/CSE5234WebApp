@@ -1,6 +1,42 @@
 package com.cse5234.orderprocessing.dto;
 
-public class OrderRequest {
+import java.util.List;
 
-    // TODO: Define the order items, payment details, and shipping details for the API contract.
+/** JSON request combining the frontend cart, payment, and shipping data. */
+public record OrderRequest(
+        List<OrderItemRequest> items,
+        PaymentRequest payment,
+        ShippingRequest shipping
+) {
+
+    /** Matches the frontend CartItem fields. */
+    public record OrderItemRequest(
+            String productId,
+            Integer quantity
+    ) {
+    }
+
+    /** Matches the frontend PaymentInfo fields. */
+    public record PaymentRequest(
+            String cardNumber,
+            String expirationDate,
+            String cvvCode,
+            String cardHolderName
+    ) {
+        @Override
+        public String toString() {
+            return "PaymentRequest[redacted]";
+        }
+    }
+
+    /** Matches the frontend ShippingInfo fields; addressLine2 is optional. */
+    public record ShippingRequest(
+            String name,
+            String addressLine1,
+            String addressLine2,
+            String city,
+            String state,
+            String zip
+    ) {
+    }
 }
