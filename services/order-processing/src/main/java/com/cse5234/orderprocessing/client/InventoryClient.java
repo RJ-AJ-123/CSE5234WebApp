@@ -26,22 +26,22 @@ public class InventoryClient {
             throw new IllegalArgumentException("A product ID is required.");
         }
 
-        // Lab 7's item-by-ID endpoint; the response is assumed to contain {"quantity": 10, ...}.
+        // Lab 7's item-by-ID endpoint; the response contains {"availableQuantity": 10, ...}.
         InventoryItem item = client.get()
                 .uri("/inventory-management/inventory/items/{id}", productId)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(InventoryItem.class);
 
-        if (item == null || item.quantity() == null || item.quantity() < 0) {
-            throw new RestClientException("Inventory response must contain a non-negative quantity.");
+        if (item == null || item.availableQuantity() == null || item.availableQuantity() < 0) {
+            throw new RestClientException("Inventory response must contain a non-negative availableQuantity.");
         }
 
-        return item.quantity();
+        return item.availableQuantity();
     }
 
     /** Only the stock field is needed for this check; other product fields are ignored. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record InventoryItem(Integer quantity) {
+    public record InventoryItem(Integer availableQuantity) {
     }
 }
