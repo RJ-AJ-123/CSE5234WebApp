@@ -10,6 +10,8 @@ export interface Product {
   categoryId: string;
   description: string;
   imageUrl?: string;
+  /** Stock reported by the inventory service. */
+  availableQuantity?: number;
 }
 
 export interface CartItem {
