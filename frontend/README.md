@@ -12,10 +12,11 @@ Currently, two official plugins are available:
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local   # then set VITE_API_URL to the API Gateway invoke URL
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. Restart `npm run dev` after changing `.env.local`.
 
 ## React Compiler
 
