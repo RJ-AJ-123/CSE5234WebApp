@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: order-processing
+
+server:
+  port: ${PORT:8080}
+
+inventory:
+  # TODO: Replace this example URL with the remote inventory service's actual base URL.
+  # INVENTORY_BASE_URL can optionally override it in the deployment environment.
+  base-url: ${INVENTORY_BASE_URL:https://inventory.example.com}
