@@ -8,7 +8,7 @@ Java 21 的 inventory-management 微服务，一个 Lambda 处理三个 GET 接�
 | `GET /inventory-management/inventory/items/{id}` | 按 id 查一个商品（如 `p2`） |
 | `GET /inventory-management/inventory/items?name=xxx` | 按名字模糊查（不区分大小写） |
 
-返回字段：`id, name, price, availableQuantity, imageUrl`。商品数据和前端 `src/data/products.ts` 一致（p1–p5），多了库存数量，Order Lambda 用它判断库存够不够。
+返回字段：`id, name, price, availableQuantity, imageUrl, categoryId, category, description`。商品数据和前端 `src/data/products.ts` 一致（p1–p5），多了库存数量，Order Lambda 用它判断库存够不够。
 没找到返回 404 + `{"error": "..."}`。响应头里已经带了 CORS（`Access-Control-Allow-Origin: *`）。
 
 ## 0. 先做
