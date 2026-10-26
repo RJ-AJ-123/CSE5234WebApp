@@ -10,6 +10,7 @@ interface InventoryItem {
   price: number;
   availableQuantity: number;
   imageUrl?: string;
+  categoryId?: string;
   category?: string;
   description?: string;
 }
@@ -25,8 +26,9 @@ function toProduct(item: InventoryItem): Product {
     id: item.id,
     name: item.name,
     price: item.price,
-    // Fallbacks until the inventory service returns category and description.
-    categoryId: item.category ?? 'uncategorized',
+    // Fallbacks keep the page usable if an item is missing these optional fields.
+    categoryId: item.categoryId ?? 'uncategorized',
+    categoryName: item.category ?? 'Uncategorized',
     description: item.description ?? '',
     imageUrl: toImageUrl(item.imageUrl),
     availableQuantity: item.availableQuantity,

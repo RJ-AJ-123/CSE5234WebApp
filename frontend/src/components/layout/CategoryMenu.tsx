@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuMenu } from 'react-icons/lu';
-import { CATEGORIES } from '../../data/categories';
 import { useProducts } from '../../context/useProducts';
 import { PATHS, categoryPath } from '../../router/paths';
 import '../../styles/category-menu.css';
 
 function CategoryMenu() {
-  const { products } = useProducts();
+  const { products, categories } = useProducts();
   const categoryCounts = new Map(
-    CATEGORIES.map((category) => [
+    categories.map((category) => [
       category.id,
       products.filter((product) => product.categoryId === category.id).length,
     ]),
@@ -60,7 +59,7 @@ function CategoryMenu() {
           <li>
             <Link to={PATHS.purchase} onClick={close}>All products</Link>
           </li>
-          {CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <li key={category.id}>
               <Link to={categoryPath(category.id)} onClick={close}>
                 {category.name} ({categoryCounts.get(category.id)})

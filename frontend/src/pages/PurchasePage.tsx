@@ -4,25 +4,23 @@ import ProductPagination from '../components/purchase/ProductPagination';
 import ProductsStatusMessage from '../components/purchase/ProductsStatusMessage';
 import StoreHero from '../components/purchase/StoreHero';
 import { useProducts } from '../context/useProducts';
-import { CATEGORIES } from '../data/categories';
 import { PATHS } from '../router/paths';
 
 function PurchasePage() {
   const [searchParams] = useSearchParams();
-  const { products: allProducts, status, retry } = useProducts();
+  const { products: allProducts, categories, status, retry } = useProducts();
   const query = searchParams.get('q')?.trim() ?? '';
   // An unknown category falls back to showing every product.
-  const category = CATEGORIES.find((c) => c.id === searchParams.get('category'));
+  const category = categories.find((c) => c.id === searchParams.get('category'));
 
   let products = allProducts;
   let eyebrow = 'All products';
   if (query) {
     // Search covers every product, matching its name or category name.
     const needle = query.toLowerCase();
-    products = allProducts.filter((product) => {
-      const categoryName = CATEGORIES.find((c) => c.id === product.categoryId)?.name ?? '';
-      return `${product.name} ${categoryName}`.toLowerCase().includes(needle);
-    });
+    products = allProducts.filter((product) =>
+      `${product.name} ${product.categoryName}`.toLowerCase().includes(needle),
+    );
     eyebrow = `Results for "${query}"`;
   } else if (category) {
     products = allProducts.filter((product) => product.categoryId === category.id);

@@ -8,6 +8,7 @@ export interface Product {
   name: string;
   price: number;
   categoryId: string;
+  categoryName: string;
   description: string;
   imageUrl?: string;
   /** Stock reported by the inventory service. */

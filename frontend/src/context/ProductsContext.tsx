@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { getAllProducts } from '../api/inventory';
 import type { ProductsContextValue, ProductsStatus } from '../models/productsContext';
-import type { Product } from '../models/types';
+import type { Category, Product } from '../models/types';
 import { ProductsContext } from './useProducts';
 
 /** Loads the catalog from the inventory service once and shares it with the app. */
@@ -34,7 +34,14 @@ function ProductsProvider({ children }: { children: ReactNode }) {
     setAttempt((count) => count + 1);
   };
 
-  const value: ProductsContextValue = { products, status, retry };
+  const categories: Category[] = [];
+  for (const product of products) {
+    if (!categories.some((category) => category.id === product.categoryId)) {
+      categories.push({ id: product.categoryId, name: product.categoryName });
+    }
+  }
+
+  const value: ProductsContextValue = { products, categories, status, retry };
 
   return (
     <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>
