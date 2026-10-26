@@ -2,14 +2,15 @@ import { useNavigate } from 'react-router-dom';
 import OrderInformation from '../components/order/OrderInformation';
 import OrderItems from '../components/order/OrderItems';
 import { useCheckout } from '../context/useCheckout';
-import { PRODUCTS } from '../data/products';
+import { useProducts } from '../context/useProducts';
 import { PATHS } from '../router/paths';
 import { buildOrderSummary } from '../utils/orderPricing';
 
 function ViewOrderPage() {
   const navigate = useNavigate();
   const { cart, payment, shipping, confirmOrder } = useCheckout();
-  const order = buildOrderSummary(cart, PRODUCTS);
+  const { products } = useProducts();
+  const order = buildOrderSummary(cart, products);
 
   const handleConfirmOrder = () => {
     confirmOrder();

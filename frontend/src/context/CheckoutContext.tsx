@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { PRODUCTS } from '../data/products';
 import type { CheckoutContextValue } from '../models/checkoutContext';
 import type {
   CartItem,
@@ -9,6 +8,7 @@ import type {
 } from '../models/types';
 import { buildOrderSummary } from '../utils/orderPricing';
 import { CheckoutContext } from './useCheckout';
+import { useProducts } from './useProducts';
 
 const EMPTY_PAYMENT: PaymentInfo = {
   cardNumber: '',
@@ -27,6 +27,7 @@ const EMPTY_SHIPPING: ShippingInfo = {
 };
 
 function CheckoutProvider({ children }: { children: ReactNode }) {
+  const { products } = useProducts();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<PaymentInfo>(EMPTY_PAYMENT);
   const [shipping, setShipping] = useState<ShippingInfo>(EMPTY_SHIPPING);
@@ -68,7 +69,7 @@ function CheckoutProvider({ children }: { children: ReactNode }) {
   const confirmOrder = () => {
     setConfirmation({
       confirmationNumber: 'CONF-0001',
-      order: buildOrderSummary(cart, PRODUCTS),
+      order: buildOrderSummary(cart, products),
     });
     setCart([]);
   };

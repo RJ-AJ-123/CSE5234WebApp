@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCheckout } from '../../context/useCheckout';
-import { PRODUCTS } from '../../data/products';
+import { useProducts } from '../../context/useProducts';
 import { PATHS } from '../../router/paths';
 import { buildOrderSummary } from '../../utils/orderPricing';
 import CartPanel from './CartPanel';
@@ -12,7 +12,8 @@ function CartWidget() {
   const navigate = useNavigate();
   const { cart, setCartQuantity, removeCartItem } = useCheckout();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const order = buildOrderSummary(cart, PRODUCTS);
+  const { products } = useProducts();
+  const order = buildOrderSummary(cart, products);
 
   const handleCheckout = () => {
     setIsOpen(false);

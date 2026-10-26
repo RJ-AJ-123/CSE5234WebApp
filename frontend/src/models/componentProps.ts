@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ProductsStatus } from './productsContext';
 import type { OrderSummary, Product } from './types';
 
 export interface CartTriggerProps {
@@ -36,4 +37,9 @@ export interface QuantityInputProps {
 
 export interface OrderItemsProps {
   order: OrderSummary;
+}
+
+export interface ProductsStatusProps {
+  status: ProductsStatus;
+  onRetry: () => void;
 }

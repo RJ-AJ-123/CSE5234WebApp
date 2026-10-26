@@ -2,18 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuMenu } from 'react-icons/lu';
 import { CATEGORIES } from '../../data/categories';
-import { PRODUCTS } from '../../data/products';
+import { useProducts } from '../../context/useProducts';
 import { PATHS, categoryPath } from '../../router/paths';
 import '../../styles/category-menu.css';
 
-const categoryCounts = new Map(
-  CATEGORIES.map((category) => [
-    category.id,
-    PRODUCTS.filter((product) => product.categoryId === category.id).length,
-  ]),
-);
-
 function CategoryMenu() {
+  const { products } = useProducts();
+  const categoryCounts = new Map(
+    CATEGORIES.map((category) => [
+      category.id,
+      products.filter((product) => product.categoryId === category.id).length,
+    ]),
+  );
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

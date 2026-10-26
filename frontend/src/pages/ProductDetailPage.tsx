@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LuArrowRight } from 'react-icons/lu';
+import ProductsStatusMessage from '../components/purchase/ProductsStatusMessage';
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
+import { useProducts } from '../context/useProducts';
 import { CATEGORIES } from '../data/categories';
-import { PRODUCTS } from '../data/products';
 import { PATHS, categoryPath } from '../router/paths';
 import '../styles/products.css';
 import '../styles/product-detail.css';
@@ -13,6 +14,7 @@ function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { cart, addToCart } = useCheckout();
+  const { products, status, retry } = useProducts();
   const [quantity, setQuantity] = useState(1);
   // The route reuses this component across products, so reset quantity when the product changes.
   const [quantityFor, setQuantityFor] = useState(productId);
@@ -21,7 +23,18 @@ function ProductDetailPage() {
     setQuantity(1);
   }
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const product = PRODUCTS.find((p) => p.id === productId);
+  const product = products.find((p) => p.id === productId);
+
+  if (status !== 'ready') {
+    return (
+      <main className="product-detail-page">
+        <Link className="product-detail-back" to={PATHS.purchase}>
+          ← Back to shop
+        </Link>
+        <ProductsStatusMessage status={status} onRetry={retry} />
+      </main>
+    );
+  }
 
   if (!product) {
     return (
