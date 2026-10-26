@@ -36,7 +36,7 @@ function ProductsProvider({ children }: { children: ReactNode }) {
 
   const categories: Category[] = [];
   for (const product of products) {
-    if (!categories.some((category) => category.id === product.categoryId)) {
+    if (product.categoryId && !categories.some((category) => category.id === product.categoryId)) {
       categories.push({ id: product.categoryId, name: product.categoryName });
     }
   }

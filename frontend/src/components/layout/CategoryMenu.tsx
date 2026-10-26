@@ -41,6 +41,9 @@ function CategoryMenu() {
 
   const close = () => setIsOpen(false);
 
+  // Nothing to browse until the inventory service returns categories.
+  if (categories.length === 0) return null;
+
   return (
     <div className="category-menu" ref={menuRef}>
       <button

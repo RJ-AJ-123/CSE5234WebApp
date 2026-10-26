@@ -26,9 +26,9 @@ function toProduct(item: InventoryItem): Product {
     id: item.id,
     name: item.name,
     price: item.price,
-    // Fallbacks keep the page usable if an item is missing these optional fields.
-    categoryId: item.categoryId ?? 'uncategorized',
-    categoryName: item.category ?? 'Uncategorized',
+    // Empty when the service omits these fields; the UI then hides category and description.
+    categoryId: item.categoryId ?? '',
+    categoryName: item.category ?? '',
     description: item.description ?? '',
     imageUrl: toImageUrl(item.imageUrl),
     availableQuantity: item.availableQuantity,

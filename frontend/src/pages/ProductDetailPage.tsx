@@ -69,12 +69,14 @@ function ProductDetailPage() {
           )}
         </div>
         <div className="product-detail-info">
-          <Link className="product-detail-category" to={categoryPath(product.categoryId)}>
-            {product.categoryName}
-          </Link>
+          {product.categoryId && (
+            <Link className="product-detail-category" to={categoryPath(product.categoryId)}>
+              {product.categoryName}
+            </Link>
+          )}
           <h1 className="product-detail-name">{product.name}</h1>
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
-          <p className="product-detail-description">{product.description}</p>
+          {product.description && <p className="product-detail-description">{product.description}</p>}
           <div className="product-detail-quantity">
             <label htmlFor={inputId}>Quantity</label>
             <QuantityInput id={inputId} value={quantity} onChange={setQuantity} />
