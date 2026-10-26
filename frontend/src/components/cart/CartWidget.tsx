@@ -10,7 +10,7 @@ import CartTrigger from './CartTrigger';
 function CartWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const { cart, setCartQuantity, removeCartItem } = useCheckout();
+  const { cart, setCartQuantity, removeCartItem, isPlacingOrder } = useCheckout();
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const { products } = useProducts();
   const order = buildOrderSummary(cart, products);
@@ -32,6 +32,7 @@ function CartWidget() {
         isOpen={isOpen}
         onSetQuantity={setCartQuantity}
         onRemove={removeCartItem}
+        isLocked={isPlacingOrder}
         onClose={() => setIsOpen(false)}
         onCheckout={handleCheckout}
       />

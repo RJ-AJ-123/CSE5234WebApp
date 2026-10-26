@@ -13,7 +13,7 @@ import '../styles/product-detail.css';
 function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
-  const { cart, addToCart } = useCheckout();
+  const { cart, addToCart, isPlacingOrder } = useCheckout();
   const { products, status, retry } = useProducts();
   const [quantity, setQuantity] = useState(1);
   // The route reuses this component across products, so reset quantity when the product changes.
@@ -87,6 +87,7 @@ function ProductDetailPage() {
             className="product-card-add product-detail-add"
             type="button"
             onClick={() => addToCart(product.id, quantity)}
+            disabled={isPlacingOrder}
           >
             Add to Cart
           </button>

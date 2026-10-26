@@ -13,6 +13,8 @@ export interface CartPanelProps {
   isOpen: boolean;
   onSetQuantity: (productId: string, quantity: number) => void;
   onRemove: (productId: string) => void;
+  /** Disables editing while an order is being placed. */
+  isLocked: boolean;
   onClose: () => void;
   onCheckout: () => void;
 }

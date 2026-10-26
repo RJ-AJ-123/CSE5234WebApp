@@ -7,6 +7,7 @@ function CartPanel({
   isOpen,
   onSetQuantity,
   onRemove,
+  isLocked,
   onClose,
   onCheckout,
 }: CartPanelProps) {
@@ -58,6 +59,7 @@ function CartPanel({
                 mode="editable"
                 onSetQuantity={onSetQuantity}
                 onRemove={onRemove}
+                disabled={isLocked}
               />
             ))}
           </ul>
