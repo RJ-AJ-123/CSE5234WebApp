@@ -1,0 +1,1 @@
+{ "httpMethod": "GET", "resource": "/inventory-management/inventory/items/{id}", "path": "/inventory-management/inventory/items/p2", "pathParameters": { "id": "p2" } }
