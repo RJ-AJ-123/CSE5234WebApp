@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
 import { LuArrowUp } from 'react-icons/lu';
 import scarecrow from '../../assets/brand/pixel-scarecrow.png';
-import { PRODUCTS } from '../../data/products';
+import { useProducts } from '../../context/useProducts';
 import { PATHS, productPath } from '../../router/paths';
 import '../../styles/footer.css';
 
 const copyrightYear = new Date().getFullYear();
-const featuredProducts = PRODUCTS.slice(0, 3);
 
 function Footer() {
+  const featuredProducts = useProducts().products.slice(0, 3);
+
   return (
     <footer className="site-footer">
       <div className="site-footer-main">

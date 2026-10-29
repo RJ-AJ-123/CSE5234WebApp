@@ -7,6 +7,7 @@ type CartLineItemProps = {
       mode: 'editable';
       onSetQuantity: (productId: string, quantity: number) => void;
       onRemove: (productId: string) => void;
+      disabled?: boolean;
     }
   | { mode: 'readonly' }
 );
@@ -47,6 +48,7 @@ function CartLineItem(props: CartLineItemProps) {
         <button
           type="button"
           aria-label={`Remove ${line.name}`}
+          disabled={props.disabled}
           onClick={() => props.onRemove(line.productId)}
         >
           Remove
@@ -62,6 +64,7 @@ function CartLineItem(props: CartLineItemProps) {
           min={1}
           step={1}
           value={line.quantity}
+          disabled={props.disabled}
           onChange={(event) => {
             const quantity = event.target.valueAsNumber;
             if (Number.isSafeInteger(quantity) && quantity > 0) {

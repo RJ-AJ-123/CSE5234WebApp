@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LuArrowRight } from 'react-icons/lu';
+import ProductsStatusMessage from '../components/purchase/ProductsStatusMessage';
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
-import { CATEGORIES } from '../data/categories';
-import { PRODUCTS } from '../data/products';
+import { useProducts } from '../context/useProducts';
 import { PATHS, categoryPath } from '../router/paths';
 import '../styles/products.css';
 import '../styles/product-detail.css';
@@ -12,7 +12,8 @@ import '../styles/product-detail.css';
 function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
-  const { cart, addToCart } = useCheckout();
+  const { cart, addToCart, isPlacingOrder } = useCheckout();
+  const { products, status, retry } = useProducts();
   const [quantity, setQuantity] = useState(1);
   // The route reuses this component across products, so reset quantity when the product changes.
   const [quantityFor, setQuantityFor] = useState(productId);
@@ -21,7 +22,18 @@ function ProductDetailPage() {
     setQuantity(1);
   }
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const product = PRODUCTS.find((p) => p.id === productId);
+  const product = products.find((p) => p.id === productId);
+
+  if (status !== 'ready') {
+    return (
+      <main className="product-detail-page">
+        <Link className="product-detail-back" to={PATHS.purchase}>
+          ← Back to shop
+        </Link>
+        <ProductsStatusMessage status={status} onRetry={retry} />
+      </main>
+    );
+  }
 
   if (!product) {
     return (
@@ -35,7 +47,6 @@ function ProductDetailPage() {
     );
   }
 
-  const category = CATEGORIES.find((c) => c.id === product.categoryId);
   const inputId = `detail-qty-${product.id}`;
 
   return (
@@ -58,14 +69,14 @@ function ProductDetailPage() {
           )}
         </div>
         <div className="product-detail-info">
-          {category && (
-            <Link className="product-detail-category" to={categoryPath(category.id)}>
-              {category.name}
+          {product.categoryId && (
+            <Link className="product-detail-category" to={categoryPath(product.categoryId)}>
+              {product.categoryName}
             </Link>
           )}
           <h1 className="product-detail-name">{product.name}</h1>
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
-          <p className="product-detail-description">{product.description}</p>
+          {product.description && <p className="product-detail-description">{product.description}</p>}
           <div className="product-detail-quantity">
             <label htmlFor={inputId}>Quantity</label>
             <QuantityInput id={inputId} value={quantity} onChange={setQuantity} />
@@ -74,6 +85,7 @@ function ProductDetailPage() {
             className="product-card-add product-detail-add"
             type="button"
             onClick={() => addToCart(product.id, quantity)}
+            disabled={isPlacingOrder}
           >
             Add to Cart
           </button>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import paymentBunny from '../../assets/brand/pixel-bunny-payment.png';
 import shippingBunny from '../../assets/brand/pixel-bunny-shipping.png';
 import { useCheckout } from '../../context/useCheckout';
-import { PRODUCTS } from '../../data/products';
+import { useProducts } from '../../context/useProducts';
 import { buildOrderSummary } from '../../utils/orderPricing';
 import WindowPanel from '../layout/WindowPanel';
 import OrderSummaryPanel from '../order/OrderSummaryPanel';
@@ -24,7 +24,8 @@ interface CheckoutEntryLayoutProps {
 
 function CheckoutEntryLayout({ variant, onBack, onNext, children }: CheckoutEntryLayoutProps) {
   const { cart } = useCheckout();
-  const order = buildOrderSummary(cart, PRODUCTS);
+  const { products } = useProducts();
+  const order = buildOrderSummary(cart, products);
   const { title, step, mascot } = ENTRY_VARIANTS[variant];
 
   return (
