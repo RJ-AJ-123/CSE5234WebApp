@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: inventory-management
+
+server:
+  port: ${PORT:8081}

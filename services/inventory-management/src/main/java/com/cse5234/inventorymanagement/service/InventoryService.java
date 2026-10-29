@@ -1,10 +1,15 @@
-package edu.osu.cse5234.inventory;
+package com.cse5234.inventorymanagement.service;
+
+import com.cse5234.inventorymanagement.dto.Item;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /** Hard-coded warehouse inventory (allowed by the Lab 7 spec). */
-public final class InventoryRepository {
+@Service
+public class InventoryService {
 
     private static final List<Item> ITEMS = List.of(
             new Item("p1", "Wireless Mouse", 24.99, 50, "placeholder1.png", "input-devices", "Input Devices",
@@ -23,20 +28,17 @@ public final class InventoryRepository {
                     "An adjustable aluminum stand that raises your laptop to eye level for better posture. It folds "
                             + "flat for travel, and its open design keeps your laptop cool."));
 
-    private InventoryRepository() {
-    }
-
-    public static List<Item> findAll() {
+    public List<Item> findAll() {
         return ITEMS;
     }
 
-    public static Optional<Item> findById(String id) {
+    public Optional<Item> findById(String id) {
         return ITEMS.stream().filter(i -> i.id().equalsIgnoreCase(id)).findFirst();
     }
 
     /** Case-insensitive partial match on item name. */
-    public static List<Item> findByName(String name) {
-        String needle = name.toLowerCase();
-        return ITEMS.stream().filter(i -> i.name().toLowerCase().contains(needle)).toList();
+    public List<Item> findByName(String name) {
+        String needle = name.toLowerCase(Locale.ROOT);
+        return ITEMS.stream().filter(i -> i.name().toLowerCase(Locale.ROOT).contains(needle)).toList();
     }
 }
