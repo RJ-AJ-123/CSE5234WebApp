@@ -33,7 +33,7 @@ For local development, run `InventoryManagementApplication` in your IDE. The def
 
 ## Lambda configuration
 
-Use the existing `inventoryManagement` function and API Gateway routes in `us-east-2`.
+Use the existing `inventory-management` function and API Gateway routes in `us-east-2`.
 When migrating from the original native handler to Spring Boot, configure these settings once:
 
 1. Keep the Java 21 runtime and set **Handler** to:
@@ -64,7 +64,7 @@ Both services have independent deployment workflows:
 
 | Workflow | Service directory | Lambda function |
 |---|---|---|
-| [Deploy inventory](../../.github/workflows/deploy-inventory.yml) | `services/inventory-management` | `inventoryManagement` |
+| [Deploy inventory](../../.github/workflows/deploy-inventory.yml) | `services/inventory-management` | `inventory-management` |
 | [Deploy order processing](../../.github/workflows/deploy-order-processing.yml) | `services/order-processing` | `order-processing` |
 
 In repository Settings > Secrets and variables > Actions > Secrets, add the existing IAM user's access keys:
