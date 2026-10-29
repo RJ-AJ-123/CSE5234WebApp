@@ -1,0 +1,20 @@
+{
+  "httpMethod": "GET",
+  "resource": "/inventory-management/inventory",
+  "path": "/inventory-management/inventory",
+  "headers": {
+    "Accept": "application/json",
+    "Origin": "http://localhost:5173"
+  },
+  "multiValueHeaders": {
+    "Accept": ["application/json"],
+    "Origin": ["http://localhost:5173"]
+  },
+  "requestContext": {
+    "stage": "dev",
+    "httpMethod": "GET",
+    "path": "/dev/inventory-management/inventory",
+    "identity": { "sourceIp": "127.0.0.1" }
+  },
+  "isBase64Encoded": false
+}

@@ -1,1 +1,0 @@
-{ "httpMethod": "GET", "resource": "/inventory-management/inventory/items", "path": "/inventory-management/inventory/items", "queryStringParameters": { "name": "mouse" } }

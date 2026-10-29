@@ -1,0 +1,22 @@
+{
+  "httpMethod": "GET",
+  "resource": "/inventory-management/inventory/items",
+  "path": "/inventory-management/inventory/items",
+  "queryStringParameters": { "name": "mouse" },
+  "multiValueQueryStringParameters": { "name": ["mouse"] },
+  "headers": {
+    "Accept": "application/json",
+    "Origin": "http://localhost:5173"
+  },
+  "multiValueHeaders": {
+    "Accept": ["application/json"],
+    "Origin": ["http://localhost:5173"]
+  },
+  "requestContext": {
+    "stage": "dev",
+    "httpMethod": "GET",
+    "path": "/dev/inventory-management/inventory/items",
+    "identity": { "sourceIp": "127.0.0.1" }
+  },
+  "isBase64Encoded": false
+}
