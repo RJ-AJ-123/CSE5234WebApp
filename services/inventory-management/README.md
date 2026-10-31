@@ -4,7 +4,9 @@ Inventory microservice built with Java 21 and Spring Boot 4.1.1. It uses the sam
 
 - `InventoryManagementApplication`: Spring Boot entry point.
 - `controller/InventoryController`: HTTP routes, query parameters, status codes, and CORS.
-- `service/InventoryService`: Inventory data and lookup logic. Lab 7 allows hardcoded inventory data.
+- `service/InventoryService`: Reads products from the `ITEM` table in RDS (Lab 8) with `JdbcClient`.
+- `config/InventoryDataInitializer`: On startup, creates or patches the `ITEM` table and inserts the 5 products if it is empty.
+- `src/main/resources/db/`: SQL scripts for the `ITEM` table and its 5 products.
 - `dto/Item`: Product JSON fields.
 
 ## API
@@ -19,6 +21,43 @@ Inventory microservice built with Java 21 and Spring Boot 4.1.1. It uses the sam
 Product fields are `id, name, price, availableQuantity, imageUrl, categoryId, category, description`.
 An unknown ID or unmatched name returns HTTP 404 with `{"error":"..."}`. ID lookup takes priority over name lookup.
 CORS allows any origin, GET/OPTIONS, and the Content-Type header. Product data and image filenames are preserved from the original implementation.
+
+## Database (Lab 8)
+
+Products live in the `ITEM` table of the team's RDS MySQL database. The API `id` is `"p" + ITEM_NUMBER`, so `p2` is the row with `ITEM_NUMBER = 2`, and the JSON fields are unchanged from Lab 7.
+
+| JSON field | `ITEM` column |
+|---|---|
+| `id` | `ITEM_NUMBER` (prefixed with `p`) |
+| `name` | `NAME` |
+| `price` | `UNIT_PRICE` |
+| `availableQuantity` | `AVAILABLE_QUANTITY` |
+| `description` | `DESCRIPTION` |
+| `imageUrl` | `IMAGE_URL` |
+| `categoryId` | `CATEGORY_ID` |
+| `category` | `CATEGORY` |
+
+`IMAGE_URL`, `CATEGORY_ID` and `CATEGORY` are not in the lab's sample script. The service sets up the table itself on startup (`config/InventoryDataInitializer`), so nobody has to connect to RDS by hand:
+
+1. If `ITEM` does not exist, it runs `db/schema.sql`.
+2. If any of the three extra columns is missing, it adds it (same as `db/alter-item-table.sql`).
+3. If `ITEM` is empty, it runs `db/data.sql` to insert the 5 products. Existing rows are never changed.
+
+Each step is skipped when already done, so it is safe on every cold start. Set the environment variable `INVENTORY_INIT_DATA=false` to turn it off. The SQL files can also be run by hand in a MySQL client.
+
+The service reads its connection from three environment variables (set them on the Lambda under Configuration > Environment variables):
+
+| Variable | Example |
+|---|---|
+| `DB_URL` | `jdbc:mysql://<rds-endpoint>:3306/<database-name>`, or `jdbc:mysql://<rds-endpoint>:3306/` to detect the database |
+| `DB_USERNAME` | the RDS user |
+| `DB_PASSWORD` | the RDS password |
+
+If `DB_URL` ends at `/` with no database name, `config/DatabaseNameResolver` connects at startup, picks the database that holds the `ITEM` table (or the only non-system database if none has it yet) and logs `using database '<name>'` to CloudWatch. If it cannot choose, startup fails with a message listing the databases; add the name to `DB_URL`.
+
+The Lambda must be able to reach RDS on port 3306: either the RDS instance is publicly accessible and its security group allows inbound 3306, or the Lambda runs in the same VPC with a security group rule between them.
+
+Tests load the same `schema.sql` and `data.sql` into an in-memory H2 database, so `mvn package` and the deploy workflow do not need RDS.
 
 ## Build
 

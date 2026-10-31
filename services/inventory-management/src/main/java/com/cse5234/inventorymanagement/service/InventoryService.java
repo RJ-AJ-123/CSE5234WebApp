@@ -1,44 +1,69 @@
 package com.cse5234.inventorymanagement.service;
 
 import com.cse5234.inventorymanagement.dto.Item;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Hard-coded warehouse inventory (allowed by the Lab 7 spec). */
+/**
+ * Reads warehouse inventory from the ITEM table in RDS (Lab 8).
+ * The API id is "p" + ITEM_NUMBER, so p2 maps to the row with ITEM_NUMBER 2.
+ */
 @Service
 public class InventoryService {
 
-    private static final List<Item> ITEMS = List.of(
-            new Item("p1", "Wireless Mouse", 24.99, 50, "placeholder1.png", "input-devices", "Input Devices",
-                    "A compact mouse that connects over a 2.4 GHz USB receiver, with a quiet click and a smooth "
-                            + "optical sensor. It runs for months on a single AA battery."),
-            new Item("p2", "Mechanical Keyboard", 89.99, 20, "placeholder2.png", "input-devices", "Input Devices",
-                    "A full-size keyboard with tactile mechanical switches and white backlighting. Its solid build "
-                            + "and detachable USB-C cable make it ready for long typing sessions."),
-            new Item("p3", "USB-C Hub", 34.50, 35, "placeholder3.png", "accessories", "Accessories",
-                    "Turns one USB-C port into HDMI, two USB-A ports, an SD card reader and pass-through charging. "
-                            + "Its slim aluminum body fits easily in a laptop bag."),
-            new Item("p4", "Noise-Cancelling Headphones", 149.00, 10, "placeholder4.png", "audio", "Audio",
-                    "Over-ear headphones with active noise cancelling that quiets trains, offices and airplanes. "
-                            + "Up to 30 hours of battery life and soft cushions for all-day comfort."),
-            new Item("p5", "Laptop Stand", 39.95, 25, "placeholder5.png", "accessories", "Accessories",
-                    "An adjustable aluminum stand that raises your laptop to eye level for better posture. It folds "
-                            + "flat for travel, and its open design keeps your laptop cool."));
+    private static final String SELECT = """
+            SELECT ITEM_NUMBER, NAME, DESCRIPTION, AVAILABLE_QUANTITY, UNIT_PRICE,
+                   IMAGE_URL, CATEGORY_ID, CATEGORY
+            FROM ITEM
+            """;
+
+    private static final Pattern API_ID = Pattern.compile("[pP](\\d{1,9})");
+
+    private static final RowMapper<Item> ITEM_MAPPER = (rs, rowNum) -> new Item(
+            "p" + rs.getInt("ITEM_NUMBER"),
+            rs.getString("NAME"),
+            rs.getDouble("UNIT_PRICE"),
+            rs.getInt("AVAILABLE_QUANTITY"),
+            rs.getString("IMAGE_URL"),
+            rs.getString("CATEGORY_ID"),
+            rs.getString("CATEGORY"),
+            rs.getString("DESCRIPTION"));
+
+    private final JdbcClient jdbc;
+
+    public InventoryService(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
 
     public List<Item> findAll() {
-        return ITEMS;
+        return jdbc.sql(SELECT + " ORDER BY ITEM_NUMBER").query(ITEM_MAPPER).list();
     }
 
     public Optional<Item> findById(String id) {
-        return ITEMS.stream().filter(i -> i.id().equalsIgnoreCase(id)).findFirst();
+        Matcher m = API_ID.matcher(id.trim());
+        if (!m.matches()) {
+            return Optional.empty();
+        }
+        return jdbc.sql(SELECT + " WHERE ITEM_NUMBER = ?")
+                .param(Integer.parseInt(m.group(1)))
+                .query(ITEM_MAPPER)
+                .optional();
     }
 
     /** Case-insensitive partial match on item name. */
     public List<Item> findByName(String name) {
-        String needle = name.toLowerCase(Locale.ROOT);
-        return ITEMS.stream().filter(i -> i.name().toLowerCase(Locale.ROOT).contains(needle)).toList();
+        String needle = name.toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return jdbc.sql(SELECT + " WHERE LOWER(NAME) LIKE ? ESCAPE '\\' ORDER BY ITEM_NUMBER")
+                .param("%" + needle + "%")
+                .query(ITEM_MAPPER)
+                .list();
     }
 }
