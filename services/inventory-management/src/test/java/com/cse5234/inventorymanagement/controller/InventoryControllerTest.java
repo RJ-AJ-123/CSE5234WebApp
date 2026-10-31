@@ -119,7 +119,7 @@ class InventoryControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"p99", "2", "p", "p2x"})
+    @ValueSource(strings = {"p99", "2", "p", "p2x", "%"})
     void idsThatDoNotMatchARowReturnNotFound(String id) throws Exception {
         request(get(INVENTORY + "/items/{id}", id))
                 .andExpect(status().isNotFound());

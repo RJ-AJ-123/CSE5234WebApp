@@ -24,11 +24,11 @@ CORS allows any origin, GET/OPTIONS, and the Content-Type header. Product data a
 
 ## Database (Lab 8)
 
-Products live in the `ITEM` table of the team's RDS MySQL database. The API `id` is `"p" + ITEM_NUMBER`, so `p2` is the row with `ITEM_NUMBER = 2`, and the JSON fields are unchanged from Lab 7.
+Products live in the `ITEM` table of the team's RDS MySQL database. The API `id` is the `PRODUCT_ID` column (`p1`..`p5`, matched ignoring case), and the JSON fields are unchanged from Lab 7. The team's table uses `PRODUCT_ID` in place of the lab script's `ITEM_NUMBER`.
 
 | JSON field | `ITEM` column |
 |---|---|
-| `id` | `ITEM_NUMBER` (prefixed with `p`) |
+| `id` | `PRODUCT_ID` |
 | `name` | `NAME` |
 | `price` | `UNIT_PRICE` |
 | `availableQuantity` | `AVAILABLE_QUANTITY` |
@@ -37,7 +37,7 @@ Products live in the `ITEM` table of the team's RDS MySQL database. The API `id`
 | `categoryId` | `CATEGORY_ID` |
 | `category` | `CATEGORY` |
 
-`IMAGE_URL`, `CATEGORY_ID` and `CATEGORY` are not in the lab's sample script. The service sets up the table itself on startup (`config/InventoryDataInitializer`), so nobody has to connect to RDS by hand:
+`IMAGE_URL`, `CATEGORY_ID` and `CATEGORY` are not in the lab's sample script; the team's RDS table already has them. The service sets up the table itself on startup (`config/InventoryDataInitializer`), so nobody has to connect to RDS by hand:
 
 1. If `ITEM` does not exist, it runs `db/schema.sql`.
 2. If any of the three extra columns is missing, it adds it (same as `db/alter-item-table.sql`).

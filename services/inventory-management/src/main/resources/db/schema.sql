@@ -1,8 +1,8 @@
--- ITEM table from "Lab 8 - Database Scripts.txt", plus three columns the frontend already uses.
--- For a fresh database. If ITEM already exists, run alter-item-table.sql instead.
+-- ITEM table as created in the team's RDS database. Based on "Lab 8 - Database Scripts.txt",
+-- with PRODUCT_ID (the API id, p1..p5) instead of ITEM_NUMBER, plus three columns the frontend uses.
 CREATE TABLE ITEM (
     ID int auto_increment primary key,
-    ITEM_NUMBER int,
+    PRODUCT_ID varchar(255),
     NAME varchar(255),
     DESCRIPTION varchar(255),
     AVAILABLE_QUANTITY int,

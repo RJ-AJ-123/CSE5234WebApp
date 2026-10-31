@@ -13,7 +13,7 @@ class InventoryDataInitializerTest {
 
     /** The ITEM table exactly as "Lab 8 - Database Scripts.txt" creates it. */
     private static final String LAB_SCRIPT_TABLE = "CREATE TABLE ITEM (ID int auto_increment primary key, "
-            + "ITEM_NUMBER int, NAME varchar(255), DESCRIPTION varchar(255), AVAILABLE_QUANTITY int, UNIT_PRICE double)";
+            + "PRODUCT_ID varchar(255), NAME varchar(255), DESCRIPTION varchar(255), AVAILABLE_QUANTITY int, UNIT_PRICE double)";
 
     private EmbeddedDatabase db;
 
@@ -41,9 +41,9 @@ class InventoryDataInitializerTest {
 
         assertEquals(5, jdbc.sql("SELECT COUNT(*) FROM ITEM").query(Long.class).single());
         assertEquals("placeholder2.png",
-                jdbc.sql("SELECT IMAGE_URL FROM ITEM WHERE ITEM_NUMBER = 2").query(String.class).single());
+                jdbc.sql("SELECT IMAGE_URL FROM ITEM WHERE PRODUCT_ID = 'p2'").query(String.class).single());
         assertEquals("Audio",
-                jdbc.sql("SELECT CATEGORY FROM ITEM WHERE ITEM_NUMBER = 4").query(String.class).single());
+                jdbc.sql("SELECT CATEGORY FROM ITEM WHERE PRODUCT_ID = 'p4'").query(String.class).single());
     }
 
     @Test
@@ -68,7 +68,7 @@ class InventoryDataInitializerTest {
     @Test
     void existingRowsAreLeftAlone() throws Exception {
         JdbcClient jdbc = start("db/schema.sql");
-        jdbc.sql("INSERT INTO ITEM (ITEM_NUMBER, NAME, AVAILABLE_QUANTITY, UNIT_PRICE) VALUES (7, 'Webcam', 3, 59.0)")
+        jdbc.sql("INSERT INTO ITEM (PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE) VALUES ('p7', 'Webcam', 3, 59.0)")
                 .update();
 
         new InventoryDataInitializer(db).initialize();

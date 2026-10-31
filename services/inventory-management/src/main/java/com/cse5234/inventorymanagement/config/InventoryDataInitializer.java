@@ -56,7 +56,10 @@ public class InventoryDataInitializer implements ApplicationRunner {
 
     public void initialize() throws SQLException {
         try (Connection conn = dataSource.getConnection()) {
-            if (!tableExists(conn)) {
+            log.info("Connected to database '{}'", conn.getCatalog());
+            if (tableExists(conn)) {
+                logTable(conn);
+            } else {
                 log.info("Table {} not found; creating it from db/schema.sql", TABLE);
                 new ResourceDatabasePopulator(new ClassPathResource("db/schema.sql")).populate(conn);
             }
@@ -76,6 +79,19 @@ public class InventoryDataInitializer implements ApplicationRunner {
             } else {
                 log.info("Table {} already has data; leaving rows unchanged", TABLE);
             }
+        }
+    }
+
+    /** Logs the ITEM columns, to compare with what the service expects. */
+    private static void logTable(Connection conn) throws SQLException {
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM " + TABLE + " WHERE 1 = 0")) {
+            var meta = rs.getMetaData();
+            StringBuilder cols = new StringBuilder();
+            for (int i = 1; i <= meta.getColumnCount(); i++) {
+                cols.append(i > 1 ? ", " : "").append(meta.getColumnName(i));
+            }
+            log.info("Existing {} columns: [{}]", TABLE, cols);
         }
     }
 
