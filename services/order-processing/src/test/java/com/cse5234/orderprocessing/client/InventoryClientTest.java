@@ -42,6 +42,23 @@ class InventoryClientTest {
     }
 
     @Test
+    void rejectsAResponseWithoutAName() {
+        server.expect(requestTo(ITEM_URL))
+                .andRespond(withSuccess("{\"id\":\"p2\",\"availableQuantity\":20}", MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> client.getItem("p2")).isInstanceOf(RestClientException.class);
+    }
+
+    @Test
+    void rejectsAResponseWithABlankName() {
+        server.expect(requestTo(ITEM_URL))
+                .andRespond(withSuccess("{\"id\":\"p2\",\"name\":\"  \",\"availableQuantity\":20}",
+                        MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> client.getItem("p2")).isInstanceOf(RestClientException.class);
+    }
+
+    @Test
     void rejectsAResponseWithoutAvailableQuantity() {
         server.expect(requestTo(ITEM_URL))
                 .andRespond(withSuccess("{\"id\":\"p2\",\"name\":\"Mechanical Keyboard\"}", MediaType.APPLICATION_JSON));

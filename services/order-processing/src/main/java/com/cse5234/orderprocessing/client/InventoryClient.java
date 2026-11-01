@@ -39,11 +39,14 @@ public class InventoryClient {
         if (item == null || item.availableQuantity() == null || item.availableQuantity() < 0) {
             throw new RestClientException("Inventory response must contain a non-negative availableQuantity.");
         }
+        if (item.name() == null || item.name().isBlank()) {
+            throw new RestClientException("Inventory response must contain a product name.");
+        }
 
         return item;
     }
 
-    /** Only the fields orders need: the stock check and the line item's ITEM_NAME. */
+    /** Only the fields orders need, both required: the stock check and the line item's ITEM_NAME. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record InventoryItem(String name, Integer availableQuantity) {
     }

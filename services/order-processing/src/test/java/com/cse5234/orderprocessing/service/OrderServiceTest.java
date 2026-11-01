@@ -3,8 +3,11 @@ package com.cse5234.orderprocessing.service;
 import com.cse5234.orderprocessing.client.InventoryClient;
 import com.cse5234.orderprocessing.dto.OrderRequest;
 import com.cse5234.orderprocessing.dto.OrderRequest.OrderItemRequest;
+import com.cse5234.orderprocessing.repository.OrderRepository;
+import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,7 +17,11 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,6 +29,7 @@ import static org.mockito.Mockito.when;
 class OrderServiceTest {
 
     private InventoryClient inventory;
+    private OrderRepository repository;
     private OrderService service;
 
     @BeforeEach
@@ -29,7 +37,8 @@ class OrderServiceTest {
         inventory = mock(InventoryClient.class);
         when(inventory.getItem("p4")).thenReturn(new InventoryClient.InventoryItem("Noise-Cancelling Headphones", 10));
         when(inventory.getItem("p2")).thenReturn(new InventoryClient.InventoryItem("Mechanical Keyboard", 20));
-        service = new OrderService(inventory);
+        repository = mock(OrderRepository.class);
+        service = new OrderService(inventory, repository);
     }
 
     @Test
@@ -40,6 +49,7 @@ class OrderServiceTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(response.getBody()).containsEntry("productId", "p4").containsEntry("availableQuantity", 10);
         verify(inventory, times(1)).getItem("p4");
+        verify(repository, never()).save(any(), any(), anyList());
     }
 
     @Test
@@ -59,6 +69,20 @@ class OrderServiceTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         verify(inventory, times(1)).getItem("p4");
         verify(inventory, times(1)).getItem("p2");
+        // One saved line per product, with merged quantities and the inventory's item names.
+        verify(repository).save(any(), any(), eq(List.of(
+                new OrderLine("p4", "Noise-Cancelling Headphones", 10),
+                new OrderLine("p2", "Mechanical Keyboard", 1))));
+    }
+
+    @Test
+    void returnsAConfirmationNumberBuiltFromTheSavedOrderId() {
+        when(repository.save(any(), any(), anyList())).thenReturn(42L);
+
+        ResponseEntity<Map<String, Object>> response = service.processOrder(order(new OrderItemRequest("p2", 1)));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsEntry("confirmationNumber", "CONF-000042");
     }
 
     @Test
@@ -74,6 +98,16 @@ class OrderServiceTest {
                 new OrderItemRequest("p4", Integer.MAX_VALUE), new OrderItemRequest("p4", 1))))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("400");
+    }
+
+    @Test
+    void returnsAServerErrorWhenTheOrderCannotBeSaved() {
+        when(repository.save(any(), any(), anyList()))
+                .thenThrow(new DataAccessResourceFailureException("database unavailable"));
+
+        assertThatThrownBy(() -> service.processOrder(order(new OrderItemRequest("p2", 1))))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("500");
     }
 
     private static OrderRequest order(OrderItemRequest... items) {

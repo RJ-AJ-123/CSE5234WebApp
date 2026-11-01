@@ -2,50 +2,66 @@ package com.cse5234.orderprocessing.service;
 
 import com.cse5234.orderprocessing.client.InventoryClient;
 import com.cse5234.orderprocessing.dto.OrderRequest;
+import com.cse5234.orderprocessing.repository.OrderRepository;
+import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 public class OrderService {
 
-    private final InventoryClient inventoryClient;
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
-    public OrderService(InventoryClient inventoryClient) {
+    private final InventoryClient inventoryClient;
+    private final OrderRepository orderRepository;
+
+    public OrderService(InventoryClient inventoryClient, OrderRepository orderRepository) {
         this.inventoryClient = inventoryClient;
+        this.orderRepository = orderRepository;
     }
 
     public ResponseEntity<Map<String, Object>> processOrder(OrderRequest order) {
         validateOrder(order);
         Map<String, Integer> quantities = mergeQuantities(order.items());
 
+        List<OrderLine> lines = new ArrayList<>();
         for (Map.Entry<String, Integer> line : quantities.entrySet()) {
-            int availableQuantity;
+            InventoryClient.InventoryItem item;
             try {
-                availableQuantity = inventoryClient.getItem(line.getKey()).availableQuantity();
+                item = inventoryClient.getItem(line.getKey());
             } catch (RestClientException exception) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to check inventory.");
             }
-            if (line.getValue() > availableQuantity) {
+            if (line.getValue() > item.availableQuantity()) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                         "productId", line.getKey(),
-                        "availableQuantity", availableQuantity
+                        "availableQuantity", item.availableQuantity()
                 ));
             }
+            lines.add(new OrderLine(line.getKey(), item.name(), line.getValue()));
         }
 
-        String confirmationNumber = "CONF-" + UUID.randomUUID();
-        // TODO: Save the order to the database with its confirmation number, shipping details,
-        // item snapshots (name, verified unit price, quantity), and server-calculated total.
-        return ResponseEntity.ok(Map.of("confirmationNumber", confirmationNumber));
+        long orderId;
+        try {
+            orderId = orderRepository.save(order.shipping(), order.payment(), lines);
+        } catch (DataAccessException exception) {
+            log.error("Failed to save order", exception);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save the order.");
+        }
+
+        return ResponseEntity.ok(Map.of("confirmationNumber", confirmationNumber(orderId)));
     }
 
     /** Validate the whole request before making any inventory calls. */
@@ -72,6 +88,11 @@ public class OrderService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each item needs a product ID and a positive quantity.");
             }
         }
+    }
+
+    /** The confirmation number is the saved CUSTOMER_ORDER.ID, e.g. 42 becomes CONF-000042. */
+    static String confirmationNumber(long orderId) {
+        return String.format("CONF-%06d", orderId);
     }
 
     /**
