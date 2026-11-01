@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -22,17 +25,18 @@ public class OrderService {
 
     public ResponseEntity<Map<String, Object>> processOrder(OrderRequest order) {
         validateOrder(order);
+        Map<String, Integer> quantities = mergeQuantities(order.items());
 
-        for (var item : order.items()) {
+        for (Map.Entry<String, Integer> line : quantities.entrySet()) {
             int availableQuantity;
             try {
-                availableQuantity = inventoryClient.getAvailableQuantity(item.productId());
+                availableQuantity = inventoryClient.getItem(line.getKey()).availableQuantity();
             } catch (RestClientException exception) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to check inventory.");
             }
-            if (item.quantity() > availableQuantity) {
+            if (line.getValue() > availableQuantity) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                        "productId", item.productId(),
+                        "productId", line.getKey(),
                         "availableQuantity", availableQuantity
                 ));
             }
@@ -68,6 +72,24 @@ public class OrderService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each item needs a product ID and a positive quantity.");
             }
         }
+    }
+
+    /**
+     * Sums quantities per product, in first-seen order, so a product split across several lines
+     * is checked against stock once with its total. IDs are trimmed and lower-cased because the
+     * inventory service matches product IDs ignoring case (p2 and P2 are the same product).
+     */
+    static Map<String, Integer> mergeQuantities(List<OrderRequest.OrderItemRequest> items) {
+        Map<String, Integer> quantities = new LinkedHashMap<>();
+        for (var item : items) {
+            String productId = item.productId().trim().toLowerCase(Locale.ROOT);
+            try {
+                quantities.merge(productId, item.quantity(), Math::addExact);
+            } catch (ArithmeticException exception) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item quantity is too large.");
+            }
+        }
+        return quantities;
     }
 
     private boolean hasBlank(String... values) {

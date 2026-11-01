@@ -20,13 +20,16 @@ public class InventoryClient {
         this.client = builder.baseUrl(baseUrl).build();
     }
 
-    /** Returns available stock, including zero; OrderService decides whether it is sufficient. */
-    public int getAvailableQuantity(String productId) {
+    /**
+     * Returns the product's name and available stock (including zero);
+     * OrderService decides whether the stock is sufficient.
+     */
+    public InventoryItem getItem(String productId) {
         if (productId == null || productId.isBlank()) {
             throw new IllegalArgumentException("A product ID is required.");
         }
 
-        // Lab 7's item-by-ID endpoint; the response contains {"availableQuantity": 10, ...}.
+        // Item-by-ID endpoint; the response contains {"name": "...", "availableQuantity": 10, ...}.
         InventoryItem item = client.get()
                 .uri("/inventory-management/inventory/items/{id}", productId)
                 .accept(MediaType.APPLICATION_JSON)
@@ -37,11 +40,11 @@ public class InventoryClient {
             throw new RestClientException("Inventory response must contain a non-negative availableQuantity.");
         }
 
-        return item.availableQuantity();
+        return item;
     }
 
-    /** Only the stock field is needed for this check; other product fields are ignored. */
+    /** Only the fields orders need: the stock check and the line item's ITEM_NAME. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record InventoryItem(Integer availableQuantity) {
+    public record InventoryItem(String name, Integer availableQuantity) {
     }
 }
