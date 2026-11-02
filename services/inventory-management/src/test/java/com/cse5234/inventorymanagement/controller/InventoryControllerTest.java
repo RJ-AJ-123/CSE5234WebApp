@@ -1,11 +1,16 @@
 package com.cse5234.inventorymanagement.controller;
 
 import com.cse5234.inventorymanagement.service.InventoryService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -19,11 +24,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class InventoryControllerTest {
     private static final String INVENTORY = "/inventory-management/inventory";
+    private EmbeddedDatabase db;
     private MockMvc mvc;
 
+    /** In-memory H2 (MySQL mode) loaded with the same SQL scripts that set up RDS. */
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new InventoryController(new InventoryService())).build();
+        db = new EmbeddedDatabaseBuilder()
+                .setType(EmbeddedDatabaseType.H2)
+                .generateUniqueName(true)
+                .addScripts("db/schema.sql", "db/data.sql")
+                .build();
+        InventoryService service = new InventoryService(JdbcClient.create(db));
+        mvc = MockMvcBuilders.standaloneSetup(new InventoryController(service)).build();
+    }
+
+    @AfterEach
+    void tearDown() {
+        db.shutdown();
     }
 
     @ParameterizedTest
@@ -98,6 +116,19 @@ class InventoryControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$.error").value("Item not found: missing"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"p99", "2", "p", "p2x", "%"})
+    void idsThatDoNotMatchARowReturnNotFound(String id) throws Exception {
+        request(get(INVENTORY + "/items/{id}", id))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void likeWildcardsInNameAreTreatedAsPlainText() throws Exception {
+        request(get(INVENTORY + "/items").param("name", "%"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

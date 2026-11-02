@@ -1,6 +1,21 @@
 spring:
   application:
     name: inventory-management
+  # RDS connection. Set these as Lambda environment variables; never commit the password.
+  # DB_URL example: jdbc:mysql://<rds-endpoint>:3306/<database-name>
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # One Lambda instance handles one request at a time, so a small pool is enough.
+      maximum-pool-size: 2
+      minimum-idle: 0
+      connection-timeout: 10000
+
+inventory:
+  # On startup, create/patch the ITEM table and insert the 5 products if it is empty.
+  init-data: ${INVENTORY_INIT_DATA:true}
 
 server:
   port: ${PORT:8081}
