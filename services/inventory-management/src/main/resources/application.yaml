@@ -13,9 +13,5 @@ spring:
       minimum-idle: 0
       connection-timeout: 10000
 
-inventory:
-  # On startup, create/patch the ITEM table and insert the 5 products if it is empty.
-  init-data: ${INVENTORY_INIT_DATA:true}
-
 server:
   port: ${PORT:8081}

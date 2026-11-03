@@ -27,7 +27,7 @@ class InventoryControllerTest {
     private EmbeddedDatabase db;
     private MockMvc mvc;
 
-    /** In-memory H2 (MySQL mode) loaded with the same SQL scripts that set up RDS. */
+    /** In-memory H2 loaded with test-only schema and product fixtures. */
     @BeforeEach
     void setUp() {
         db = new EmbeddedDatabaseBuilder()

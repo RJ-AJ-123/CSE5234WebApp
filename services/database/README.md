@@ -7,7 +7,7 @@ These scripts prepare the `cse5234` database on the existing RDS MySQL 8.4 insta
 Connect a MySQL administration client to RDS through a reachable network, then execute:
 
 1. `schema.sql` — creates the database and all five tables.
-2. `seed.sql` — inserts the five products currently defined in `InventoryService`.
+2. `seed.sql` — inserts the five baseline catalog products.
 
 In an interactive MySQL client started from this directory:
 
@@ -19,7 +19,7 @@ SHOW TABLES;
 SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE FROM ITEM ORDER BY ID;
 ```
 
-You can also open and run each script in MySQL Workbench. `database-1` is the RDS instance identifier; `cse5234` is the database name to use in the future JDBC connection URL.
+You can also open and run each script in MySQL Workbench. `database-1` is the RDS instance identifier; `cse5234` is the database name to use in the JDBC connection URL.
 
 The scripts can be rerun: existing tables are retained, and existing products are not overwritten. `CREATE TABLE IF NOT EXISTS` does not migrate an existing table when its definition changes.
 
@@ -52,6 +52,6 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 
 ## Current scope
 
-Inventory on this branch continues to use its current in-memory data. Order processing uses JDBC to write to the four order tables. These scripts are administered separately; neither service runs them at startup. Existing RDS tables must be inspected and migrated or, if empty, rebuilt before using a revised schema. Running `schema.sql` alone will not update existing tables.
+Inventory reads the existing ITEM table through JDBC. Order processing uses JDBC to write to the four order tables. These scripts are administered separately; neither service runs them at startup. Existing RDS tables must be inspected and migrated or, if empty, rebuilt before using a revised schema. Running `schema.sql` alone will not update existing tables.
 
 The RDS Lambda-connection wizard configures networking/security groups. Java database access, Secrets Manager read permissions, and routes to Secrets Manager and the inventory API still need to be verified separately.
