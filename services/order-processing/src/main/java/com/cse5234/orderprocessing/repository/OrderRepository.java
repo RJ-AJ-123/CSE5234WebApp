@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Saves orders to the Lab 8 order tables (see db/order-schema.sql). */
+/** Saves orders to the pre-provisioned Lab 8 order tables. */
 @Repository
 public class OrderRepository {
 

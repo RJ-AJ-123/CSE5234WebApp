@@ -14,10 +14,6 @@ spring:
       minimum-idle: 0
       connection-timeout: 10000
 
-order:
-  # On startup, create the order tables if they do not exist (db/order-schema.sql).
-  init-schema: ${ORDER_INIT_SCHEMA:true}
-
 server:
   port: ${PORT:8080}
 

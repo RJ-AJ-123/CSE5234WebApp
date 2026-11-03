@@ -17,7 +17,7 @@ The service reads these environment variables. On AWS, set them on the Lambda un
 
 ## Database tables
 
-On startup, `config/OrderSchemaInitializer` runs `db/order-schema.sql`, which creates `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` only if they do not exist. Tables created earlier with the lab script are migrated in place: missing columns are added (for example `PRODUCT_ID` in the line item table) and narrow `varchar` columns are widened (`CVV varchar(3)` becomes `varchar(4)`). Old columns and rows are kept. If several Lambda instances start at once, a failed `ALTER` (for example, another instance already added the column) is only logged and the schema is checked again. If a column is still missing or too narrow afterwards (for example, the DB user cannot alter tables), startup fails with the list of problems, so the problem shows up at deploy time instead of as failed orders. Set `ORDER_INIT_SCHEMA=false` to turn it off.
+The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` tables must be provisioned before deployment. Set `DB_URL` to include the database name. The service does not create, alter, or validate the table schema at startup; schema changes are managed separately and must match the SQL in `OrderRepository`.
 
 ## Saved orders
 
@@ -36,4 +36,4 @@ PORT=8080 mvn spring-boot:run
 
 ## Tests
 
-`mvn test` needs no environment variables: `src/test/resources/config/application.yaml` points the tests at an in-memory H2 database. It is not packaged into the jar.
+`mvn test` needs no environment variables: `src/test/resources/config/application.yaml` points the tests at an in-memory H2 database and initializes it with `src/test/resources/db/order-schema.sql`. Both files are test-only and are not packaged into the service jar.

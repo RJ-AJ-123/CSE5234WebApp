@@ -1,0 +1,57 @@
+# Lab 8 database scripts
+
+These scripts prepare the `cse5234` database on the existing RDS MySQL 8.4 instance. They do not change the Java services, tests, Lambda configuration, or API routes.
+
+## Run in order
+
+Connect a MySQL administration client to RDS through a reachable network, then execute:
+
+1. `schema.sql` — creates the database and all five tables.
+2. `seed.sql` — inserts the five products currently defined in `InventoryService`.
+
+In an interactive MySQL client started from this directory:
+
+```sql
+SOURCE schema.sql;
+SOURCE seed.sql;
+
+SHOW TABLES;
+SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE FROM ITEM ORDER BY ID;
+```
+
+You can also open and run each script in MySQL Workbench. `database-1` is the RDS instance identifier; `cse5234` is the database name to use in the future JDBC connection URL.
+
+The scripts can be rerun: existing tables are retained, and existing products are not overwritten. `CREATE TABLE IF NOT EXISTS` does not migrate an existing table when its definition changes.
+
+## Existing RDS database
+
+`migrations/001_align_order_repository.sql` aligns the existing mixed old/new column layout with the current `OrderRepository`. It requires both sets of columns to exist, fills missing current values from legacy values, and makes legacy fields omitted by current inserts nullable. It never deletes rows or overwrites existing current values. Run this migration on the existing database instead of dropping its tables. MySQL DDL commits independently; the migration can be rerun if interrupted.
+
+`schema.sql` describes the resulting layout for a fresh database. The H2 order-test fixture follows the same columns, nullability and constraints.
+
+Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verification retained 5 products, 2 shipping rows, 2 payment rows, 2 orders and 3 order lines; historical values and product data were unchanged. The current Repository INSERT statements succeeded in a transaction that was rolled back, leaving no test records. Existing business Lambda functions were not redeployed.
+
+## Tables and application mapping
+
+| Table | Stored data |
+| --- | --- |
+| `ITEM` | Product ID, name, description, stock, unit price, image URL/path, category ID and category name |
+| `SHIPPING_INFO` | Current address fields (`ADDRESS1`, `ADDRESS2`, `POSTAL_CODE`), city/state/country/email, plus retained legacy name/address fields |
+| `PAYMENT_INFO` | Current `HOLDER_NAME`, masked `CARD_NUM`, `EXP_DATE` and unused nullable `CVV`, plus retained legacy payment-summary fields |
+| `CUSTOMER_ORDER` | Customer name/email, shipping/payment references, status, creation time and retained historical confirmation/total |
+| `CUSTOMER_ORDER_LINE_ITEM` | Order reference, current `PRODUCT_ID`, name/quantity and retained historical item ID/prices |
+
+- Every table has a numeric, auto-incrementing `ID`, as recommended by Lab 8.
+- `ITEM.PRODUCT_ID` keeps the existing public IDs (`p1` through `p5`) separate from the database's numeric primary key. Order-line `PRODUCT_ID` stores that public product ID.
+- The order references shipping and payment rows through foreign keys. Line items reference the order. Payment and shipping tables do not reference the order.
+- Line items retain the name at purchase time. Their product ID is a snapshot rather than a foreign key to the current catalog.
+- The current `OrderRepository` does not persist prices or totals. Historical `UNIT_PRICE`, `LINE_TOTAL` and `TOTAL_PRICE` values are retained; future inserts leave these nullable fields unset. Catalog prices remain in `ITEM.UNIT_PRICE`. The service derives confirmation numbers from `CUSTOMER_ORDER.ID` (for example, `CONF-000042`); historical `CONFIRMATION_NUMBER` values are retained.
+- `CUSTOMER_EMAIL` is nullable because the current checkout does not collect it. `ADDRESS2` is also optional. Order status defaults to `New`.
+- Payment rows store a masked summary only: `CARD_NUM` contains a value such as `************1111`, and `CVV` is always written as `NULL`. This is a course checkout demo, not a payment processor.
+- `IMAGE_URL` accepts the existing image filenames or a future HTTPS image URL; image binaries are not stored in MySQL.
+
+## Current scope
+
+Inventory on this branch continues to use its current in-memory data. Order processing uses JDBC to write to the four order tables. These scripts are administered separately; neither service runs them at startup. Existing RDS tables must be inspected and migrated or, if empty, rebuilt before using a revised schema. Running `schema.sql` alone will not update existing tables.
+
+The RDS Lambda-connection wizard configures networking/security groups. Java database access, Secrets Manager read permissions, and routes to Secrets Manager and the inventory API still need to be verified separately.

@@ -16,7 +16,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Runs against the H2 test database, with the tables created by OrderSchemaInitializer. */
+/** Runs against the H2 database initialized from the test-only schema fixture. */
 @SpringBootTest
 class OrderRepositoryTest {
 
