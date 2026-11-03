@@ -37,7 +37,7 @@ jobs:
           cache: maven
           cache-dependency-path: services/order-processing/pom.xml
 
-      - name: Test and package
+      - name: Build and package
         run: mvn -B --no-transfer-progress -f services/order-processing/pom.xml clean package
 
       - name: Authenticate with AWS
