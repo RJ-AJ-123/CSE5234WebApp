@@ -4,7 +4,9 @@ Inventory microservice built with Java 21 and Spring Boot 4.1.1. It uses the sam
 
 - `InventoryManagementApplication`: Spring Boot entry point.
 - `controller/InventoryController`: HTTP routes, query parameters, status codes, and CORS.
-- `service/InventoryService`: Reads products from the `ITEM` table in RDS (Lab 8) with `JdbcClient`.
+- `service/InventoryService`: Normalizes product searches and delegates database reads to MyBatis.
+- `mapper/InventoryMapper`: Java interface for product queries.
+- `src/main/resources/mapper/InventoryMapper.xml`: SQL queries and column-to-`Item` constructor mapping.
 - `../database/`: Manually administered RDS schema, seed data, and migrations.
 - `dto/Item`: Product JSON fields.
 

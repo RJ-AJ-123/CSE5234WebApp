@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cse5234.orderprocessing.mapper.OrderMapper">
+    <insert id="insertShipping" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
+        INSERT INTO SHIPPING_INFO (ADDRESS1, ADDRESS2, CITY, STATE, POSTAL_CODE)
+        VALUES (#{shipping.addressLine1}, #{shipping.addressLine2,jdbcType=VARCHAR},
+                #{shipping.city}, #{shipping.state}, #{shipping.zip})
+    </insert>
+
+    <!-- Only the masked card summary reaches this mapper. CVV is never persisted. -->
+    <insert id="insertPayment" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
+        INSERT INTO PAYMENT_INFO (HOLDER_NAME, CARD_NUM, EXP_DATE, CVV)
+        VALUES (#{holderName}, #{maskedCardNumber}, #{expirationDate}, NULL)
+    </insert>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
+        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_INFO_ID_FK)
+        VALUES (#{customerName}, #{shippingId}, #{paymentId})
+    </insert>
+
+    <insert id="insertLine">
+        INSERT INTO CUSTOMER_ORDER_LINE_ITEM (PRODUCT_ID, ITEM_NAME, QUANTITY, CUSTOMER_ORDER_ID_FK)
+        VALUES (#{line.productId}, #{line.itemName}, #{line.quantity}, #{orderId})
+    </insert>
+</mapper>

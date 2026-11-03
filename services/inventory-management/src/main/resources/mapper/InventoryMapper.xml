@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cse5234.inventorymanagement.mapper.InventoryMapper">
+    <!-- Item is an immutable record; map columns to its canonical constructor. -->
+    <resultMap id="item" type="com.cse5234.inventorymanagement.dto.Item">
+        <constructor>
+            <idArg column="PRODUCT_ID" javaType="java.lang.String"/>
+            <arg column="NAME" javaType="java.lang.String"/>
+            <arg column="UNIT_PRICE" javaType="_double"/>
+            <arg column="AVAILABLE_QUANTITY" javaType="_int"/>
+            <arg column="IMAGE_URL" javaType="java.lang.String"/>
+            <arg column="CATEGORY_ID" javaType="java.lang.String"/>
+            <arg column="CATEGORY" javaType="java.lang.String"/>
+            <arg column="DESCRIPTION" javaType="java.lang.String"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="itemColumns">
+        PRODUCT_ID, NAME, DESCRIPTION, AVAILABLE_QUANTITY, UNIT_PRICE,
+        IMAGE_URL, CATEGORY_ID, CATEGORY
+    </sql>
+
+    <select id="findAll" resultMap="item">
+        SELECT <include refid="itemColumns"/> FROM ITEM ORDER BY ID
+    </select>
+
+    <select id="findById" resultMap="item">
+        SELECT <include refid="itemColumns"/> FROM ITEM
+        WHERE LOWER(PRODUCT_ID) = #{id}
+    </select>
+
+    <select id="findByName" resultMap="item">
+        SELECT <include refid="itemColumns"/> FROM ITEM
+        WHERE LOWER(NAME) LIKE #{pattern} ESCAPE '!' ORDER BY ID
+    </select>
+</mapper>

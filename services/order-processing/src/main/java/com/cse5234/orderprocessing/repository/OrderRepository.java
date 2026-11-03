@@ -2,9 +2,8 @@ package com.cse5234.orderprocessing.repository;
 
 import com.cse5234.orderprocessing.dto.OrderRequest.PaymentRequest;
 import com.cse5234.orderprocessing.dto.OrderRequest.ShippingRequest;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
+import com.cse5234.orderprocessing.mapper.OrderMapper;
+import com.cse5234.orderprocessing.mapper.OrderMapper.GeneratedId;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +17,10 @@ public class OrderRepository {
     public record OrderLine(String productId, String itemName, int quantity) {
     }
 
-    private final JdbcClient jdbc;
+    private final OrderMapper mapper;
 
-    public OrderRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
+    public OrderRepository(OrderMapper mapper) {
+        this.mapper = mapper;
     }
 
     /**
@@ -32,46 +31,21 @@ public class OrderRepository {
      */
     @Transactional
     public long save(ShippingRequest shipping, PaymentRequest payment, List<OrderLine> lines) {
-        long shippingId = insert(jdbc.sql("""
-                        INSERT INTO SHIPPING_INFO (ADDRESS1, ADDRESS2, CITY, STATE, POSTAL_CODE)
-                        VALUES (:address1, :address2, :city, :state, :postalCode)
-                        """)
-                .param("address1", shipping.addressLine1())
-                .param("address2", shipping.addressLine2())
-                .param("city", shipping.city())
-                .param("state", shipping.state())
-                .param("postalCode", shipping.zip()));
+        GeneratedId shippingId = new GeneratedId();
+        mapper.insertShipping(shipping, shippingId);
 
-        long paymentId = insert(jdbc.sql("""
-                        INSERT INTO PAYMENT_INFO (HOLDER_NAME, CARD_NUM, EXP_DATE, CVV)
-                        VALUES (:holderName, :cardNum, :expDate, :cvv)
-                        """)
-                .param("holderName", payment.cardHolderName())
-                .param("cardNum", maskCardNumber(payment.cardNumber()))
-                .param("expDate", payment.expirationDate())
-                .param("cvv", null));
+        GeneratedId paymentId = new GeneratedId();
+        mapper.insertPayment(payment.cardHolderName(), maskCardNumber(payment.cardNumber()),
+                payment.expirationDate(), paymentId);
 
         // STATUS is left to its column default ('New'); the form has no email yet.
-        long orderId = insert(jdbc.sql("""
-                        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_INFO_ID_FK)
-                        VALUES (:customerName, :shippingId, :paymentId)
-                        """)
-                .param("customerName", shipping.name())
-                .param("shippingId", shippingId)
-                .param("paymentId", paymentId));
+        GeneratedId orderId = new GeneratedId();
+        mapper.insertOrder(shipping.name(), shippingId.getId(), paymentId.getId(), orderId);
 
         for (OrderLine line : lines) {
-            jdbc.sql("""
-                            INSERT INTO CUSTOMER_ORDER_LINE_ITEM (PRODUCT_ID, ITEM_NAME, QUANTITY, CUSTOMER_ORDER_ID_FK)
-                            VALUES (:productId, :itemName, :quantity, :orderId)
-                            """)
-                    .param("productId", line.productId())
-                    .param("itemName", line.itemName())
-                    .param("quantity", line.quantity())
-                    .param("orderId", orderId)
-                    .update();
+            mapper.insertLine(orderId.getId(), line);
         }
-        return orderId;
+        return orderId.getId();
     }
 
     /** Keeps the last four digits, e.g. "4111 1111 1111 1111" becomes "************1111". */
@@ -83,10 +57,4 @@ public class OrderRepository {
         return "*".repeat(digits.length() - 4) + digits.substring(digits.length() - 4);
     }
 
-    /** Runs an INSERT and returns the generated ID. */
-    private static long insert(JdbcClient.StatementSpec statement) {
-        KeyHolder keys = new GeneratedKeyHolder();
-        statement.update(keys, "ID");
-        return keys.getKeyAs(Number.class).longValue();
-    }
 }
