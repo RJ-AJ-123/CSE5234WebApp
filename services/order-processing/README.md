@@ -34,6 +34,15 @@ INVENTORY_BASE_URL=https://<api-id>.execute-api.us-east-2.amazonaws.com/dev \
 PORT=8080 mvn spring-boot:run
 ```
 
-## Tests
+## Manual validation
 
-`mvn test` needs no environment variables: `src/test/resources/config/application.yaml` points the tests at an in-memory H2 database and initializes it with `src/test/resources/db/order-schema.sql`. Both files are test-only and are not packaged into the service jar.
+Run `mvn clean package` to compile and package the service. No automated test suite or H2 database is included.
+
+Before merging or deploying, validate the running service using test payment and shipping details:
+
+1. Submit an order with a quantity greater than available stock. Expect HTTP 409 with the product ID and available quantity, and no new order.
+2. Submit an order with a valid quantity. Expect HTTP 200 with a confirmation number. This creates a real test order.
+3. For this implementation, use the numeric ID in the confirmation number to inspect `CUSTOMER_ORDER` and its related line items, shipping and payment records in RDS.
+4. Submit missing required fields or a non-positive quantity. Expect HTTP 400.
+
+These checks require a running inventory service and reachable RDS database. Order processing checks stock but does not decrement it.

@@ -27,7 +27,7 @@ The scripts can be rerun: existing tables are retained, and existing products ar
 
 `migrations/001_align_order_repository.sql` aligns the existing mixed old/new column layout with the current `OrderRepository`. It requires both sets of columns to exist, fills missing current values from legacy values, and makes legacy fields omitted by current inserts nullable. It never deletes rows or overwrites existing current values. Run this migration on the existing database instead of dropping its tables. MySQL DDL commits independently; the migration can be rerun if interrupted.
 
-`schema.sql` describes the resulting layout for a fresh database. The H2 order-test fixture follows the same columns, nullability and constraints.
+`schema.sql` describes the resulting layout for a fresh database.
 
 Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verification retained 5 products, 2 shipping rows, 2 payment rows, 2 orders and 3 order lines; historical values and product data were unchanged. The current Repository INSERT statements succeeded in a transaction that was rolled back, leaving no test records. Existing business Lambda functions were not redeployed.
 

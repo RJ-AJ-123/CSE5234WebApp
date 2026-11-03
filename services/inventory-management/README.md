@@ -6,7 +6,6 @@ Inventory microservice built with Java 21 and Spring Boot 4.1.1. It uses the sam
 - `controller/InventoryController`: HTTP routes, query parameters, status codes, and CORS.
 - `service/InventoryService`: Reads products from the `ITEM` table in RDS (Lab 8) with `JdbcClient`.
 - `../database/`: Manually administered RDS schema, seed data, and migrations.
-- `src/test/resources/db/`: Isolated H2 test fixtures, excluded from the deployment JAR.
 - `dto/Item`: Product JSON fields.
 
 ## API
@@ -51,7 +50,7 @@ The service reads its connection from three environment variables (set them on t
 
 The Lambda must be able to reach RDS on port 3306: either the RDS instance is publicly accessible and its security group allows inbound 3306, or the Lambda runs in the same VPC with a security group rule between them.
 
-Tests load `src/test/resources/db/schema.sql` and `data.sql` into an in-memory H2 database, so `mvn package` and the deploy workflow do not need RDS. These fixtures are not included in the Lambda JAR.
+Building the JAR does not require an RDS connection. Validate database connectivity and endpoint behavior manually after deployment.
 
 ## Build
 
@@ -87,7 +86,7 @@ The order service continues to call these HTTP endpoints and read `availableQuan
 
 ## Validation
 
-`mvn package` runs the endpoint regression tests. The three JSON files in `events-examples/` are Lambda console test inputs that simulate API Gateway REST proxy events.
+`mvn package` compiles and packages the service; no automated test suite is included. The three JSON files in `events-examples/` are Lambda console test inputs that simulate API Gateway REST proxy events.
 They should return all five products, product p2, and an array containing Wireless Mouse, respectively.
 After deployment, also check that an unknown ID returns HTTP 404 and that responses include the expected CORS headers.
 
@@ -111,7 +110,7 @@ Each workflow defines `AWS_REGION=us-east-2` and its own `LAMBDA_FUNCTION` in `e
 After the workflows are merged into `main`, a push to `main` that changes a service directory or its workflow automatically deploys that service.
 To deploy manually, open Actions, select the workflow, and choose Run workflow with the `main` branch. Other branches do not deploy.
 
-Each workflow uses Java 21 to run Maven `clean package`, including tests. After a successful build, it uploads the service JAR and waits for the Lambda code update to succeed.
+Each workflow uses Java 21 to run Maven `clean package`. After a successful build, it uploads the service JAR and waits for the Lambda code update to succeed.
 Existing Handler, `MAIN_CLASS`, runtime, API Gateway settings, and the order function's `INVENTORY_BASE_URL` are preserved.
 A successful workflow confirms the build and code update; use the example events or HTTP requests to verify application behavior afterward.
 
