@@ -52,6 +52,6 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 
 ## Current scope
 
-Inventory reads the existing ITEM table through JDBC. Order processing uses JDBC to write to the four order tables. These scripts are administered separately; neither service runs them at startup. Existing RDS tables must be inspected and migrated or, if empty, rebuilt before using a revised schema. Running `schema.sql` alone will not update existing tables.
+Both services use MyBatis XML mappers over the existing JDBC datasource: `InventoryMapper.xml` reads ITEM, and `OrderMapper.xml` inserts into the four order tables. These scripts are administered separately; neither service runs them at startup. Existing RDS tables must be inspected and migrated or, if empty, rebuilt before using a revised schema. Running `schema.sql` alone will not update existing tables.
 
 The RDS Lambda-connection wizard configures networking/security groups. Java database access, Secrets Manager read permissions, and routes to Secrets Manager and the inventory API still need to be verified separately.

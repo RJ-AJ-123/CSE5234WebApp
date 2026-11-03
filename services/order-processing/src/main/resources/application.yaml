@@ -14,10 +14,12 @@ spring:
       minimum-idle: 0
       connection-timeout: 10000
 
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+
 server:
   port: ${PORT:8080}
 
 inventory:
-  # TODO: Replace this example URL with the remote inventory service's actual base URL.
-  # INVENTORY_BASE_URL can optionally override it in the deployment environment.
-  base-url: ${INVENTORY_BASE_URL:https://inventory.example.com}
+  # API Gateway base URL, including the stage (for example, /dev).
+  base-url: ${INVENTORY_BASE_URL}

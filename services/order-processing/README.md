@@ -13,11 +13,13 @@ The service reads these environment variables. On AWS, set them on the Lambda un
 | `DB_PASSWORD` | the RDS password |
 | `INVENTORY_BASE_URL` | `https://<api-id>.execute-api.us-east-2.amazonaws.com/dev` |
 
-`DB_URL`, `DB_USERNAME` and `DB_PASSWORD` are required: without them the service fails at startup, so a missing setting shows up right away instead of as failed orders.
+All four variables are required. `INVENTORY_BASE_URL` must point to the deployed inventory API; there is no placeholder URL fallback.
 
 ## Database tables
 
-The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` tables must be provisioned before deployment. Set `DB_URL` to include the database name. The service does not create, alter, or validate the table schema at startup; schema changes are managed separately and must match the SQL in `OrderRepository`.
+The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` tables must be provisioned before deployment. Set `DB_URL` to include the database name. The service does not create, alter, or validate the table schema at startup; schema changes are managed separately and must match `src/main/resources/mapper/OrderMapper.xml`.
+
+`OrderRepository` retains the transaction and card masking. It calls the `OrderMapper` interface, whose SQL is defined in the XML file. MyBatis writes generated primary keys into `GeneratedId` holders so the related rows can reference them within the same transaction. The existing JDBC datasource settings still provide the MySQL connection.
 
 ## Saved orders
 
