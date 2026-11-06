@@ -1,0 +1,61 @@
+name: Deploy payment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/payment/**"
+      - ".github/workflows/deploy-payment.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-payment
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  LAMBDA_FUNCTION: payment
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: services/payment/pom.xml
+
+      - name: Build and package
+        run: mvn -B --no-transfer-progress -f services/payment/pom.xml clean package
+
+      - name: Authenticate with AWS
+        if: hashFiles('services/payment/src/main/java/**/*Application.java') != ''
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Update Lambda code
+        if: hashFiles('services/payment/src/main/java/**/*Application.java') != ''
+        run: |
+          aws lambda update-function-code \
+            --function-name "$LAMBDA_FUNCTION" \
+            --zip-file fileb://services/payment/target/payment-0.0.1-SNAPSHOT.jar \
+            --query LastUpdateStatus \
+            --output text
+
+          aws lambda wait function-updated-v2 \
+            --function-name "$LAMBDA_FUNCTION"

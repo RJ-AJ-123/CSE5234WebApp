@@ -94,25 +94,28 @@ After deployment, also check that an unknown ID returns HTTP 404 and that respon
 
 ## Automatic deployment with GitHub Actions
 
-Both services have independent deployment workflows:
+Each service has an independent deployment workflow:
 
 | Workflow | Service directory | Lambda function |
 |---|---|---|
 | [Deploy inventory](../../.github/workflows/deploy-inventory.yml) | `services/inventory-management` | `inventory-management` |
 | [Deploy order processing](../../.github/workflows/deploy-order-processing.yml) | `services/order-processing` | `order-processing` |
+| [Deploy payment](../../.github/workflows/deploy-payment.yml) | `services/payment` | `payment` |
+| [Deploy shipping](../../.github/workflows/deploy-shipping.yml) | `services/ship` | `shipping` |
 
 In repository Settings > Secrets and variables > Actions > Secrets, add the existing IAM user's access keys:
 
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
 
-Both workflows use these secrets. The IAM user needs `lambda:UpdateFunctionCode` and `lambda:GetFunction` permissions on both Lambda functions.
+The workflows use these secrets. The IAM user needs `lambda:UpdateFunctionCode` and `lambda:GetFunction` permissions on each target Lambda function.
 Each workflow defines `AWS_REGION=us-east-2` and its own `LAMBDA_FUNCTION` in `env`.
 
 After the workflows are merged into `main`, a push to `main` that changes a service directory or its workflow automatically deploys that service.
 To deploy manually, open Actions, select the workflow, and choose Run workflow with the `main` branch. Other branches do not deploy.
 
 Each workflow uses Java 21 to run Maven `clean package`. After a successful build, it uploads the service JAR and waits for the Lambda code update to succeed.
+Payment and shipping currently contain package scaffolding. Their workflows build the JAR and skip AWS authentication and upload until a Spring Boot entry point named `*Application.java` exists under the service's `src/main/java`.
 Existing Handler, `MAIN_CLASS`, runtime, API Gateway settings, and the order function's `INVENTORY_BASE_URL` are preserved.
 A successful workflow confirms the build and code update; use the example events or HTTP requests to verify application behavior afterward.
 
