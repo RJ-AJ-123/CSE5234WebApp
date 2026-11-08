@@ -115,7 +115,7 @@ After the workflows are merged into `main`, a push to `main` that changes a serv
 To deploy manually, open Actions, select the workflow, and choose Run workflow with the `main` branch. Other branches do not deploy.
 
 Each workflow uses Java 21 to run Maven `clean package`. After a successful build, it uploads the service JAR and waits for the Lambda code update to succeed.
-Payment and shipping currently contain package scaffolding. Their workflows build the JAR and skip AWS authentication and upload until a Spring Boot entry point named `*Application.java` exists under the service's `src/main/java`.
+Payment and shipping deploy once a Spring Boot entry point named `*Application.java` exists under the service's `src/main/java` (`PaymentApplication`, `ShipApplication`). Before the first deploy, set each function's Handler and `MAIN_CLASS` as described in [payment](../payment/README.md) and [ship](../ship/README.md).
 Existing Handler, `MAIN_CLASS`, runtime, API Gateway settings, and the order function's `INVENTORY_BASE_URL` are preserved.
 A successful workflow confirms the build and code update; use the example events or HTTP requests to verify application behavior afterward.
 

@@ -1,0 +1,23 @@
+{
+  "resource": "/shipping",
+  "path": "/shipping",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "multiValueHeaders": {
+    "Content-Type": [
+      "application/json"
+    ]
+  },
+  "requestContext": {
+    "resourcePath": "/shipping",
+    "httpMethod": "POST",
+    "stage": "dev",
+    "identity": {
+      "sourceIp": "127.0.0.1"
+    }
+  },
+  "body": "{\"businessId\": \"CSE5234-STORE-001\", \"orderConfirmation\": \"CONF-TEST-1\", \"address\": {\"name\": \"Test User\", \"addressLine1\": \"281 W Lane Ave\", \"addressLine2\": null, \"city\": \"Columbus\", \"state\": \"OH\", \"zip\": \"43210\"}, \"numberOfPackets\": 3, \"packetWeights\": [10.0, 10.0, 10.0]}",
+  "isBase64Encoded": false
+}

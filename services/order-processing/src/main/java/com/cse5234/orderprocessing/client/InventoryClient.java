@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.math.BigDecimal;
+
 /** HTTP client for communicating with the inventory-management service. */
 @Component
 public class InventoryClient {
@@ -42,12 +44,18 @@ public class InventoryClient {
         if (item.name() == null || item.name().isBlank()) {
             throw new RestClientException("Inventory response must contain a product name.");
         }
+        if (item.price() == null || item.price().signum() < 0) {
+            throw new RestClientException("Inventory response must contain a non-negative price.");
+        }
 
         return item;
     }
 
-    /** Only the fields orders need, both required: the stock check and the line item's ITEM_NAME. */
+    /**
+     * Only the fields orders need, all required: the stock check, the line item's ITEM_NAME,
+     * and the unit price used for the payment amount.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record InventoryItem(String name, Integer availableQuantity) {
+    public record InventoryItem(String name, Integer availableQuantity, BigDecimal price) {
     }
 }

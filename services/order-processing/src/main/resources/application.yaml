@@ -20,6 +20,25 @@ mybatis:
 server:
   port: ${PORT:8080}
 
+order:
+  # On startup, add CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN if missing (Lab 9). Safe to rerun.
+  schema-init: ${ORDER_SCHEMA_INIT:true}
+
 inventory:
   # API Gateway base URL, including the stage (for example, /dev).
   base-url: ${INVENTORY_BASE_URL}
+
+payment:
+  # Base URL of the independent payment service's API (POST {base-url}/payment), including the stage.
+  base-url: ${PAYMENT_BASE_URL}
+
+shipping:
+  # The store's registration ID with the shipping company.
+  business-id: ${SHIPPING_BUSINESS_ID:CSE5234-STORE-001}
+  # Each line item ships as one packet weighing quantity x this weight.
+  item-weight-lbs: ${SHIPPING_ITEM_WEIGHT_LBS:1.0}
+  event:
+    # Must match the EventBridge rule order_processing_trigger_shipping.
+    bus-name: ${SHIPPING_EVENT_BUS:default}
+    source: cse5234.order
+    detail-type: ShippingRequested

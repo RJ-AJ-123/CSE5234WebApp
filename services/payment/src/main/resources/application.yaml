@@ -1,1 +1,29 @@
-# Placeholder for service configuration.
+spring:
+  application:
+    name: payment
+  # The payment service owns its own database (cse5234_payment), separate from the
+  # storefront's inventory/order database. Set these as Lambda environment variables.
+  # DB_URL example: jdbc:mysql://<rds-endpoint>:3306/cse5234_payment
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 0
+      connection-timeout: 10000
+      # Like Lab 8, the service sets up its own storage: the driver creates the database
+      # named in DB_URL if it is missing, and spring.sql.init creates the tables below.
+      data-source-properties:
+        createDatabaseIfNotExist: true
+  sql:
+    init:
+      # CREATE TABLE IF NOT EXISTS on every cold start; set DB_INIT_MODE=never to turn off.
+      mode: ${DB_INIT_MODE:always}
+      schema-locations: classpath:db/schema.sql
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+
+server:
+  port: ${PORT:8082}

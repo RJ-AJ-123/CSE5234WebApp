@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cse5234.ship.mapper.ShippingMapper">
+    <insert id="insertShipment" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
+        INSERT INTO SHIPMENT (SHIPPING_TOKEN, BUSINESS_ID, ORDER_REFERENCE, RECIPIENT_NAME,
+                              ADDRESS1, ADDRESS2, CITY, STATE, ZIP, NUMBER_OF_PACKETS)
+        VALUES (#{token}, #{request.businessId}, #{request.orderConfirmation,jdbcType=VARCHAR},
+                #{request.address.name}, #{request.address.addressLine1},
+                #{request.address.addressLine2,jdbcType=VARCHAR}, #{request.address.city},
+                #{request.address.state}, #{request.address.zip}, #{request.numberOfPackets})
+    </insert>
+
+    <insert id="insertPacket">
+        INSERT INTO SHIPMENT_PACKET (SHIPMENT_ID_FK, PACKET_NUMBER, WEIGHT_LBS)
+        VALUES (#{shipmentId}, #{packetNumber}, #{weight})
+    </insert>
+
+    <select id="findToken" resultType="string">
+        SELECT SHIPPING_TOKEN FROM SHIPMENT
+        WHERE BUSINESS_ID = #{businessId} AND ORDER_REFERENCE = #{orderConfirmation}
+    </select>
+</mapper>

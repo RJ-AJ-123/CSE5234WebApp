@@ -8,15 +8,10 @@
                 #{shipping.city}, #{shipping.state}, #{shipping.zip})
     </insert>
 
-    <!-- Only the masked card summary reaches this mapper. CVV is never persisted. -->
-    <insert id="insertPayment" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
-        INSERT INTO PAYMENT_INFO (HOLDER_NAME, CARD_NUM, EXP_DATE, CVV)
-        VALUES (#{holderName}, #{maskedCardNumber}, #{expirationDate}, NULL)
-    </insert>
-
+    <!-- Lab 9: only the payment service's token is stored; no card details. -->
     <insert id="insertOrder" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
-        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_INFO_ID_FK)
-        VALUES (#{customerName}, #{shippingId}, #{paymentId})
+        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN)
+        VALUES (#{customerName}, #{shippingId}, #{paymentToken})
     </insert>
 
     <insert id="insertLine">

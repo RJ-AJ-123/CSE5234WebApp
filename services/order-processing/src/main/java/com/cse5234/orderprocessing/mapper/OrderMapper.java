@@ -11,14 +11,9 @@ public interface OrderMapper {
     void insertShipping(@Param("shipping") ShippingRequest shipping,
                         @Param("key") GeneratedId key);
 
-    void insertPayment(@Param("holderName") String holderName,
-                       @Param("maskedCardNumber") String maskedCardNumber,
-                       @Param("expirationDate") String expirationDate,
-                       @Param("key") GeneratedId key);
-
     void insertOrder(@Param("customerName") String customerName,
                      @Param("shippingId") long shippingId,
-                     @Param("paymentId") long paymentId,
+                     @Param("paymentToken") String paymentToken,
                      @Param("key") GeneratedId key);
 
     void insertLine(@Param("orderId") long orderId, @Param("line") OrderLine line);
