@@ -27,11 +27,11 @@ The scripts can be rerun: existing tables are retained, and existing products ar
 
 `migrations/001_align_order_repository.sql` aligns the existing mixed old/new column layout with the current `OrderRepository`. It requires both sets of columns to exist, fills missing current values from legacy values, and makes legacy fields omitted by current inserts nullable. It never deletes rows or overwrites existing current values. Run this migration on the existing database instead of dropping its tables. MySQL DDL commits independently; the migration can be rerun if interrupted.
 
-`migrations/002_payment_token.sql` (Lab 9) adds `CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN` and makes `PAYMENT_INFO_ID_FK` nullable: new orders store the payment service's token instead of card details. It is safe to rerun and keeps all existing rows.
+`migrations/002_payment_token.sql` (Lab 9) adds `CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN` and makes `PAYMENT_INFO_ID_FK` nullable: new orders store the payment service's token instead of card details. It is safe to rerun and keeps all existing rows. order-processing applies the same change itself at startup (`OrderSchemaInitializer`), so running it by hand is optional.
 
 `schema.sql` describes the resulting layout for a fresh database.
 
-The Lab 9 payment and shipping services use their own databases; their scripts are in `../payment/db/` and `../ship/db/`.
+The Lab 9 payment and shipping services use their own databases; both services create their database and tables at startup; standalone scripts are in `../payment/db/` and `../ship/db/`.
 
 Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verification retained 5 products, 2 shipping rows, 2 payment rows, 2 orders and 3 order lines; historical values and product data were unchanged. The current Repository INSERT statements succeeded in a transaction that was rolled back, leaving no test records. Existing business Lambda functions were not redeployed.
 

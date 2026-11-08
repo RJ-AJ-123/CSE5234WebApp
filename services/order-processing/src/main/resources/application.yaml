@@ -20,6 +20,10 @@ mybatis:
 server:
   port: ${PORT:8080}
 
+order:
+  # On startup, add CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN if missing (Lab 9). Safe to rerun.
+  schema-init: ${ORDER_SCHEMA_INIT:true}
+
 inventory:
   # API Gateway base URL, including the stage (for example, /dev).
   base-url: ${INVENTORY_BASE_URL}

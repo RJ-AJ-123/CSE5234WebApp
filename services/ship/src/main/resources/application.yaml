@@ -12,6 +12,15 @@ spring:
       maximum-pool-size: 2
       minimum-idle: 0
       connection-timeout: 10000
+      # Like Lab 8, the service sets up its own storage: the driver creates the database
+      # named in DB_URL if it is missing, and spring.sql.init creates the tables below.
+      data-source-properties:
+        createDatabaseIfNotExist: true
+  sql:
+    init:
+      # CREATE TABLE IF NOT EXISTS on every cold start; set DB_INIT_MODE=never to turn off.
+      mode: ${DB_INIT_MODE:always}
+      schema-locations: classpath:db/schema.sql
 
 mybatis:
   mapper-locations: classpath*:mapper/*.xml

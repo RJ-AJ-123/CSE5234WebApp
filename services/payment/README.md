@@ -20,7 +20,9 @@ The payment is stored in `PAYMENT_TRANSACTION` with a masked card number (`*****
 
 ## Database
 
-Run [`db/schema.sql`](db/schema.sql) once with a MySQL client. It creates the `cse5234_payment` database and the `PAYMENT_TRANSACTION` table. Using a separate database (or a separate RDS instance) keeps the payment data independent of the storefront.
+The service sets up its own database at startup, as inventory did in Lab 8, so nobody has to connect to RDS by hand: the MySQL driver creates `cse5234_payment` if it is missing (`createDatabaseIfNotExist`), and `spring.sql.init` runs [`src/main/resources/db/schema.sql`](src/main/resources/db/schema.sql) (`CREATE TABLE IF NOT EXISTS` for `PAYMENT_TRANSACTION`). Both are skipped when already done, so every cold start is safe. Set `DB_INIT_MODE=never` to turn table creation off. The database user needs `CREATE` permission (the RDS `admin` user has it).
+
+[`db/schema.sql`](db/schema.sql) is the same schema as a standalone script, for running by hand in a MySQL client.
 
 ## Lambda configuration
 

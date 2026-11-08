@@ -31,7 +31,7 @@ The first five are required. The execution role needs `events:PutEvents` on the 
 
 ## Database tables
 
-The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` tables must be provisioned before deployment. Set `DB_URL` to include the database name. The service does not create, alter, or validate the table schema at startup; schema changes are managed separately and must match `src/main/resources/mapper/OrderMapper.xml`.
+The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUSTOMER_ORDER_LINE_ITEM` tables must be provisioned before deployment. Set `DB_URL` to include the database name. Apart from the Lab 9 column change below, the service does not create or alter tables at startup; schema changes are managed separately and must match `src/main/resources/mapper/OrderMapper.xml`.
 
 `OrderRepository` retains the transaction and card masking. It calls the `OrderMapper` interface, whose SQL is defined in the XML file. MyBatis writes generated primary keys into `GeneratedId` holders so the related rows can reference them within the same transaction. The existing JDBC datasource settings still provide the MySQL connection.
 
@@ -39,7 +39,7 @@ The database and the `SHIPPING_INFO`, `PAYMENT_INFO`, `CUSTOMER_ORDER` and `CUST
 
 After the stock check and payment pass, an order is saved in one transaction to `SHIPPING_INFO`, `CUSTOMER_ORDER` (with `PAYMENT_CONFIRMATION_TOKEN`) and one `CUSTOMER_ORDER_LINE_ITEM` per product. The confirmation number is the `CUSTOMER_ORDER.ID`, e.g. order 42 returns `CONF-000042`.
 
-Since Lab 9 no payment details are stored by the storefront; `PAYMENT_INFO` receives no new rows. Run `../database/migrations/002_payment_token.sql` before deploying.
+Since Lab 9 no payment details are stored by the storefront; `PAYMENT_INFO` receives no new rows. At startup `config/OrderSchemaInitializer` applies the Lab 9 column change itself (adds `PAYMENT_CONFIRMATION_TOKEN`, makes `PAYMENT_INFO_ID_FK` nullable), like Lab 8's inventory initializer; each step is skipped when already done. Set `ORDER_SCHEMA_INIT=false` to turn it off and run `../database/migrations/002_payment_token.sql` by hand instead.
 
 ## Run locally
 

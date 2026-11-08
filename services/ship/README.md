@@ -26,7 +26,9 @@ EventBridge and SNS deliver at least once. A shipment is unique per `businessId`
 
 ## Database
 
-Run [`db/schema.sql`](db/schema.sql) once. It creates `cse5234_shipping` with `SHIPMENT` (address, packet count, token, status `INITIATED`) and `SHIPMENT_PACKET` (one row per packet with its weight).
+The service sets up its own database at startup, as inventory did in Lab 8, so nobody has to connect to RDS by hand: the MySQL driver creates `cse5234_shipping` if it is missing (`createDatabaseIfNotExist`), and `spring.sql.init` runs [`src/main/resources/db/schema.sql`](src/main/resources/db/schema.sql) (`CREATE TABLE IF NOT EXISTS` for `SHIPMENT` and `SHIPMENT_PACKET`). Both are skipped when already done, so every cold start is safe. Set `DB_INIT_MODE=never` to turn table creation off. The database user needs `CREATE` permission (the RDS `admin` user has it).
+
+[`db/schema.sql`](db/schema.sql) is the same schema as a standalone script, for running by hand in a MySQL client.
 
 ## Lambda configuration
 
