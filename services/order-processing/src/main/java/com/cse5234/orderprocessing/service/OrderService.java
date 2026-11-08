@@ -1,7 +1,9 @@
 package com.cse5234.orderprocessing.service;
 
 import com.cse5234.orderprocessing.client.InventoryClient;
+import com.cse5234.orderprocessing.client.PaymentClient;
 import com.cse5234.orderprocessing.dto.OrderRequest;
+import com.cse5234.orderprocessing.event.ShippingEventPublisher;
 import com.cse5234.orderprocessing.repository.OrderRepository;
 import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.slf4j.Logger;
@@ -13,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,18 +29,30 @@ public class OrderService {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final InventoryClient inventoryClient;
+    private final PaymentClient paymentClient;
     private final OrderRepository orderRepository;
+    private final ShippingEventPublisher shippingEventPublisher;
 
-    public OrderService(InventoryClient inventoryClient, OrderRepository orderRepository) {
+    public OrderService(InventoryClient inventoryClient, PaymentClient paymentClient,
+                        OrderRepository orderRepository, ShippingEventPublisher shippingEventPublisher) {
         this.inventoryClient = inventoryClient;
+        this.paymentClient = paymentClient;
         this.orderRepository = orderRepository;
+        this.shippingEventPublisher = shippingEventPublisher;
     }
 
+    /**
+     * Lab 9 flow: (1) check stock with inventory, (2) post the payment to the payment service
+     * (both synchronous), (3) save the order with the payment token, then (4) publish a
+     * ShippingRequested event to EventBridge for the shipping service (asynchronous).
+     */
     public ResponseEntity<Map<String, Object>> processOrder(OrderRequest order) {
         validateOrder(order);
         Map<String, Integer> quantities = mergeQuantities(order.items());
 
+        // 1. Validate available quantity for each line item.
         List<OrderLine> lines = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
         for (Map.Entry<String, Integer> line : quantities.entrySet()) {
             InventoryClient.InventoryItem item;
             try {
@@ -51,17 +67,39 @@ public class OrderService {
                 ));
             }
             lines.add(new OrderLine(line.getKey(), item.name(), line.getValue()));
+            total = total.add(item.price().multiply(BigDecimal.valueOf(line.getValue())));
         }
 
+        // 2. Pay. Card details go to the payment service only; the order keeps the token.
+        String paymentToken;
+        try {
+            paymentToken = paymentClient.pay(order.payment(), total.setScale(2, RoundingMode.HALF_UP));
+        } catch (PaymentClient.PaymentDeclinedException exception) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "The payment was declined.");
+        } catch (RestClientException exception) {
+            log.error("Payment service call failed", exception);
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to process the payment.");
+        }
+
+        // 3. Persist the validated, paid order.
         long orderId;
         try {
-            orderId = orderRepository.save(order.shipping(), order.payment(), lines);
+            orderId = orderRepository.save(order.shipping(), paymentToken, lines);
         } catch (DataAccessException exception) {
-            log.error("Failed to save order", exception);
+            log.error("Failed to save order paid with token {}", paymentToken, exception);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save the order.");
         }
+        String confirmationNumber = confirmationNumber(orderId);
 
-        return ResponseEntity.ok(Map.of("confirmationNumber", confirmationNumber(orderId)));
+        // 4. Ask for shipping asynchronously. The order is already paid and saved, so a
+        // publishing failure is logged for follow-up rather than failing the customer's order.
+        try {
+            shippingEventPublisher.publish(confirmationNumber, order.shipping(), lines);
+        } catch (RuntimeException exception) {
+            log.error("Failed to publish the shipping event for {}", confirmationNumber, exception);
+        }
+
+        return ResponseEntity.ok(Map.of("confirmationNumber", confirmationNumber));
     }
 
     /** Validate the whole request before making any inventory calls. */

@@ -1,0 +1,10 @@
+{
+  "resource": "/payment",
+  "path": "/payment",
+  "httpMethod": "POST",
+  "headers": { "Content-Type": "application/json" },
+  "multiValueHeaders": { "Content-Type": ["application/json"] },
+  "requestContext": { "resourcePath": "/payment", "httpMethod": "POST", "stage": "dev", "identity": { "sourceIp": "127.0.0.1" } },
+  "body": "{\"cardNumber\":\"4111111111111111\",\"expirationDate\":\"12/28\",\"cvvCode\":\"123\",\"cardHolderName\":\"Test User\",\"amount\":59.98}",
+  "isBase64Encoded": false
+}
