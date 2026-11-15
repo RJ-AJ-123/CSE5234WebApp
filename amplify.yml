@@ -1,0 +1,24 @@
+# AWS Amplify Hosting build settings (Lab 10).
+# The React app lives in the frontend/ folder of this monorepo.
+# Set VITE_API_URL as an Amplify environment variable; Vite reads it at build time.
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            # Vite 8 needs Node 22; the default build image may ship an older version.
+            - nvm install 22
+            - nvm use 22
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
