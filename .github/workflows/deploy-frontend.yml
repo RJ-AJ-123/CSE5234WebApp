@@ -1,0 +1,86 @@
+name: Deploy frontend
+
+# Builds the React app and uploads it to the Amplify app (manual deployment,
+# not connected to GitHub, because Amplify's GitHub connection needs repo admin).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  AMPLIFY_APP_ID: de0zay2sb7mre
+  AMPLIFY_BRANCH: main
+  # Public API Gateway URL (not a secret); Vite bakes it into the build.
+  VITE_API_URL: https://ok2z67hjwh.execute-api.us-east-2.amazonaws.com/dev
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package build output
+        working-directory: frontend/dist
+        run: zip -qr ../../site.zip .
+
+      - name: Authenticate with AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy to Amplify
+        run: |
+          read -r JOB_ID UPLOAD_URL < <(aws amplify create-deployment \
+            --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" \
+            --query '[jobId,zipUploadUrl]' --output text)
+
+          curl --fail --silent --show-error -X PUT -T site.zip "$UPLOAD_URL"
+
+          aws amplify start-deployment \
+            --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" --job-id "$JOB_ID" \
+            --query jobSummary.status --output text
+
+          for _ in $(seq 60); do
+            STATUS=$(aws amplify get-job \
+              --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" --job-id "$JOB_ID" \
+              --query job.summary.status --output text)
+            echo "Job $JOB_ID: $STATUS"
+            case "$STATUS" in
+              SUCCEED) exit 0 ;;
+              FAILED|CANCELLED) exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "Timed out waiting for job $JOB_ID"
+          exit 1

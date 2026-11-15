@@ -10,6 +10,7 @@ export interface OrderRequest {
 export type OrderResult =
   | { kind: 'confirmed'; confirmationNumber: string }
   | { kind: 'insufficientStock'; productId: string; availableQuantity: number }
+  | { kind: 'paymentDeclined' }
   | { kind: 'invalid'; message: string }
   | { kind: 'error'; message: string };
 
@@ -42,6 +43,9 @@ export async function placeOrder(order: OrderRequest): Promise<OrderResult> {
     if (!(error instanceof ApiError)) throw error;
     if (error.status === 409 && isShortage(error.body)) {
       return { kind: 'insufficientStock', ...error.body };
+    }
+    if (error.status === 402) {
+      return { kind: 'paymentDeclined' };
     }
     if (error.status === 400) {
       return { kind: 'invalid', message: messageOf(error.body) ?? 'Please check your payment and shipping details.' };
