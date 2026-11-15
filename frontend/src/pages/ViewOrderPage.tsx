@@ -14,8 +14,11 @@ function ViewOrderPage() {
   const order = buildOrderSummary(cart, products);
   const [error, setError] = useState<string | null>(null);
 
+  const [paymentDeclined, setPaymentDeclined] = useState(false);
+
   const handleConfirmOrder = async () => {
     setError(null);
+    setPaymentDeclined(false);
     let result;
     try {
       result = await confirmOrder();
@@ -30,6 +33,9 @@ function ViewOrderPage() {
     } else if (result.kind === 'insufficientStock') {
       const name = products.find((p) => p.id === result.productId)?.name ?? result.productId;
       setError(`Only ${result.availableQuantity} left of ${name}. Please lower the quantity and try again.`);
+    } else if (result.kind === 'paymentDeclined') {
+      setPaymentDeclined(true);
+      setError('Your payment was declined. Please check your card details and try again.');
     } else {
       setError(result.message);
     }
@@ -42,6 +48,11 @@ function ViewOrderPage() {
       <OrderItems order={order} />
       <OrderInformation payment={payment} shipping={shipping} />
       {error && <p role="alert">{error}</p>}
+      {paymentDeclined && (
+        <button type="button" onClick={() => navigate(PATHS.paymentEntry)} disabled={isPlacingOrder}>
+          Edit Payment
+        </button>
+      )}
       <div>
         <button type="button" onClick={() => navigate(PATHS.shippingEntry)} disabled={isPlacingOrder}>
           Back
