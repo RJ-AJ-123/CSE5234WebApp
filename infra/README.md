@@ -20,11 +20,11 @@ Requirements: AWS CLI v2 and a profile for the team account (`aws configure --pr
 |---|---|---|
 | 1 | Amplify app (React frontend) | `cse5234-store` (`de0zay2sb7mre`) |
 | 2 | API Gateway REST API | `cse5234-api` (`ok2z67hjwh`) |
-| 3 | EventBridge rule (targets removed first) and Scheduler schedules | `order_processing_trigger_shipping` |
+| 3 | EventBridge rule (targets removed first) and Scheduler schedule | `order_processing_trigger_shipping`, `batch-processor-every-15-min` |
 | 4 | SNS topic and its subscriptions | `shipping` |
-| 5 | Lambda functions | `inventory-management`, `order-processing`, `payment`, `shipping` |
+| 5 | Lambda functions | `inventory-management`, `order-processing`, `payment`, `shipping`, `batch-processor` |
 | 6 | CloudWatch log groups | `/aws/lambda/<function>` for each function |
-| 7 | IAM roles: each function's execution role and the EventBridge-to-SNS role, with their inline and customer-managed policies (AWS-managed policies are only detached) | |
+| 7 | IAM roles: each function's execution role, the EventBridge-to-SNS role and the scheduler role, with their inline and customer-managed policies (AWS-managed policies are only detached) | |
 | 8 | RDS instance, **with all data, no final snapshot**, and its automated backups | `database-1` |
 | 9 | RDS manual snapshot and DB subnet group | `database-1-snapshot`, `rds-ec2-db-subnet-group-1` |
 | 10 | Security groups between the Lambdas and RDS (rules revoked first, deletion retried while Lambda network interfaces are released) | `lambda-rds-1`, `lambda-rds-2`, `lambda-rds-3`, `rds-lambda-1` |
