@@ -1,0 +1,114 @@
+.added-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 0;
+  color: var(--color-ink);
+}
+
+.added-dialog[open] {
+  animation: added-dialog-in 180ms ease-out;
+}
+
+.added-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.added-dialog-close {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.added-dialog-close:focus-visible {
+  outline: 2px solid var(--color-inverse);
+  outline-offset: 2px;
+}
+
+.added-dialog-body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.added-dialog-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.added-dialog-image {
+  flex-shrink: 0;
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  border: var(--border);
+}
+
+.added-dialog-name,
+.added-dialog-count {
+  margin: 0;
+}
+
+.added-dialog-count {
+  padding-top: var(--space-4);
+  border-top: var(--border-divider);
+  font-size: var(--size-meta);
+}
+
+.added-dialog-count strong {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: var(--weight-regular);
+}
+
+.added-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.added-dialog-actions > button {
+  flex: 1 1 10rem;
+  min-height: 3rem;
+  margin-left: 0;
+}
+
+.added-dialog-secondary {
+  border: var(--border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  letter-spacing: var(--tracking-pixel);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .added-dialog-secondary:hover {
+    box-shadow: var(--shadow-small);
+  }
+}
+
+.added-dialog-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+@keyframes added-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .added-dialog[open] {
+    animation: none;
+  }
+}

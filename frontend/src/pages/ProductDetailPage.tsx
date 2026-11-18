@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LuArrowRight } from 'react-icons/lu';
+import AddedToCartDialog from '../components/cart/AddedToCartDialog';
 import ProductsStatusMessage from '../components/purchase/ProductsStatusMessage';
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
@@ -17,9 +18,12 @@ function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   // The route reuses this component across products, so reset quantity when the product changes.
   const [quantityFor, setQuantityFor] = useState(productId);
+  // Quantity from the most recent click; non-null means the confirmation dialog is open.
+  const [addedQuantity, setAddedQuantity] = useState<number | null>(null);
   if (quantityFor !== productId) {
     setQuantityFor(productId);
     setQuantity(1);
+    setAddedQuantity(null);
   }
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const product = products.find((p) => p.id === productId);
@@ -84,7 +88,10 @@ function ProductDetailPage() {
           <button
             className="product-card-add product-detail-add"
             type="button"
-            onClick={() => addToCart(product.id, quantity)}
+            onClick={() => {
+              addToCart(product.id, quantity);
+              setAddedQuantity(quantity);
+            }}
             disabled={isPlacingOrder}
           >
             Add to Cart
@@ -102,6 +109,14 @@ function ProductDetailPage() {
           <LuArrowRight aria-hidden="true" focusable="false" />
         </button>
       </div>
+      <AddedToCartDialog
+        open={addedQuantity !== null}
+        product={product}
+        quantity={addedQuantity ?? 0}
+        itemCount={itemCount}
+        onClose={() => setAddedQuantity(null)}
+        onCheckout={() => navigate(PATHS.paymentEntry)}
+      />
     </main>
   );
 }
