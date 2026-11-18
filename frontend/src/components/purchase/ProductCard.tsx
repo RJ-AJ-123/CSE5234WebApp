@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import type { ProductCardProps } from '../../models/componentProps';
 import { productPath } from '../../router/paths';
+import { stockStatus } from '../../utils/stock';
 
 function ProductCard({ product }: ProductCardProps) {
+  const stock = stockStatus(product.availableQuantity);
+
   return (
     <li className="product-card">
       {/* Duplicate of the name link for mouse users; hidden from keyboard and screen readers. */}
@@ -32,6 +35,11 @@ function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </Link>
         </h2>
+        {(stock === 'low' || stock === 'out') && (
+          <p className={`product-card-stock product-card-stock--${stock}`}>
+            {stock === 'out' ? 'Sold out' : `Only ${product.availableQuantity} left`}
+          </p>
+        )}
       </div>
     </li>
   );

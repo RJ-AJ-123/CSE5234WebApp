@@ -7,6 +7,7 @@ import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
 import { useProducts } from '../context/useProducts';
 import { PATHS, categoryPath } from '../router/paths';
+import { stockStatus } from '../utils/stock';
 import '../styles/products.css';
 import '../styles/product-detail.css';
 
@@ -52,6 +53,8 @@ function ProductDetailPage() {
   }
 
   const inputId = `detail-qty-${product.id}`;
+  const stock = stockStatus(product.availableQuantity);
+  const inCart = cart.find((item) => item.productId === product.id)?.quantity ?? 0;
 
   return (
     <main className="product-detail-page">
@@ -80,6 +83,16 @@ function ProductDetailPage() {
           )}
           <h1 className="product-detail-name">{product.name}</h1>
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
+          {stock !== 'unknown' && (
+            <p className={`product-detail-stock product-detail-stock--${stock}`}>
+              {stock === 'out' && 'Out of stock'}
+              {stock === 'low' && `Only ${product.availableQuantity} left`}
+              {stock === 'in' && `In stock: ${product.availableQuantity}`}
+              {inCart > 0 && (
+                <span className="product-detail-in-cart">{inCart} already in your cart</span>
+              )}
+            </p>
+          )}
           {product.description && <p className="product-detail-description">{product.description}</p>}
           <div className="product-detail-quantity">
             <label htmlFor={inputId}>Quantity</label>
@@ -92,9 +105,9 @@ function ProductDetailPage() {
               addToCart(product.id, quantity);
               setAddedQuantity(quantity);
             }}
-            disabled={isPlacingOrder}
+            disabled={isPlacingOrder || stock === 'out'}
           >
-            Add to Cart
+            {stock === 'out' ? 'Out of Stock' : 'Add to Cart'}
           </button>
         </div>
       </article>
