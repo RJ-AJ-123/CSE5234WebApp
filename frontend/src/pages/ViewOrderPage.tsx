@@ -15,17 +15,20 @@ import '../styles/view-order.css';
 
 function ViewOrderPage() {
   const navigate = useNavigate();
-  const { cart, payment, shipping, confirmOrder, isPlacingOrder } = useCheckout();
+  const { cart, payment, shipping, confirmOrder, isPlacingOrder, setCartQuantity, removeCartItem } =
+    useCheckout();
   const { products } = useProducts();
   const order = buildOrderSummary(cart, products);
   const [error, setError] = useState<string | null>(null);
 
   const [paymentDeclined, setPaymentDeclined] = useState(false);
+  const [shortage, setShortage] = useState<{ productId: string; availableQuantity: number } | null>(null);
   const itemCount = order.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   const handleConfirmOrder = async () => {
     setError(null);
     setPaymentDeclined(false);
+    setShortage(null);
     let result;
     try {
       result = await confirmOrder();
@@ -38,8 +41,14 @@ function ViewOrderPage() {
     if (result.kind === 'confirmed') {
       navigate(PATHS.viewConfirmation);
     } else if (result.kind === 'insufficientStock') {
-      const name = products.find((p) => p.id === result.productId)?.name ?? result.productId;
-      setError(`Only ${result.availableQuantity} left of ${name}. Please lower the quantity and try again.`);
+      const name = products.find((p) => p.id.toLowerCase() === result.productId.toLowerCase())?.name
+        ?? result.productId;
+      setShortage({ productId: result.productId, availableQuantity: result.availableQuantity });
+      setError(
+        result.availableQuantity > 0
+          ? `Only ${result.availableQuantity} left of ${name}. Please lower the quantity and try again.`
+          : `${name} is out of stock. Please remove it and try again.`,
+      );
     } else if (result.kind === 'paymentDeclined') {
       setPaymentDeclined(true);
       setError('Your payment was declined. Please check your card details and try again.');
@@ -48,11 +57,36 @@ function ViewOrderPage() {
     }
   };
 
+  // Apply the server's available quantity to the cart so the customer can retry in one click.
+  const handleFixShortage = () => {
+    if (!shortage) return;
+    const cartId =
+      cart.find((item) => item.productId.toLowerCase() === shortage.productId.toLowerCase())?.productId
+      ?? shortage.productId;
+    if (shortage.availableQuantity > 0) {
+      setCartQuantity(cartId, shortage.availableQuantity);
+    } else {
+      removeCartItem(cartId);
+    }
+    setShortage(null);
+    setError(null);
+  };
+
   const actions = (
     <>
       {error && (
         <div className="view-order-alert" role="alert">
           <p>{error}</p>
+          {shortage && (
+            <button
+              className="view-order-alert-action"
+              type="button"
+              onClick={handleFixShortage}
+              disabled={isPlacingOrder}
+            >
+              {shortage.availableQuantity > 0 ? `Change to ${shortage.availableQuantity}` : 'Remove item'}
+            </button>
+          )}
           {paymentDeclined && (
             <button
               className="view-order-alert-action"
@@ -101,7 +135,13 @@ function ViewOrderPage() {
             <h2 id="view-order-items-heading" className="view-order-section-title">
               Items ({itemCount})
             </h2>
-            <OrderItems order={order} showTotal={false} />
+            <OrderItems
+              order={order}
+              showTotal={false}
+              stockWarnings={
+                shortage ? { [shortage.productId.toLowerCase()]: shortage.availableQuantity } : undefined
+              }
+            />
           </section>
           <OrderInformation payment={payment} shipping={shipping} />
         </WindowPanel>

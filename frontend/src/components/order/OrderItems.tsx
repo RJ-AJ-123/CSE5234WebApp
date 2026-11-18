@@ -1,7 +1,7 @@
 import type { OrderItemsProps } from '../../models/componentProps';
 import '../../styles/order-items.css';
 
-function OrderItems({ order, showTotal = true }: OrderItemsProps) {
+function OrderItems({ order, showTotal = true, stockWarnings = {} }: OrderItemsProps) {
   if (order.lines.length === 0) {
     return <p className="order-items-empty">Your cart is empty.</p>;
   }
@@ -9,8 +9,13 @@ function OrderItems({ order, showTotal = true }: OrderItemsProps) {
   return (
     <>
       <ul className="order-items" aria-label="Order items">
-        {order.lines.map((line) => (
-          <li className="order-item" key={line.productId}>
+        {order.lines.map((line) => {
+          const available = stockWarnings[line.productId.toLowerCase()];
+          return (
+          <li
+            className={`order-item${available !== undefined ? ' order-item--short' : ''}`}
+            key={line.productId}
+          >
             {line.imageUrl ? (
               <img
                 className="order-item-image"
@@ -27,12 +32,18 @@ function OrderItems({ order, showTotal = true }: OrderItemsProps) {
               <p className="order-item-meta">
                 ${line.unitPrice.toFixed(2)} × {line.quantity}
               </p>
+              {available !== undefined && (
+                <p className="order-item-warning">
+                  {available > 0 ? `Only ${available} left` : 'Out of stock'}
+                </p>
+              )}
             </div>
             <p className="order-item-total">
               <span className="visually-hidden">Subtotal: </span>${line.lineTotal.toFixed(2)}
             </p>
           </li>
-        ))}
+          );
+        })}
       </ul>
       {showTotal && (
         <p className="order-items-total">

@@ -41,6 +41,8 @@ export interface OrderItemsProps {
   order: OrderSummary;
   /** Show the total row under the list; off when a summary panel already shows it. */
   showTotal?: boolean;
+  /** Available quantity reported by the server, keyed by product ID, for lines that are short. */
+  stockWarnings?: Record<string, number>;
 }
 
 export interface ProductsStatusProps {

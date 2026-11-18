@@ -66,6 +66,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+.order-item--short {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+  padding-inline: var(--space-3);
+  background: var(--color-bg);
+}
+
+.order-item--short:first-child {
+  padding-top: var(--space-4);
+}
+
+.order-item-warning {
+  display: inline-block;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-inverse);
+  font-size: var(--size-meta);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+}
+
 .order-item-total {
   margin: 0;
   font-family: var(--font-heading);
