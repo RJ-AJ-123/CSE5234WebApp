@@ -39,6 +39,8 @@ export interface QuantityInputProps {
 
 export interface OrderItemsProps {
   order: OrderSummary;
+  /** Show the total row under the list; off when a summary panel already shows it. */
+  showTotal?: boolean;
 }
 
 export interface ProductsStatusProps {

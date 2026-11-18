@@ -90,18 +90,3 @@
 .cart-checkout {
   width: 100%;
 }
-
-.order-item-product {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.order-item-image {
-  width: 72px;
-  height: 54px;
-  flex-shrink: 0;
-  object-fit: contain;
-  border-radius: var(--radius);
-}

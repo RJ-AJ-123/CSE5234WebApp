@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import CheckoutDecorations from '../components/checkout/CheckoutDecorations';
+import CheckoutProgress from '../components/checkout/CheckoutProgress';
+import WindowPanel from '../components/layout/WindowPanel';
 import OrderInformation from '../components/order/OrderInformation';
 import OrderItems from '../components/order/OrderItems';
+import OrderSummaryPanel from '../components/order/OrderSummaryPanel';
 import { useCheckout } from '../context/useCheckout';
 import { useProducts } from '../context/useProducts';
 import { PATHS } from '../router/paths';
 import { buildOrderSummary } from '../utils/orderPricing';
+import '../styles/checkout-entry.css';
+import '../styles/view-order.css';
 
 function ViewOrderPage() {
   const navigate = useNavigate();
@@ -15,6 +21,7 @@ function ViewOrderPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [paymentDeclined, setPaymentDeclined] = useState(false);
+  const itemCount = order.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   const handleConfirmOrder = async () => {
     setError(null);
@@ -41,30 +48,66 @@ function ViewOrderPage() {
     }
   };
 
-  return (
-    <main>
-      <h1>View Order</h1>
-      <h2>Order Summary</h2>
-      <OrderItems order={order} />
-      <OrderInformation payment={payment} shipping={shipping} />
-      {error && <p role="alert">{error}</p>}
-      {paymentDeclined && (
-        <button type="button" onClick={() => navigate(PATHS.paymentEntry)} disabled={isPlacingOrder}>
-          Edit Payment
-        </button>
+  const actions = (
+    <>
+      {error && (
+        <div className="view-order-alert" role="alert">
+          <p>{error}</p>
+          {paymentDeclined && (
+            <button
+              className="view-order-alert-action"
+              type="button"
+              onClick={() => navigate(PATHS.paymentEntry)}
+              disabled={isPlacingOrder}
+            >
+              Edit Payment
+            </button>
+          )}
+        </div>
       )}
-      <div>
-        <button type="button" onClick={() => navigate(PATHS.shippingEntry)} disabled={isPlacingOrder}>
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={handleConfirmOrder}
-          disabled={order.lines.length === 0 || isPlacingOrder}
+      <button
+        className="checkout-action checkout-action-primary view-order-place"
+        type="button"
+        onClick={handleConfirmOrder}
+        disabled={order.lines.length === 0 || isPlacingOrder}
+      >
+        {isPlacingOrder ? 'Placing order…' : 'Place Order'}
+      </button>
+      <button
+        className="view-order-back"
+        type="button"
+        onClick={() => navigate(PATHS.shippingEntry)}
+        disabled={isPlacingOrder}
+      >
+        ← Back to shipping
+      </button>
+    </>
+  );
+
+  return (
+    <main className="checkout-entry-page view-order-page">
+      <CheckoutProgress currentStep="confirm" />
+      <div className="checkout-entry-panels">
+        <WindowPanel
+          title="REVIEW YOUR ORDER"
+          headingId="view-order-heading"
+          headingLevel="h1"
+          className="view-order-window"
         >
-          {isPlacingOrder ? 'Placing order…' : 'Confirm Order'}
-        </button>
+          <p className="view-order-intro">
+            Please double-check your order before placing it.
+          </p>
+          <section className="view-order-section" aria-labelledby="view-order-items-heading">
+            <h2 id="view-order-items-heading" className="view-order-section-title">
+              Items ({itemCount})
+            </h2>
+            <OrderItems order={order} showTotal={false} />
+          </section>
+          <OrderInformation payment={payment} shipping={shipping} />
+        </WindowPanel>
+        <OrderSummaryPanel order={order} showLines={false} actions={actions} />
       </div>
+      <CheckoutDecorations />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { OrderSummary } from '../../models/types';
 import '../../styles/order-summary.css';
 import CartLineItem from '../cart/CartLineItem';
@@ -5,16 +6,20 @@ import WindowPanel from '../layout/WindowPanel';
 
 interface OrderSummaryPanelProps {
   order: OrderSummary;
+  /** Hide the item list when the page already shows it (e.g. the review step). */
+  showLines?: boolean;
+  /** Optional actions rendered under the totals, such as a Place Order button. */
+  actions?: ReactNode;
 }
 
-function OrderSummaryPanel({ order }: OrderSummaryPanelProps) {
+function OrderSummaryPanel({ order, showLines = true, actions }: OrderSummaryPanelProps) {
   return (
     <WindowPanel
       title="YOUR ORDER"
       headingId="order-summary-heading"
       className="order-summary-panel"
     >
-      {order.lines.length === 0 ? (
+      {!showLines ? null : order.lines.length === 0 ? (
         <p className="order-summary-empty">Your cart is empty. Add products from the store to get started.</p>
       ) : (
         <ul className="order-summary-lines" aria-label="Order items">
@@ -24,7 +29,7 @@ function OrderSummaryPanel({ order }: OrderSummaryPanelProps) {
         </ul>
       )}
 
-      <dl className="order-summary-totals">
+      <dl className={`order-summary-totals${showLines ? '' : ' order-summary-totals--flush'}`}>
         <div>
           <dt>Subtotal</dt>
           <dd>${order.totalCost.toFixed(2)}</dd>
@@ -39,6 +44,7 @@ function OrderSummaryPanel({ order }: OrderSummaryPanelProps) {
         </div>
       </dl>
       <p className="order-summary-note">Shipping is not included.</p>
+      {actions && <div className="order-summary-actions">{actions}</div>}
     </WindowPanel>
   );
 }

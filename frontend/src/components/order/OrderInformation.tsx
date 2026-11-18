@@ -7,50 +7,45 @@ interface OrderInformationProps {
   shipping: ShippingInfo;
 }
 
+const NOT_PROVIDED = 'Not provided';
+
 function OrderInformation({ payment, shipping }: OrderInformationProps) {
   const cardDigits = payment.cardNumber.replace(/\D/g, '');
-  const maskedCardNumber =
-    cardDigits.length >= 4
-      ? `Card ending in ${cardDigits.slice(-4)}`
-      : 'Not provided';
+  const cardLast4 = cardDigits.length >= 4 ? cardDigits.slice(-4) : null;
+  const cityLine = [shipping.city.trim(), [shipping.state.trim(), shipping.zip.trim()].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <>
-      <section aria-labelledby="payment-information-heading">
-        <h2 id="payment-information-heading">Payment Information</h2>
-        <dl>
-          <dt>Card Holder Name</dt>
-          <dd>{payment.cardHolderName.trim() || 'Not provided'}</dd>
-          <dt>Card Number</dt>
-          <dd>{maskedCardNumber}</dd>
-          <dt>Expiration Date</dt>
-          <dd>{payment.expirationDate.trim() || 'Not provided'}</dd>
-        </dl>
-        <Link to={PATHS.paymentEntry}>Edit Payment Information</Link>
+    <div className="order-info">
+      <section className="order-info-card" aria-labelledby="shipping-information-heading">
+        <header className="order-info-header">
+          <h2 id="shipping-information-heading">Ship To</h2>
+          <Link className="order-info-edit" to={PATHS.shippingEntry}>
+            Edit<span className="visually-hidden"> shipping information</span>
+          </Link>
+        </header>
+        <address className="order-info-body">
+          <strong>{shipping.name.trim() || NOT_PROVIDED}</strong>
+          <span>{shipping.addressLine1.trim() || NOT_PROVIDED}</span>
+          {shipping.addressLine2.trim() && <span>{shipping.addressLine2.trim()}</span>}
+          <span>{cityLine || NOT_PROVIDED}</span>
+        </address>
       </section>
-      <section aria-labelledby="shipping-information-heading">
-        <h2 id="shipping-information-heading">Shipping Information</h2>
-        <dl>
-          <dt>Name</dt>
-          <dd>{shipping.name.trim() || 'Not provided'}</dd>
-          <dt>Address Line 1</dt>
-          <dd>{shipping.addressLine1.trim() || 'Not provided'}</dd>
-          {shipping.addressLine2.trim() && (
-            <>
-              <dt>Address Line 2</dt>
-              <dd>{shipping.addressLine2.trim()}</dd>
-            </>
-          )}
-          <dt>City</dt>
-          <dd>{shipping.city.trim() || 'Not provided'}</dd>
-          <dt>State</dt>
-          <dd>{shipping.state.trim() || 'Not provided'}</dd>
-          <dt>ZIP</dt>
-          <dd>{shipping.zip.trim() || 'Not provided'}</dd>
-        </dl>
-        <Link to={PATHS.shippingEntry}>Edit Shipping Information</Link>
+      <section className="order-info-card" aria-labelledby="payment-information-heading">
+        <header className="order-info-header">
+          <h2 id="payment-information-heading">Payment</h2>
+          <Link className="order-info-edit" to={PATHS.paymentEntry}>
+            Edit<span className="visually-hidden"> payment information</span>
+          </Link>
+        </header>
+        <div className="order-info-body">
+          <strong>{cardLast4 ? `Card ending in ${cardLast4}` : NOT_PROVIDED}</strong>
+          <span>{payment.cardHolderName.trim() || NOT_PROVIDED}</span>
+          <span>Expires {payment.expirationDate.trim() || NOT_PROVIDED}</span>
+        </div>
       </section>
-    </>
+    </div>
   );
 }
 

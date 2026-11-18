@@ -112,6 +112,18 @@
   text-transform: uppercase;
 }
 
+.order-summary-totals--flush {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.order-summary-actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
 .order-summary-note {
   margin: var(--space-2) 0 0;
   color: var(--color-muted);
