@@ -39,9 +39,13 @@ function ProductCard({ product }: ProductCardProps) {
           </Link>
         </h2>
         <p className="product-card-price">${product.price.toFixed(2)}</p>
-        {(stock === 'low' || stock === 'out') && (
+        {stock !== 'unknown' && (
           <p className={`product-card-stock product-card-stock--${stock}`}>
-            {stock === 'out' ? 'Sold out' : `Only ${product.availableQuantity} left`}
+            {stock === 'out'
+              ? 'Sold out'
+              : stock === 'low'
+                ? `Only ${product.availableQuantity} left`
+                : `${product.availableQuantity} in stock`}
           </p>
         )}
       </div>

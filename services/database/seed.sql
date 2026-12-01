@@ -1,17 +1,25 @@
--- Insert the Lab 7 catalog only when a product is missing.
--- Re-running this script preserves existing prices, stock, and product edits.
+-- Tessera demo catalog. Stock is randomized once and preserved on re-runs.
 USE cse5234;
-
 INSERT INTO ITEM (PRODUCT_ID, NAME, UNIT_PRICE, AVAILABLE_QUANTITY, IMAGE_URL, CATEGORY_ID, CATEGORY, DESCRIPTION)
 VALUES
-('p1', 'Wireless Mouse', 24.99, 50, 'placeholder1.png', 'input-devices', 'Input Devices',
- 'A compact mouse that connects over a 2.4 GHz USB receiver, with a quiet click and a smooth optical sensor. It runs for months on a single AA battery.'),
-('p2', 'Mechanical Keyboard', 89.99, 20, 'placeholder2.png', 'input-devices', 'Input Devices',
- 'A full-size keyboard with tactile mechanical switches and white backlighting. Its solid build and detachable USB-C cable make it ready for long typing sessions.'),
-('p3', 'USB-C Hub', 34.50, 35, 'placeholder3.png', 'accessories', 'Accessories',
- 'Turns one USB-C port into HDMI, two USB-A ports, an SD card reader and pass-through charging. Its slim aluminum body fits easily in a laptop bag.'),
-('p4', 'Noise-Cancelling Headphones', 149.00, 10, 'placeholder4.png', 'audio', 'Audio',
- 'Over-ear headphones with active noise cancelling that quiets trains, offices and airplanes. Up to 30 hours of battery life and soft cushions for all-day comfort.'),
-('p5', 'Laptop Stand', 39.95, 25, 'placeholder5.png', 'accessories', 'Accessories',
- 'An adjustable aluminum stand that raises your laptop to eye level for better posture. It folds flat for travel, and its open design keeps your laptop cool.')
+('tessera-01', 'Forest Green Varsity Jacket', 68.00, 15, 'tessera/varsity-jacket.webp', 'vintage-clothing', 'Vintage Clothing', 'Forest-green wool-style varsity jacket with cream sleeves and striped ribbing. Relaxed unisex silhouette, size M. A nostalgic layer for everyday outfits.'),
+('tessera-02', 'Faded Indigo Denim Jacket', 54.00, 13, 'tessera/denim-jacket.webp', 'vintage-clothing', 'Vintage Clothing', 'Faded indigo trucker jacket with metal buttons and roomy chest pockets. Size L; subtle wear gives the denim a lived-in character.'),
+('tessera-03', 'Oatmeal Cable-Knit Cardigan', 46.00, 17, 'tessera/knit-cardigan.webp', 'vintage-clothing', 'Vintage Clothing', 'Oatmeal cable-knit cardigan with brown buttons and a softly worn texture. Size M; an easy layer over a tee or shirt.'),
+('tessera-04', 'Washed Racing Graphic Tee', 29.00, 9, 'tessera/racing-tee.webp', 'vintage-clothing', 'Vintage Clothing', 'Washed charcoal T-shirt with a faded racing-car graphic. Relaxed size L with a classic crew neck and a distinctly early-2000s feel.'),
+('tessera-05', 'Brown Plaid Pleated Skirt', 35.00, 11, 'tessera/plaid-skirt.webp', 'vintage-clothing', 'Vintage Clothing', 'Brown and cream plaid skirt with crisp pleats and a side fastening. Size S; pairs easily with chunky knits and a small shoulder bag.'),
+('tessera-06', 'Burgundy Mini Shoulder Bag', 42.00, 2, 'tessera/shoulder-bag.webp', 'accessories', 'Accessories', 'Compact burgundy shoulder bag with a short strap and silver-tone buckle. A Y2K-inspired shape sized for small everyday essentials.'),
+('tessera-07', 'Silver-Tone Oval Locket', 24.00, 12, 'tessera/silver-locket.webp', 'accessories', 'Accessories', 'Oval silver-tone locket on a fine chain, finished with a delicate engraved pattern. A small keepsake accessory for everyday wear.'),
+('tessera-08', 'Amber Oval Sunglasses', 22.00, 13, 'tessera/amber-sunglasses.webp', 'accessories', 'Accessories', 'Slim oval sunglasses with translucent amber frames and brown lenses. A playful late-1990s shape; supplied as a fashion accessory.'),
+('tessera-09', 'Olive Canvas Messenger Bag', 39.00, 15, 'tessera/canvas-messenger.webp', 'accessories', 'Accessories', 'Olive canvas messenger bag with a wide adjustable strap and front flap. Room for a paperback, notebook and daily essentials.'),
+('tessera-10', 'Celestial Charm Bracelet', 19.00, 4, 'tessera/charm-bracelet.webp', 'accessories', 'Accessories', 'Silver-tone chain bracelet with moon, star and tiny heart charms. An adjustable clasp makes this an easy addition to a layered look.'),
+('tessera-11', 'PSP 2000 · Piano Black', 115.00, 16, 'tessera/psp-console.webp', 'retro-electronics', 'Retro Electronics', 'Piano-black PSP 2000 handheld with its familiar widescreen design and physical controls. Console-only demo listing; no games or charger included.'),
+('tessera-12', 'Game Boy Pocket · Silver', 89.00, 12, 'tessera/gameboy-pocket.webp', 'retro-electronics', 'Retro Electronics', 'Silver Game Boy Pocket with a compact body and monochrome screen. Console-only demo listing for a classic handheld collection.'),
+('tessera-13', 'Portable Cassette Player', 48.00, 16, 'tessera/cassette-player.webp', 'retro-electronics', 'Retro Electronics', 'Silver portable cassette recorder with tactile playback buttons and a clear tape window. Worn metal and faded controls give it a distinctly analog character; cassette included for display.'),
+('tessera-14', 'Silver Compact Digital Camera', 65.00, 16, 'tessera/digital-camera.webp', 'retro-electronics', 'Retro Electronics', 'Pocket-sized silver digital camera with a retractable lens and wrist strap. Early-2000s styling; camera-only demo listing.'),
+('tessera-15', 'Translucent Purple Gamepad', 28.00, 1, 'tessera/wired-controller.webp', 'retro-electronics', 'Retro Electronics', 'Translucent purple wired gamepad with a directional pad and four face buttons. A colorful retro desk piece; connector compatibility should be checked before use.'),
+('tessera-16', 'Moonlit Dragon Collector Card', 14.00, 10, 'tessera/dragon-card.webp', 'card-collectibles', 'Cards & Collectibles', 'Fantasy dragon illustration on a foil-style collector card, presented in a clear sleeve. Original artwork demo collectible; not an official trading-card release.'),
+('tessera-17', 'Cosmic Explorer Collector Card', 12.00, 10, 'tessera/space-card.webp', 'card-collectibles', 'Cards & Collectibles', 'Space-explorer artwork with a star-field background and silver border. Original artwork demo collectible, supplied in a clear protective sleeve.'),
+('tessera-18', 'Forest Spirits · Three-Card Set', 18.00, 2, 'tessera/forest-cards.webp', 'card-collectibles', 'Cards & Collectibles', 'Three illustrated forest-spirit cards with warm green and gold tones. Original artwork demo set for display, journaling or a small card collection.'),
+('tessera-19', 'Pocket Robot Collectible', 26.00, 6, 'tessera/robot-figure.webp', 'card-collectibles', 'Cards & Collectibles', 'Small cream and red retro robot figure with articulated-looking limbs. A playful shelf companion inspired by classic tin-toy shapes.'),
+('tessera-20', 'Retro Arcade Enamel Pin', 9.00, 7, 'tessera/enamel-pin.webp', 'card-collectibles', 'Cards & Collectibles', 'Arcade-cabinet enamel pin in muted red, blue and cream. A small nostalgic accent for a denim jacket, tote or pin board.')
 ON DUPLICATE KEY UPDATE PRODUCT_ID = PRODUCT_ID;

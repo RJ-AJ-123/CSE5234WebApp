@@ -1,0 +1,61 @@
+{
+  "before": [
+    {
+      "ID": 1,
+      "PRODUCT_ID": "p1",
+      "NAME": "Wireless Mouse",
+      "DESCRIPTION": "A compact mouse that connects over a 2.4 GHz USB receiver, with a quiet click and a smooth optical sensor. It runs for months on a single AA battery.",
+      "AVAILABLE_QUANTITY": 19,
+      "UNIT_PRICE": "24.99",
+      "IMAGE_URL": "placeholder1.png",
+      "CATEGORY_ID": "input-devices",
+      "CATEGORY": "Input Devices"
+    },
+    {
+      "ID": 2,
+      "PRODUCT_ID": "p2",
+      "NAME": "Mechanical Keyboard",
+      "DESCRIPTION": "A full-size keyboard with tactile mechanical switches and white backlighting. Its solid build and detachable USB-C cable make it ready for long typing sessions.",
+      "AVAILABLE_QUANTITY": 19,
+      "UNIT_PRICE": "89.99",
+      "IMAGE_URL": "placeholder2.png",
+      "CATEGORY_ID": "input-devices",
+      "CATEGORY": "Input Devices"
+    },
+    {
+      "ID": 3,
+      "PRODUCT_ID": "p3",
+      "NAME": "USB-C Hub",
+      "DESCRIPTION": "Turns one USB-C port into HDMI, two USB-A ports, an SD card reader and pass-through charging. Its slim aluminum body fits easily in a laptop bag.",
+      "AVAILABLE_QUANTITY": 19,
+      "UNIT_PRICE": "34.50",
+      "IMAGE_URL": "placeholder3.png",
+      "CATEGORY_ID": "accessories",
+      "CATEGORY": "Accessories"
+    },
+    {
+      "ID": 4,
+      "PRODUCT_ID": "p4",
+      "NAME": "Noise-Cancelling Headphones",
+      "DESCRIPTION": "Over-ear headphones with active noise cancelling that quiets trains, offices and airplanes. Up to 30 hours of battery life and soft cushions for all-day comfort.",
+      "AVAILABLE_QUANTITY": 19,
+      "UNIT_PRICE": "149.00",
+      "IMAGE_URL": "placeholder4.png",
+      "CATEGORY_ID": "audio",
+      "CATEGORY": "Audio"
+    },
+    {
+      "ID": 5,
+      "PRODUCT_ID": "p5",
+      "NAME": "Laptop Stand",
+      "DESCRIPTION": "An adjustable aluminum stand that raises your laptop to eye level for better posture. It folds flat for travel, and its open design keeps your laptop cool.",
+      "AVAILABLE_QUANTITY": 20,
+      "UNIT_PRICE": "39.95",
+      "IMAGE_URL": "placeholder5.png",
+      "CATEGORY_ID": "accessories",
+      "CATEGORY": "Accessories"
+    }
+  ],
+  "orders": 18,
+  "references": []
+}

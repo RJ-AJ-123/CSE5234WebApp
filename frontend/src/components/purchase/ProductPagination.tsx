@@ -1,21 +1,50 @@
-import star from '../../assets/brand/pixel-star.png';
+import { Link, useSearchParams } from 'react-router-dom';
+import { PATHS } from '../../router/paths';
 import '../../styles/pagination.css';
 
-function ProductPagination() {
+interface ProductPaginationProps {
+  currentPage: number;
+  totalPages: number;
+}
+
+function ProductPagination({ currentPage, totalPages }: ProductPaginationProps) {
+  const [searchParams] = useSearchParams();
+  if (totalPages <= 1) return null;
+
+  function pagePath(page: number) {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(page));
+    return `${PATHS.purchase}?${params.toString()}`;
+  }
+
   return (
     <nav className="product-pagination" aria-label="Product pages">
       <div className="product-pagination-center">
-        {/* The catalog currently fits on one page; this marks its current page. */}
-        <button
-          className="product-pagination-page"
-          type="button"
-          aria-label="Page 1 of 1"
-          aria-current="page"
-          aria-disabled="true"
-          title="Page 1 of 1"
-        >
-          <img className="pixel-art" src={star} alt="" width="52" height="52" />
-        </button>
+        {currentPage > 1 ? (
+          <Link className="product-pagination-direction" to={pagePath(currentPage - 1)} aria-label="Previous page">
+            ← Previous
+          </Link>
+        ) : (
+          <span className="product-pagination-direction" aria-disabled="true">← Previous</span>
+        )}
+        {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+          <Link
+            key={page}
+            className="product-pagination-page"
+            to={pagePath(page)}
+            aria-label={`Page ${page} of ${totalPages}`}
+            aria-current={page === currentPage ? 'page' : undefined}
+          >
+            {page}
+          </Link>
+        ))}
+        {currentPage < totalPages ? (
+          <Link className="product-pagination-direction" to={pagePath(currentPage + 1)} aria-label="Next page">
+            Next →
+          </Link>
+        ) : (
+          <span className="product-pagination-direction" aria-disabled="true">Next →</span>
+        )}
       </div>
     </nav>
   );

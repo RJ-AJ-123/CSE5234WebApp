@@ -7,7 +7,7 @@ These scripts prepare the `cse5234` database on the existing RDS MySQL 8.4 insta
 Connect a MySQL administration client to RDS through a reachable network, then execute:
 
 1. `schema.sql` — creates the database and all five tables.
-2. `seed.sql` — inserts the five baseline catalog products.
+2. `seed.sql` — inserts 20 Tessera demo products across Vintage Clothing, Accessories, Retro Electronics, and Cards & Collectibles. Existing prices and stock are preserved on reruns.
 
 In an interactive MySQL client started from this directory:
 
@@ -46,7 +46,7 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 | `CUSTOMER_ORDER_LINE_ITEM` | Order reference, current `PRODUCT_ID`, name/quantity and retained historical item ID/prices |
 
 - Every table has a numeric, auto-incrementing `ID`, as recommended by Lab 8.
-- `ITEM.PRODUCT_ID` keeps the existing public IDs (`p1` through `p5`) separate from the database's numeric primary key. Order-line `PRODUCT_ID` stores that public product ID.
+- `ITEM.PRODUCT_ID` keeps public IDs (`tessera-01` through `tessera-20` in the current catalog) separate from the database's numeric primary key. Order-line `PRODUCT_ID` stores that public product ID.
 - The order references shipping and payment rows through foreign keys. Line items reference the order. Payment and shipping tables do not reference the order.
 - Line items retain the name at purchase time. Their product ID is a snapshot rather than a foreign key to the current catalog.
 - The current `OrderRepository` does not persist prices or totals. Historical `UNIT_PRICE`, `LINE_TOTAL` and `TOTAL_PRICE` values are retained; future inserts leave these nullable fields unset. Catalog prices remain in `ITEM.UNIT_PRICE`. The service derives confirmation numbers from `CUSTOMER_ORDER.ID` (for example, `CONF-000042`); historical `CONFIRMATION_NUMBER` values are retained.
