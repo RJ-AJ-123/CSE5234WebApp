@@ -55,7 +55,7 @@ function CategoryMenu() {
         onClick={() => setIsOpen((open) => !open)}
       >
         <LuMenu aria-hidden="true" focusable="false" />
-        CATEGORIES
+        <span className="category-menu-label">Categories</span>
       </button>
       {isOpen && (
         <ul className="category-menu-list" id="category-menu-list">

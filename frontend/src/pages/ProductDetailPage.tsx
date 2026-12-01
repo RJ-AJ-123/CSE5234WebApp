@@ -62,7 +62,7 @@ function ProductDetailPage() {
         ← Back to shop
       </Link>
       <article className="product-detail">
-        <div className="product-detail-artwork halftone-filter">
+        <div className="product-detail-artwork">
           {product.imageUrl ? (
             <img
               className="product-detail-image"

@@ -1,80 +1,86 @@
 .store-hero {
-  display: grid;
-  align-items: center;
-  gap: var(--space-6);
-  margin-bottom: var(--space-8);
-  padding-block: var(--space-4);
-  background: var(--color-bg);
-  box-shadow: 0 0 0 var(--space-2) var(--color-bg);
+  position: relative;
+  isolation: isolate;
+  min-height: 28rem;
+  margin-bottom: var(--space-6);
+  padding-block: 5rem 4rem;
 }
-
 .store-hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 43%;
   min-width: 0;
-  container-type: inline-size;
 }
-
 .store-hero-title {
-  --heading-width-scale: 1.25;
-  width: fit-content;
-  max-width: calc(100% / var(--heading-width-scale));
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 19.5cqi, 12rem);
+  font-size: clamp(3.5rem, 6.5vw, 6rem);
   font-weight: var(--weight-regular);
-  line-height: 0.9;
-  letter-spacing: var(--tracking-pixel);
-  transform: scaleX(var(--heading-width-scale));
-  transform-origin: left center;
+  line-height: 0.95;
+  letter-spacing: 0;
 }
-
-.store-hero-title span {
-  display: block;
-}
-
+.store-hero-title span { display: block; }
 .store-hero-subtitle {
-  margin: var(--space-4) 0 0;
-  font-size: clamp(0.875rem, 1.4vw, 1.375rem);
-  font-weight: var(--weight-bold);
+  max-width: 32rem;
+  margin: var(--space-6) 0 0;
+  color: var(--color-muted);
+  font-size: 1rem;
   line-height: var(--line-body);
-  letter-spacing: var(--tracking-heading);
 }
-
-.store-hero-art {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 4.5fr) minmax(0, 1fr);
+.store-hero-link {
+  display: inline-flex;
   align-items: center;
-  width: 100%;
-  max-width: 20rem;
-  margin-inline: auto;
+  gap: var(--space-3);
+  min-height: var(--control-min-height);
+  margin-top: var(--space-4);
+  font-size: var(--size-body);
+  text-underline-offset: 4px;
+}
+.store-hero-link svg { width: 1rem; height: 1rem; }
+.store-hero-art {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
-
-.store-hero-art img {
+.store-hero-keepsake {
+  position: absolute;
   display: block;
-  width: 140%;
   height: auto;
+  overflow: hidden;
+  image-rendering: pixelated;
 }
-
-.store-hero-star-left {
-  align-self: start;
-  margin-top: 45%;
+.store-hero-mascot {
+  position: absolute;
+  width: 26%;
+  height: auto;
+  top: 26%;
+  left: 66%;
 }
-
-.store-hero-star-right {
-  align-self: end;
-  margin-bottom: 45%;
+.store-hero-keepsake--record { width: 14%; left: 45%; top: 0; transform: rotate(-12deg); }
+.store-hero-keepsake--console { width: 9%; right: 0; top: 2%; transform: rotate(13deg); }
+.store-hero-keepsake--jacket { width: 12%; left: 51%; top: 42%; transform: rotate(9deg); }
+.store-hero-keepsake--cassette { width: 13%; left: 33%; bottom: 0; transform: rotate(-13deg); }
+.store-hero-keepsake--cards { width: 8%; left: 66%; bottom: 0; transform: rotate(14deg); }
+.store-hero-keepsake--controller { width: 14%; right: 0; bottom: 3%; transform: rotate(-9deg); }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .store-hero { min-height: 25rem; padding-top: 4rem; }
+  .store-hero-title { font-size: clamp(3rem, 6.5vw, 4.5rem); }
+  .store-hero-subtitle { font-size: var(--size-body); }
+  .store-hero-keepsake--cassette { left: 28%; }
 }
-
-@media (min-width: 768px) {
-  .store-hero {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: var(--space-6);
-    margin-bottom: var(--space-10);
-    padding-block: var(--space-6);
-  }
-
-  .store-hero-art {
-    max-width: 40rem;
-  }
+@media (max-width: 639px) {
+  .store-hero { min-height: 0; padding-block: var(--space-4) 0; margin-bottom: var(--space-6); }
+  .store-hero-copy { width: 100%; }
+  .store-hero-title { font-size: clamp(3rem, 12vw, 4rem); }
+  .store-hero-subtitle { margin-top: var(--space-4); font-size: var(--size-body); }
+  .store-hero-link { margin-top: var(--space-2); }
+  .store-hero-art { position: relative; margin-top: var(--space-4); height: 16rem; }
+  .store-hero-mascot { width: 46%; left: 36%; top: 25%; }
+  .store-hero-keepsake--record { width: 27%; left: 4%; top: 2%; }
+  .store-hero-keepsake--console { width: 18%; right: 0; top: 0; }
+  .store-hero-keepsake--jacket { width: 24%; left: 6%; top: 47%; }
+  .store-hero-keepsake--cassette { width: 24%; left: 31%; bottom: 0; }
+  .store-hero-keepsake--cards { width: 14%; left: 44%; top: 0; bottom: auto; }
+  .store-hero-keepsake--controller { width: 25%; right: 0; bottom: 5%; }
 }

@@ -12,7 +12,7 @@ function CartTrigger({ itemCount, isOpen, onOpen }: CartTriggerProps) {
       onClick={onOpen}
     >
       <LuShoppingBag className="cart-trigger-icon" aria-hidden="true" focusable="false" />
-      <span aria-live="polite" aria-atomic="true">CART ({itemCount})</span>
+      <span aria-live="polite" aria-atomic="true">Cart ({itemCount})</span>
     </button>
   );
 }

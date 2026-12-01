@@ -24,22 +24,25 @@ function PurchasePage() {
     eyebrow = `Results for "${query}"`;
   } else if (category) {
     products = allProducts.filter((product) => product.categoryId === category.id);
-    eyebrow = category.name;
+    eyebrow = 'Browse by category';
   }
 
   return (
     <main className="purchase-page">
-      <StoreHero />
-      <header className="purchase-heading">
+      {!query && !category && <StoreHero />}
+      <header className="purchase-heading" id="catalog" tabIndex={-1}>
         <div>
           <p className="purchase-eyebrow">{eyebrow}</p>
-          <h1>THE SHELF</h1>
+          <h1>{query ? 'Search results' : category ? category.name : 'The shelf'}</h1>
         </div>
-        {status === 'ready' && (
-          <p className="purchase-product-count">
-            {products.length} {products.length === 1 ? 'product' : 'products'}
-          </p>
-        )}
+        <div className="purchase-heading-meta">
+          {(query || category) && <Link to={PATHS.purchase}>Clear filters</Link>}
+          {status === 'ready' && (
+            <p className="purchase-product-count" role="status">
+              {products.length} {products.length === 1 ? 'product' : 'products'}
+            </p>
+          )}
+        </div>
       </header>
       {status !== 'ready' ? (
         <ProductsStatusMessage status={status} onRetry={retry} />

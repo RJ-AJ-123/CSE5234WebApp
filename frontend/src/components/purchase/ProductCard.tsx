@@ -15,7 +15,7 @@ function ProductCard({ product }: ProductCardProps) {
         tabIndex={-1}
         aria-hidden="true"
       >
-        <div className="product-card-artwork halftone-filter">
+        <div className="product-card-artwork">
           {product.imageUrl ? (
             <img
               className="product-card-image"
@@ -23,6 +23,8 @@ function ProductCard({ product }: ProductCardProps) {
               alt={product.name}
               width={240}
               height={240}
+              loading="lazy"
+              decoding="async"
             />
           ) : (
             <span className="product-card-image-placeholder">No image yet</span>
@@ -30,11 +32,13 @@ function ProductCard({ product }: ProductCardProps) {
         </div>
       </Link>
       <div className="product-card-body">
+        {product.categoryName && <p className="product-card-category">{product.categoryName}</p>}
         <h2 className="product-card-name">
           <Link className="product-card-name-link" to={productPath(product.id)}>
             {product.name}
           </Link>
         </h2>
+        <p className="product-card-price">${product.price.toFixed(2)}</p>
         {(stock === 'low' || stock === 'out') && (
           <p className={`product-card-stock product-card-stock--${stock}`}>
             {stock === 'out' ? 'Sold out' : `Only ${product.availableQuantity} left`}

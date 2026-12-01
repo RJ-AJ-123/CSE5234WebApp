@@ -1,150 +1,79 @@
-/* Stack above page content so its backing halo can't cover the bottom border. */
 .site-header {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-4) var(--space-6);
   min-height: 5rem;
-  padding-block: var(--space-2);
-  border-bottom: var(--border-container);
+  padding-block: var(--space-4);
+  border-bottom: var(--border);
 }
-
 .site-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
-  color: var(--color-ink);
   text-decoration: none;
 }
-
-.site-brand-mascots {
-  display: block;
-  flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-}
-
+.site-brand-mascots { display: block; width: 48px; height: 48px; object-fit: contain; }
 .site-brand-name {
   font-family: var(--font-heading);
-  font-size: 2.375rem;
+  font-size: 2rem;
   font-weight: var(--weight-regular);
   line-height: 1.1;
-  letter-spacing: var(--tracking-pixel);
+  white-space: nowrap;
 }
-
 .site-nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-6);
+  gap: var(--space-4);
   max-width: 100%;
   margin-left: auto;
 }
-
-.site-nav-link,
-.cart-trigger {
-  font-family: var(--font-heading);
-  font-size: 1.875rem;
+.site-nav-link, .cart-trigger {
+  font-family: var(--font-body);
+  font-size: var(--size-body);
   font-weight: var(--weight-regular);
-  line-height: 1.1;
-  letter-spacing: var(--tracking-pixel);
+  line-height: var(--line-body);
 }
-
 .site-nav-link {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
   min-height: var(--control-min-height);
-  color: var(--color-ink);
   white-space: nowrap;
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--border-width);
-  text-underline-offset: 0.3em;
+  color: var(--color-muted);
+  text-decoration: none;
 }
-
-.site-nav-divider {
-  flex: 0 0 1px;
-  height: 2rem;
-  background: var(--color-border);
+.site-nav-link:hover, .site-nav-link.active {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
-
+.site-nav-divider { width: 1px; height: 24px; background: var(--color-ink); opacity: 0.2; }
 .cart-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-width: 0;
-  min-height: 3rem;
+  min-height: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
   border: var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-4);
   background: transparent;
-  color: var(--color-ink);
-  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--motion-fast), background-color var(--motion-fast);
 }
-
-.cart-trigger-icon {
-  flex: 0 0 auto;
-  width: 1.75rem;
-  height: 1.75rem;
-  stroke-width: 2;
-}
-
-.cart-trigger:hover,
-.cart-trigger[aria-expanded='true'] {
+.cart-trigger-icon { width: 18px; height: 18px; stroke-width: 1.5; }
+.cart-trigger:hover, .cart-trigger[aria-expanded='true'] {
   background: var(--color-ink);
   color: var(--color-inverse);
 }
-
-.site-nav-link:hover {
-  text-decoration-thickness: 3px;
-}
-
-.site-brand:focus-visible,
-.site-nav-link:focus-visible,
-.cart-trigger:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
 @media (max-width: 639px) {
-  .site-brand {
-    width: 100%;
-    gap: var(--space-3);
-  }
-
-  .site-brand-mascots {
-    width: 56px;
-    height: 56px;
-  }
-
-  .site-brand-name {
-    font-size: 1.75rem;
-  }
-
-  .site-nav {
-    width: 100%;
-    gap: var(--space-2) var(--space-4);
-    padding-bottom: var(--space-2);
-  }
-
-  .site-nav-divider {
-    display: none;
-  }
-
-  .site-nav-link,
-  .cart-trigger {
-    font-size: 1.5rem;
-  }
-
-  .cart-trigger {
-    gap: var(--space-2);
-    padding-inline: var(--space-3);
-  }
+  .site-header { gap: var(--space-3); }
+  .site-brand { width: 100%; }
+  .site-nav { justify-content: space-between; width: 100%; margin: 0; gap: var(--space-2); }
+  .site-nav-link, .cart-trigger { font-size: 0.8125rem; }
+  .site-nav-divider { display: none; }
+  .cart-trigger { padding-inline: var(--space-2); }
 }

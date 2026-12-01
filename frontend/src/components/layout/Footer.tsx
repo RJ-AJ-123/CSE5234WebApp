@@ -16,9 +16,9 @@ function Footer() {
         <div className="site-footer-identity">
           <Link className="site-footer-brand" to={PATHS.purchase}>
             <img className="pixel-art" src={scarecrow} alt="" width="48" height="48" />
-            <span>CSE 5234 STORE</span>
+            <span>TESSERA</span>
           </Link>
-          <p>A little character. Something for your shelf.</p>
+          <p>Pieces that make you.</p>
         </div>
         <nav className="site-footer-nav" aria-label="Footer navigation">
           <div className="site-footer-column">
@@ -59,7 +59,7 @@ function Footer() {
         </nav>
       </div>
       <div className="site-footer-bottom">
-        <p>&copy; {copyrightYear} CSE 5234 Store.</p>
+        <p>&copy; {copyrightYear} Tessera.</p>
         <p>Created for CSE 5234 · Educational project</p>
       </div>
     </footer>

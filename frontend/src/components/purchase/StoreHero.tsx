@@ -1,40 +1,52 @@
 import bunnyPair from '../../assets/brand/pixel-bunny-pair.png';
-import star from '../../assets/brand/pixel-star.png';
+import collectibles from '../../assets/brand/pixel-collectibles-frame.png';
+import { LuArrowDown } from 'react-icons/lu';
 import '../../styles/hero.css';
+
+// Each viewport shows one existing sprite; CSS positions them independently
+// across the hero rather than treating the collection as a single picture.
+const keepsakes = [
+  { name: 'record', viewBox: '0 0 512 365' },
+  { name: 'console', viewBox: '1090 0 446 350' },
+  { name: 'cassette', viewBox: '0 365 470 310' },
+  { name: 'cards', viewBox: '1110 355 426 320' },
+  { name: 'jacket', viewBox: '0 680 512 344' },
+  { name: 'controller', viewBox: '1010 680 526 344' },
+];
 
 function StoreHero() {
   return (
-    <section className="store-hero" aria-label="Welcome to CSE 5234 Store">
+    <section className="store-hero" aria-label="Welcome to Tessera">
       <div className="store-hero-copy">
         <p className="store-hero-title">
-          <span>GOOD MUSIC</span>{' '}
-          <span>BRIGHTER DAYS</span>
+          <span>PIECES THAT</span>{' '}
+          <span>MAKE YOU</span>
         </p>
         <p className="store-hero-subtitle">
-          INDEPENDENT RECORDS + EVERYDAY MERCH.
+          Vintage finds, records, games &amp; collectibles
         </p>
+        <a className="store-hero-link" href="#catalog">
+          Browse the shelf <LuArrowDown aria-hidden="true" focusable="false" />
+        </a>
       </div>
       <div className="store-hero-art" aria-hidden="true">
-        <img
-          className="store-hero-star store-hero-star-left pixel-art"
-          src={star}
-          alt=""
-          width="1254"
-          height="1254"
-        />
+        {keepsakes.map(({ name, viewBox }) => (
+          <svg
+            key={name}
+            className={`store-hero-keepsake store-hero-keepsake--${name}`}
+            viewBox={viewBox}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <image href={collectibles} width="1536" height="1024" />
+          </svg>
+        ))}
         <img
           className="store-hero-mascot pixel-art"
           src={bunnyPair}
           alt=""
           width="1536"
           height="1024"
-        />
-        <img
-          className="store-hero-star store-hero-star-right pixel-art"
-          src={star}
-          alt=""
-          width="1254"
-          height="1254"
         />
       </div>
     </section>

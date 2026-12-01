@@ -35,7 +35,7 @@
   --line-heading: 1.1;
   --line-body: 1.5;
   --tracking-heading: 0.05em;
-  --tracking-product: 0.03em;
+  --tracking-product: 0;
   --tracking-pixel: 0.01em;
 
   --space-1: 0.25rem;
@@ -44,10 +44,11 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-20: 5rem;
-  /* Center wide screens while preserving room for six cards on smaller desktops. */
-  --page-max-width: max(76rem, 84vw);
+  /* Keep cards readable on large screens without stretching the storefront. */
+  --page-max-width: 88rem;
   --content-max-width: 80rem;
   --page-gutter-mobile: var(--space-4);
   --page-gutter-desktop: clamp(2rem, 4vw, 8rem);

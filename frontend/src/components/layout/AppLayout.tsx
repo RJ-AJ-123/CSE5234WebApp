@@ -22,19 +22,19 @@ function AppLayout({ children }: AppLayoutProps) {
             width="64"
             height="64"
           />
-          <span className="site-brand-name">CSE 5234 STORE</span>
+          <span className="site-brand-name">TESSERA</span>
         </Link>
         <CategoryMenu />
         <SearchBox />
         <nav className="site-nav" aria-label="Store navigation">
           <NavLink className="site-nav-link" to={PATHS.purchase} end>
-            SHOP
+            Shop
           </NavLink>
           <NavLink className="site-nav-link" to={PATHS.aboutUs}>
-            ABOUT US
+            About us
           </NavLink>
           <NavLink className="site-nav-link" to={PATHS.contactUs}>
-            CONTACT US
+            Contact us
           </NavLink>
           <span className="site-nav-divider" aria-hidden="true" />
           <CartWidget />
