@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CheckoutDecorations from '../components/checkout/CheckoutDecorations';
 import CheckoutProgress from '../components/checkout/CheckoutProgress';
 import WindowPanel from '../components/layout/WindowPanel';
 import OrderInformation from '../components/order/OrderInformation';
+import OrderGuide from '../components/order/OrderGuide';
 import OrderItems from '../components/order/OrderItems';
 import OrderSummaryPanel from '../components/order/OrderSummaryPanel';
 import { useCheckout } from '../context/useCheckout';
@@ -18,7 +19,11 @@ function ViewOrderPage() {
   const { cart, payment, shipping, confirmOrder, isPlacingOrder, setCartQuantity, removeCartItem } =
     useCheckout();
   const { products } = useProducts();
-  const order = buildOrderSummary(cart, products);
+  const [confirmedOrder, setConfirmedOrder] = useState<ReturnType<typeof buildOrderSummary> | null>(null);
+  // The provider clears the cart on success; keep the reviewed items visible during the dots.
+  const order = confirmedOrder ?? buildOrderSummary(cart, products);
+  const isCompletingOrder = isPlacingOrder || confirmedOrder !== null;
+  const openConfirmation = useCallback(() => navigate(PATHS.viewConfirmation), [navigate]);
   const [error, setError] = useState<string | null>(null);
 
   const [paymentDeclined, setPaymentDeclined] = useState(false);
@@ -26,6 +31,7 @@ function ViewOrderPage() {
   const itemCount = order.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   const handleConfirmOrder = async () => {
+    if (isCompletingOrder) return;
     setError(null);
     setPaymentDeclined(false);
     setShortage(null);
@@ -39,7 +45,7 @@ function ViewOrderPage() {
     }
 
     if (result.kind === 'confirmed') {
-      navigate(PATHS.viewConfirmation);
+      setConfirmedOrder(order);
     } else if (result.kind === 'insufficientStock') {
       const name = products.find((p) => p.id.toLowerCase() === result.productId.toLowerCase())?.name
         ?? result.productId;
@@ -103,15 +109,15 @@ function ViewOrderPage() {
         className="checkout-action checkout-action-primary view-order-place"
         type="button"
         onClick={handleConfirmOrder}
-        disabled={order.lines.length === 0 || isPlacingOrder}
+        disabled={order.lines.length === 0 || isCompletingOrder}
       >
-        {isPlacingOrder ? 'Placing order…' : 'Place Order'}
+        {confirmedOrder ? 'Order confirmed' : isPlacingOrder ? 'Placing order…' : 'Place Order'}
       </button>
       <button
         className="view-order-back"
         type="button"
         onClick={() => navigate(PATHS.shippingEntry)}
-        disabled={isPlacingOrder}
+        disabled={isCompletingOrder}
       >
         ← Back to shipping
       </button>
@@ -122,6 +128,7 @@ function ViewOrderPage() {
     <main className="checkout-entry-page view-order-page">
       <CheckoutProgress currentStep="confirm" />
       <div className="checkout-entry-panels">
+        <div className="view-order-details">
         <WindowPanel
           title="REVIEW YOUR ORDER"
           headingId="view-order-heading"
@@ -143,9 +150,15 @@ function ViewOrderPage() {
               }
             />
           </section>
-          <OrderInformation payment={payment} shipping={shipping} />
         </WindowPanel>
-        <OrderSummaryPanel order={order} showLines={false} actions={actions} />
+          <OrderInformation payment={payment} shipping={shipping} />
+        </div>
+        <div className="view-order-summary">
+          <OrderSummaryPanel order={order} showLines={false} actions={actions} />
+          {(isCompletingOrder || (order.lines.length > 0 && !error)) && (
+            <OrderGuide placing={isCompletingOrder} confirmed={confirmedOrder !== null} onComplete={openConfirmation} />
+          )}
+        </div>
       </div>
       <CheckoutDecorations />
     </main>

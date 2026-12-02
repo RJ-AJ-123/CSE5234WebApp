@@ -38,7 +38,6 @@
   object-fit: contain;
   border: var(--border);
   background: var(--color-bg);
-  filter: var(--image-filter);
 }
 
 .order-item-image--empty {

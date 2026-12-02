@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { LuArrowUp } from 'react-icons/lu';
 import scarecrow from '../../assets/brand/pixel-scarecrow.png';
 import { useProducts } from '../../context/useProducts';
-import { PATHS, productPath } from '../../router/paths';
+import { PATHS, categoryPath } from '../../router/paths';
 import '../../styles/footer.css';
 
 const copyrightYear = new Date().getFullYear();
 
 function Footer() {
-  const featuredProducts = useProducts().products.slice(0, 3);
+  const { categories } = useProducts();
 
   return (
     <footer className="site-footer">
@@ -27,9 +27,9 @@ function Footer() {
               <li>
                 <Link to={PATHS.purchase}>All products</Link>
               </li>
-              {featuredProducts.map((product) => (
-                <li key={product.id}>
-                  <Link to={productPath(product.id)}>{product.name}</Link>
+              {categories.map((category) => (
+                <li key={category.id}>
+                  <Link to={categoryPath(category.id)}>{category.name}</Link>
                 </li>
               ))}
             </ul>

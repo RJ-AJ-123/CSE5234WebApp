@@ -1,6 +1,7 @@
 export const PATHS = {
   purchase: '/purchase',
   product: '/purchase/product/:productId',
+  seller: '/sellers/:sellerId',
   aboutUs: '/about',
   contactUs: '/contact',
   paymentEntry: '/purchase/paymentEntry',
@@ -15,6 +16,10 @@ export function productPath(productId: string): string {
 
 export function categoryPath(categoryId: string): string {
   return `${PATHS.purchase}?category=${encodeURIComponent(categoryId)}`;
+}
+
+export function sellerPath(sellerId: string): string {
+  return PATHS.seller.replace(':sellerId', encodeURIComponent(sellerId));
 }
 
 export function searchPath(query: string): string {

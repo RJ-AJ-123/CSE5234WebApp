@@ -20,7 +20,7 @@ function OrderInformation({ payment, shipping }: OrderInformationProps) {
     <div className="order-info">
       <section className="order-info-card" aria-labelledby="shipping-information-heading">
         <header className="order-info-header">
-          <h2 id="shipping-information-heading">Ship To</h2>
+          <h2 id="shipping-information-heading"><span>Confirm your</span> shipping information</h2>
           <Link className="order-info-edit" to={PATHS.shippingEntry}>
             Edit<span className="visually-hidden"> shipping information</span>
           </Link>
@@ -34,7 +34,7 @@ function OrderInformation({ payment, shipping }: OrderInformationProps) {
       </section>
       <section className="order-info-card" aria-labelledby="payment-information-heading">
         <header className="order-info-header">
-          <h2 id="payment-information-heading">Payment</h2>
+          <h2 id="payment-information-heading"><span>Confirm your</span> payment information</h2>
           <Link className="order-info-edit" to={PATHS.paymentEntry}>
             Edit<span className="visually-hidden"> payment information</span>
           </Link>

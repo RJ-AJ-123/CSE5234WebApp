@@ -1,6 +1,7 @@
-import { useId, type ChangeEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type ChangeEvent } from 'react';
 import type { PaymentInfo } from '../../models/types';
 import { getPaymentErrors } from '../../utils/validation';
+import { cardNumberDigits, formatCardNumber } from '../../utils/cardNumber';
 import '../../styles/checkout-form.css';
 
 interface PaymentFormProps {
@@ -11,7 +12,28 @@ interface PaymentFormProps {
 
 function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) {
   const formId = useId();
+  const cardInput = useRef<HTMLInputElement>(null);
+  const cardCaret = useRef<number | null>(null);
   const errors = showErrors ? getPaymentErrors(value) : {};
+
+  useLayoutEffect(() => {
+    if (cardCaret.current !== null && cardInput.current) {
+      cardInput.current.setSelectionRange(cardCaret.current, cardCaret.current);
+      cardCaret.current = null;
+    }
+  });
+
+  const handleCardNumberChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const digitsBeforeCaret = cardNumberDigits(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+    const digits = cardNumberDigits(input.value);
+    // Keep the cursor next to the digit being edited, including edits in the middle.
+    cardCaret.current = Math.min(
+      formatCardNumber(digits).length,
+      digitsBeforeCaret + Math.floor(Math.max(0, digitsBeforeCaret - 1) / 4),
+    );
+    onChange({ ...value, cardNumber: digits });
+  };
 
   const handleChange =
     (field: keyof PaymentInfo) => (event: ChangeEvent<HTMLInputElement>) => {
@@ -44,11 +66,24 @@ function PaymentForm({ value, onChange, showErrors = false }: PaymentFormProps) 
         <div className="checkout-field-control">
           <input
             id={`${formId}-cardNumber`}
+            ref={cardInput}
             type="text"
             inputMode="numeric"
             autoComplete="cc-number"
-            value={value.cardNumber}
-            onChange={handleChange('cardNumber')}
+            placeholder="1234 5678 9012 3456"
+            value={formatCardNumber(value.cardNumber)}
+            onChange={handleCardNumberChange}
+            onKeyDown={(event) => {
+              const input = event.currentTarget;
+              const start = input.selectionStart;
+              if (start === null || start !== input.selectionEnd) return;
+              // Delete a digit along with its adjacent formatting space.
+              if (event.key === 'Backspace' && start > 1 && input.value[start - 1] === ' ') {
+                input.setSelectionRange(start - 2, start);
+              } else if (event.key === 'Delete' && input.value[start] === ' ') {
+                input.setSelectionRange(start, start + 2);
+              }
+            }}
             aria-invalid={errors.cardNumber ? true : undefined}
             aria-describedby={errors.cardNumber ? `${formId}-cardNumber-error` : undefined}
           />

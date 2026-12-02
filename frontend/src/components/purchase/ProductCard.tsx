@@ -48,6 +48,13 @@ function ProductCard({ product }: ProductCardProps) {
                 : `${product.availableQuantity} in stock`}
           </p>
         )}
+        <Link
+          className="product-card-details"
+          to={productPath(product.id)}
+          aria-label={`View details for ${product.name}`}
+        >
+          View details <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </li>
   );

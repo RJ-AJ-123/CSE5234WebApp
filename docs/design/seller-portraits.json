@@ -1,0 +1,41 @@
+{
+  "purpose": "Fictional seller portraits for the Tessera course storefront",
+  "generator": "Built-in image_gen",
+  "sharedPrompt": "One square photorealistic head-and-shoulders portrait. Fictional person, no specific real-person likeness. Natural window light, visible skin texture, relaxed expression, lived-in softly blurred background, understated colors. Face centered with room around head. No studio fashion polish, text, logos, watermark, collage or illustration.",
+  "portraits": [
+    {
+      "file": "frontend/public/images/sellers/maya-chen.jpg",
+      "subject": "An East Asian woman around 29 with a short black bob and a few loose strands, wearing a charcoal cardigan, relaxed small smile, in her apartment by a window with a softly blurred clothes rail behind her."
+    },
+    {
+      "file": "frontend/public/images/sellers/sunday-archive.jpg",
+      "subject": "A Black man around 34 with short natural curls and a neat short beard, worn denim shirt, gentle easy smile, inside a small vintage clothing shop with softly blurred rails of jackets."
+    },
+    {
+      "file": "frontend/public/images/sellers/june-and-found.jpg",
+      "subject": "A woman around 40 with light olive skin, wavy shoulder-length brown hair, tortoiseshell glasses, simple dark top and small silver earrings, standing beside the window of her secondhand accessories shop."
+    },
+    {
+      "file": "frontend/public/images/sellers/niko-park.jpg",
+      "subject": "An East Asian man around 27 with medium-length black hair tucked behind one ear, plain washed black T-shirt, relaxed expression, seated at a desk with softly blurred trinket boxes and a houseplant."
+    },
+    {
+      "file": "frontend/public/images/sellers/pocket-replay.jpg",
+      "subject": "A Latino man around 38 with slightly unruly dark curls and a moustache, round thin metal glasses, faded work shirt, in a used electronics shop with softly blurred cassette players on shelves."
+    },
+    {
+      "file": "frontend/public/images/sellers/paper-moon-club.jpg",
+      "subject": "A woman around 32 with brown skin, short curly hair, lightly freckled face, simple cream T-shirt, warm unposed smile, in a small collectibles shop with softly blurred card binders behind her."
+    }
+  ],
+  "reference": "https://americanart.si.edu/exhibitions/east-baltimore-photographs/online/elinor-cahn",
+  "referenceUse": "Environmental shopkeeper portrait composition only; no reference photographs or identities copied.",
+  "uiDirection": {
+    "product": "A niche vintage marketplace that introduces the people behind each collection",
+    "character": "Personal, understated, nostalgic",
+    "world": "Small independent shops and personal collections",
+    "moments": "Natural photographic portrait alongside vintage products",
+    "signature": "Black-and-white album-style portrait paired with the existing pixel heading"
+  },
+  "designProcessCredit": "Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0; https://heydamir.design/unslop"
+}

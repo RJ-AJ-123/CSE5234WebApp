@@ -31,7 +31,6 @@
   object-fit: contain;
   border: var(--border);
   background: var(--color-bg);
-  filter: var(--image-filter);
 }
 
 .cart-line-readonly-details {

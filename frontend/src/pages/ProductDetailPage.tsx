@@ -6,7 +6,8 @@ import ProductsStatusMessage from '../components/purchase/ProductsStatusMessage'
 import QuantityInput from '../components/purchase/QuantityInput';
 import { useCheckout } from '../context/useCheckout';
 import { useProducts } from '../context/useProducts';
-import { PATHS, categoryPath } from '../router/paths';
+import { PATHS, categoryPath, sellerPath } from '../router/paths';
+import { sellerForProduct } from '../data/sellers';
 import { stockStatus } from '../utils/stock';
 import '../styles/products.css';
 import '../styles/product-detail.css';
@@ -53,6 +54,7 @@ function ProductDetailPage() {
   }
 
   const inputId = `detail-qty-${product.id}`;
+  const seller = sellerForProduct(product.id);
   const stock = stockStatus(product.availableQuantity);
   const inCart = cart.find((item) => item.productId === product.id)?.quantity ?? 0;
 
@@ -82,6 +84,16 @@ function ProductDetailPage() {
             </Link>
           )}
           <h1 className="product-detail-name">{product.name}</h1>
+          {seller && (
+            <Link className="product-detail-seller" to={sellerPath(seller.id)}>
+              <img className="product-detail-seller-avatar" src={seller.avatarUrl} alt="" width={56} height={56} />
+              <span className="product-detail-seller-name">
+                <span>Sold by</span>
+                <strong>{seller.name}</strong>
+              </span>
+              <span className="product-detail-seller-visit">Visit shop <span aria-hidden="true">→</span></span>
+            </Link>
+          )}
           <p className="product-detail-price">${product.price.toFixed(2)}</p>
           {stock !== 'unknown' && (
             <p className={`product-detail-stock product-detail-stock--${stock}`}>
