@@ -4,7 +4,7 @@ import type { ProductsContextValue, ProductsStatus } from '../models/productsCon
 import type { Category, Product } from '../models/types';
 import { ProductsContext } from './useProducts';
 
-/** Loads the catalog from the inventory service once and shares it with the app. */
+/** Shares the catalog and reloads it after checkout or an explicit retry. */
 function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [status, setStatus] = useState<ProductsStatus>('loading');
@@ -29,7 +29,7 @@ function ProductsProvider({ children }: { children: ReactNode }) {
     };
   }, [attempt]);
 
-  const retry = () => {
+  const refresh = () => {
     setStatus('loading');
     setAttempt((count) => count + 1);
   };
@@ -41,7 +41,7 @@ function ProductsProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const value: ProductsContextValue = { products, categories, status, retry };
+  const value: ProductsContextValue = { products, categories, status, refresh, retry: refresh };
 
   return (
     <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>

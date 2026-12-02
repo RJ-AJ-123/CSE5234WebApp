@@ -5,9 +5,13 @@ import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-/** Individual inserts; OrderRepository keeps them in one transaction. */
+/** Stock updates and order inserts, coordinated by the checkout transaction. */
 @Mapper
 public interface OrderMapper {
+    int deductStock(@Param("productId") String productId, @Param("quantity") int quantity);
+
+    Integer findAvailableQuantity(@Param("productId") String productId);
+
     void insertShipping(@Param("shipping") ShippingRequest shipping,
                         @Param("key") GeneratedId key);
 

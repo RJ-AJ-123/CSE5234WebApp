@@ -34,7 +34,7 @@ public class OrderRepository {
         GeneratedId shippingId = new GeneratedId();
         mapper.insertShipping(shipping, shippingId);
 
-        // STATUS is left to its column default ('New'); the form has no email yet.
+        // Checkout has already deducted stock in this transaction. The batch job must skip it.
         GeneratedId orderId = new GeneratedId();
         mapper.insertOrder(shipping.name(), shippingId.getId(), paymentToken, orderId);
 

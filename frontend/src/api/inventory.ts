@@ -36,14 +36,16 @@ function toProduct(item: InventoryItem): Product {
 }
 
 export async function getAllProducts(): Promise<Product[]> {
-  const items = await apiFetch<InventoryItem[]>(INVENTORY_PATH);
+  const items = await apiFetch<InventoryItem[]>(INVENTORY_PATH, { cache: 'no-store' });
   return items.map(toProduct);
 }
 
 /** Returns null when the product does not exist. */
 export async function getProductById(productId: string): Promise<Product | null> {
   try {
-    const item = await apiFetch<InventoryItem>(`${INVENTORY_PATH}/items/${encodeURIComponent(productId)}`);
+    const item = await apiFetch<InventoryItem>(`${INVENTORY_PATH}/items/${encodeURIComponent(productId)}`, {
+      cache: 'no-store',
+    });
     return toProduct(item);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;

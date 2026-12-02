@@ -5,11 +5,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
+import java.net.http.HttpClient;
+import java.time.Duration;
 
 /**
  * HTTP client for the independent payment-processing service (Lab 9, synchronous integration).
@@ -20,8 +23,12 @@ public class PaymentClient {
 
     private final RestClient client;
 
-    public PaymentClient(RestClient.Builder builder, @Value("${payment.base-url}") String baseUrl) {
-        this.client = builder.baseUrl(baseUrl).build();
+    public PaymentClient(RestClient.Builder builder, @Value("${payment.base-url}") String baseUrl,
+                         @Value("${payment.timeout-seconds:15}") int timeoutSeconds) {
+        var requestFactory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5)).build());
+        requestFactory.setReadTimeout(Duration.ofSeconds(timeoutSeconds));
+        this.client = builder.baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 
     /**

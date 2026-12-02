@@ -31,6 +31,8 @@ inventory:
 payment:
   # Base URL of the independent payment service's API (POST {base-url}/payment), including the stage.
   base-url: ${PAYMENT_BASE_URL}
+  # Bounds the remote call while the checkout transaction holds inventory row locks.
+  timeout-seconds: ${PAYMENT_TIMEOUT_SECONDS:15}
 
 shipping:
   # The store's registration ID with the shipping company.

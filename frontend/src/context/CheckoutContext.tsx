@@ -28,7 +28,7 @@ const EMPTY_SHIPPING: ShippingInfo = {
 };
 
 function CheckoutProvider({ children }: { children: ReactNode }) {
-  const { products } = useProducts();
+  const { products, refresh } = useProducts();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<PaymentInfo>(EMPTY_PAYMENT);
   const [shipping, setShipping] = useState<ShippingInfo>(EMPTY_SHIPPING);
@@ -87,6 +87,10 @@ function CheckoutProvider({ children }: { children: ReactNode }) {
         });
         // Safe to clear: the cart could not change while the order was in flight.
         setCart([]);
+      }
+      if (result.kind === 'confirmed' || result.kind === 'insufficientStock') {
+        // Fetch authoritative stock. A catalog failure must not turn a confirmed order into a failure.
+        refresh();
       }
       return result;
     } finally {

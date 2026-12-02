@@ -2,7 +2,7 @@
 
 Scheduled batch job (Lab 10, optional objective). Every 15 minutes it takes the `New` orders, reduces inventory by the ordered quantities and sets the orders to `Processed`.
 
-Order processing only checks stock when an order is placed; this job is what actually decrements `ITEM.AVAILABLE_QUANTITY`.
+This remains the legacy Lab 10 path for `New` orders. Current order-processing deducts stock within the checkout transaction and saves new orders as `Processed`; this job skips those orders, preventing a second deduction. See [order-processing rollout instructions](../order-processing/README.md#rollout-from-the-lab-10-batch-flow) before transitioning an existing deployment.
 
 ## How it runs
 
@@ -37,7 +37,7 @@ mvn -f services/batch-processor/pom.xml clean package
 # upload target/batch-processor-0.0.1-SNAPSHOT.jar (not original-*.jar)
 ```
 
-1. Place an order on the website and note the stock of the product.
+1. For the legacy batch behavior, use a controlled `New` order whose stock has not already been deducted. Current website orders are saved as `Processed` and must be skipped.
 2. Invoke the function manually (Lambda console > Test, any payload) or wait for the schedule.
-3. CloudWatch `/aws/lambda/batch-processor` shows `Order <id>: Processed (p1 -2)`; the product's stock on the website drops by the ordered quantity.
+3. CloudWatch `/aws/lambda/batch-processor` shows `Order <id>: Processed (p1 -2)`; a fresh inventory read shows the reduced quantity. A browser that loaded the catalog earlier must reload to see a legacy batch change.
 4. Run it again: the order is not processed twice.

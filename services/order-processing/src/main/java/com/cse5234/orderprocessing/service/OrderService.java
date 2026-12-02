@@ -4,7 +4,6 @@ import com.cse5234.orderprocessing.client.InventoryClient;
 import com.cse5234.orderprocessing.client.PaymentClient;
 import com.cse5234.orderprocessing.dto.OrderRequest;
 import com.cse5234.orderprocessing.event.ShippingEventPublisher;
-import com.cse5234.orderprocessing.repository.OrderRepository;
 import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,21 +28,19 @@ public class OrderService {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final InventoryClient inventoryClient;
-    private final PaymentClient paymentClient;
-    private final OrderRepository orderRepository;
+    private final OrderPlacementService orderPlacement;
     private final ShippingEventPublisher shippingEventPublisher;
 
-    public OrderService(InventoryClient inventoryClient, PaymentClient paymentClient,
-                        OrderRepository orderRepository, ShippingEventPublisher shippingEventPublisher) {
+    public OrderService(InventoryClient inventoryClient, OrderPlacementService orderPlacement,
+                        ShippingEventPublisher shippingEventPublisher) {
         this.inventoryClient = inventoryClient;
-        this.paymentClient = paymentClient;
-        this.orderRepository = orderRepository;
+        this.orderPlacement = orderPlacement;
         this.shippingEventPublisher = shippingEventPublisher;
     }
 
     /**
-     * Lab 9 flow: (1) check stock with inventory, (2) post the payment to the payment service
-     * (both synchronous), (3) save the order with the payment token, then (4) publish a
+     * Check inventory, then deduct current stock, pay and save the order in a transaction.
+     * Once stock and the order are committed, publish a
      * ShippingRequested event to EventBridge for the shipping service (asynchronous).
      */
     public ResponseEntity<Map<String, Object>> processOrder(OrderRequest order) {
@@ -70,28 +67,27 @@ public class OrderService {
             total = total.add(item.price().multiply(BigDecimal.valueOf(line.getValue())));
         }
 
-        // 2. Pay. Card details go to the payment service only; the order keeps the token.
-        String paymentToken;
+        // 2. Recheck/deduct stock atomically, pay, and commit the order and stock together.
+        long orderId;
         try {
-            paymentToken = paymentClient.pay(order.payment(), total.setScale(2, RoundingMode.HALF_UP));
+            orderId = orderPlacement.place(order, lines, total.setScale(2, RoundingMode.HALF_UP));
+        } catch (StockShortageException exception) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "productId", exception.productId(),
+                    "availableQuantity", exception.availableQuantity()
+            ));
         } catch (PaymentClient.PaymentDeclinedException exception) {
             throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "The payment was declined.");
         } catch (RestClientException exception) {
             log.error("Payment service call failed", exception);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to process the payment.");
-        }
-
-        // 3. Persist the validated, paid order.
-        long orderId;
-        try {
-            orderId = orderRepository.save(order.shipping(), paymentToken, lines);
         } catch (DataAccessException exception) {
-            log.error("Failed to save order paid with token {}", paymentToken, exception);
+            log.error("Order transaction failed", exception);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save the order.");
         }
         String confirmationNumber = confirmationNumber(orderId);
 
-        // 4. Ask for shipping asynchronously. The order is already paid and saved, so a
+        // 3. Ask for shipping asynchronously. The order and stock are already committed, so a
         // publishing failure is logged for follow-up rather than failing the customer's order.
         try {
             shippingEventPublisher.publish(confirmationNumber, order.shipping(), lines);

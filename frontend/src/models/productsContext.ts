@@ -7,5 +7,6 @@ export interface ProductsContextValue {
   /** Distinct categories of the loaded products, in catalog order. */
   categories: Category[];
   status: ProductsStatus;
+  refresh: () => void;
   retry: () => void;
 }

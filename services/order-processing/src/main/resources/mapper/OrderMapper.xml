@@ -2,6 +2,16 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.cse5234.orderprocessing.mapper.OrderMapper">
+    <!-- The conditional update locks the row and rechecks current stock under concurrency. -->
+    <update id="deductStock">
+        UPDATE ITEM SET AVAILABLE_QUANTITY = AVAILABLE_QUANTITY - #{quantity}
+        WHERE PRODUCT_ID = #{productId} AND AVAILABLE_QUANTITY >= #{quantity}
+    </update>
+
+    <select id="findAvailableQuantity" resultType="java.lang.Integer">
+        SELECT AVAILABLE_QUANTITY FROM ITEM WHERE PRODUCT_ID = #{productId} FOR UPDATE
+    </select>
+
     <insert id="insertShipping" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
         INSERT INTO SHIPPING_INFO (ADDRESS1, ADDRESS2, CITY, STATE, POSTAL_CODE)
         VALUES (#{shipping.addressLine1}, #{shipping.addressLine2,jdbcType=VARCHAR},
@@ -10,8 +20,8 @@
 
     <!-- Lab 9: only the payment service's token is stored; no card details. -->
     <insert id="insertOrder" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
-        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN)
-        VALUES (#{customerName}, #{shippingId}, #{paymentToken})
+        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN, STATUS)
+        VALUES (#{customerName}, #{shippingId}, #{paymentToken}, 'Processed')
     </insert>
 
     <insert id="insertLine">
