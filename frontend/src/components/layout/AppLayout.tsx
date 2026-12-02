@@ -19,8 +19,8 @@ function AppLayout({ children }: AppLayoutProps) {
             className="site-brand-mascots pixel-art"
             src={stitchedHeart}
             alt=""
-            width="64"
-            height="64"
+            width="72"
+            height="72"
           />
           <span className="site-brand-name">TESSERA</span>
         </Link>

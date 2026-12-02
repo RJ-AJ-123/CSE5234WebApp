@@ -15,7 +15,7 @@ function Footer() {
       <div className="site-footer-main">
         <div className="site-footer-identity">
           <Link className="site-footer-brand" to={PATHS.purchase}>
-            <img className="pixel-art" src={stitchedHeart} alt="" width="48" height="48" />
+            <img className="pixel-art" src={stitchedHeart} alt="" width="72" height="72" />
             <span>TESSERA</span>
           </Link>
           <p>Pieces that make you.</p>
@@ -60,7 +60,7 @@ function Footer() {
       </div>
       <div className="site-footer-bottom">
         <p>&copy; {copyrightYear} Tessera.</p>
-        <p>Created for CSE 5234 · Educational project</p>
+        <p>Made for kindred spirits with a mind of their own.</p>
       </div>
     </footer>
   );

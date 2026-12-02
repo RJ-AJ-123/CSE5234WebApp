@@ -16,7 +16,7 @@
   min-width: 0;
   text-decoration: none;
 }
-.site-brand-mascots { display: block; width: 48px; height: 48px; object-fit: contain; }
+.site-brand-mascots { display: block; flex-shrink: 0; width: 72px; height: 72px; object-fit: contain; }
 .site-brand-name {
   font-family: var(--font-heading);
   font-size: 2rem;
