@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LuArrowUp } from 'react-icons/lu';
-import scarecrow from '../../assets/brand/pixel-scarecrow.png';
+import stitchedHeart from '../../assets/brand/pixel-stitched-heart.png';
 import { useProducts } from '../../context/useProducts';
 import { PATHS, categoryPath } from '../../router/paths';
 import '../../styles/footer.css';
@@ -15,7 +15,7 @@ function Footer() {
       <div className="site-footer-main">
         <div className="site-footer-identity">
           <Link className="site-footer-brand" to={PATHS.purchase}>
-            <img className="pixel-art" src={scarecrow} alt="" width="48" height="48" />
+            <img className="pixel-art" src={stitchedHeart} alt="" width="48" height="48" />
             <span>TESSERA</span>
           </Link>
           <p>Pieces that make you.</p>
