@@ -1,4 +1,106 @@
-# Placeholder for optional local container development and integration checks.
-# TODO: Define services after choosing their runtimes and local invocation setup.
-# No runnable services are configured yet. AWS Lambda deployment belongs in infra/.
-services: {}
+# Runs the whole three-tier app locally, without AWS:
+#   docker compose up --build      then open http://localhost:8000
+#
+#   web              React app + nginx gateway (stands in for Amplify and API Gateway)
+#   inventory        inventory-management service   GET  /inventory-management/inventory
+#   order-processing order-processing service       POST /order-processing/order
+#   payment          payment service                POST /payment
+#   ship             shipping service               POST /shipping
+#   db               MySQL 8.4, loaded with services/database/schema.sql and seed.sql
+#
+# In AWS, order-processing hands shipping requests to EventBridge. Locally,
+# SHIPPING_HTTP_BASE_URL makes it POST them straight to the ship service.
+#
+# The database password below is a throwaway for this local container only.
+# Override it with MYSQL_ROOT_PASSWORD in a git-ignored .env file if you like.
+
+x-db-credentials: &db-credentials
+  DB_USERNAME: root
+  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cse5234-local}
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cse5234-local}
+    ports:
+      - "3307:3306"   # host port 3307, to avoid clashing with a local MySQL
+    volumes:
+      - ./services/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./services/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-cse5234-local}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  inventory:
+    build:
+      context: ./services
+      dockerfile: local.Dockerfile
+      args:
+        SERVICE: inventory-management
+        MAIN_CLASS: com.cse5234.inventorymanagement.InventoryManagementApplication
+    environment:
+      <<: *db-credentials
+      DB_URL: jdbc:mysql://db:3306/cse5234?allowPublicKeyRetrieval=true&useSSL=false
+    depends_on:
+      db: { condition: service_healthy }
+
+  payment:
+    build:
+      context: ./services
+      dockerfile: local.Dockerfile
+      args:
+        SERVICE: payment
+        MAIN_CLASS: com.cse5234.payment.PaymentApplication
+    environment:
+      <<: *db-credentials
+      DB_URL: jdbc:mysql://db:3306/cse5234_payment?allowPublicKeyRetrieval=true&useSSL=false
+    depends_on:
+      db: { condition: service_healthy }
+
+  ship:
+    build:
+      context: ./services
+      dockerfile: local.Dockerfile
+      args:
+        SERVICE: ship
+        MAIN_CLASS: com.cse5234.ship.ShipApplication
+    environment:
+      <<: *db-credentials
+      DB_URL: jdbc:mysql://db:3306/cse5234_shipping?allowPublicKeyRetrieval=true&useSSL=false
+    depends_on:
+      db: { condition: service_healthy }
+
+  order-processing:
+    build:
+      context: ./services
+      dockerfile: local.Dockerfile
+      args:
+        SERVICE: order-processing
+        MAIN_CLASS: com.cse5234.orderprocessing.OrderProcessingApplication
+    environment:
+      <<: *db-credentials
+      DB_URL: jdbc:mysql://db:3306/cse5234?allowPublicKeyRetrieval=true&useSSL=false
+      INVENTORY_BASE_URL: http://inventory:8081
+      PAYMENT_BASE_URL: http://payment:8082
+      SHIPPING_HTTP_BASE_URL: http://ship:8083
+      AWS_REGION: us-east-2   # only needed to build the (unused) EventBridge client
+    depends_on:
+      db: { condition: service_healthy }
+      inventory: { condition: service_started }
+      payment: { condition: service_started }
+      ship: { condition: service_started }
+
+  web:
+    build: ./frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      - inventory
+      - order-processing
+
+volumes:
+  db-data:

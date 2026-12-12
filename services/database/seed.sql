@@ -1,4 +1,5 @@
 -- Tessera demo catalog. Stock is randomized once and preserved on re-runs.
+SET NAMES utf8mb4;
 USE cse5234;
 INSERT INTO ITEM (PRODUCT_ID, NAME, UNIT_PRICE, AVAILABLE_QUANTITY, IMAGE_URL, CATEGORY_ID, CATEGORY, DESCRIPTION)
 VALUES

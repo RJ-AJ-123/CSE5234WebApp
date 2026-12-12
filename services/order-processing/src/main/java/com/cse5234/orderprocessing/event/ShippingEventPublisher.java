@@ -5,7 +5,9 @@ import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
 import software.amazon.awssdk.services.eventbridge.model.PutEventsRequestEntry;
 import software.amazon.awssdk.services.eventbridge.model.PutEventsResponse;
@@ -22,6 +24,10 @@ import java.util.Map;
  * so order-processing never calls the shipping service directly.
  *
  * <p>Each order line becomes one packet whose weight is quantity x the per-item weight.
+ *
+ * <p>For local runs without AWS (docker compose), set {@code SHIPPING_HTTP_BASE_URL} to the
+ * shipping service's base URL: the same detail is then POSTed to {@code {base}/shipping}
+ * instead of going through EventBridge.
  */
 @Component
 public class ShippingEventPublisher {
@@ -35,6 +41,7 @@ public class ShippingEventPublisher {
     private final String detailType;
     private final String businessId;
     private final BigDecimal itemWeightLbs;
+    private final RestClient httpClient;
 
     public ShippingEventPublisher(
             EventBridgeClient eventBridge,
@@ -42,7 +49,9 @@ public class ShippingEventPublisher {
             @Value("${shipping.event.source}") String source,
             @Value("${shipping.event.detail-type}") String detailType,
             @Value("${shipping.business-id}") String businessId,
-            @Value("${shipping.item-weight-lbs}") BigDecimal itemWeightLbs
+            @Value("${shipping.item-weight-lbs}") BigDecimal itemWeightLbs,
+            @Value("${shipping.http-base-url:}") String httpBaseUrl,
+            RestClient.Builder restClientBuilder
     ) {
         this.eventBridge = eventBridge;
         this.eventBusName = eventBusName;
@@ -50,10 +59,23 @@ public class ShippingEventPublisher {
         this.detailType = detailType;
         this.businessId = businessId;
         this.itemWeightLbs = itemWeightLbs;
+        this.httpClient = httpBaseUrl == null || httpBaseUrl.isBlank()
+                ? null
+                : restClientBuilder.baseUrl(httpBaseUrl).build();
     }
 
     /** Publishes the event. Throws if EventBridge rejects it; the caller decides how to react. */
     public void publish(String orderConfirmation, ShippingRequest shipping, List<OrderLine> lines) {
+        if (httpClient != null) {
+            String body = httpClient.post()
+                    .uri("/shipping")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(buildDetail(orderConfirmation, shipping, lines))
+                    .retrieve()
+                    .body(String.class);
+            log.info("Posted shipping request for order {} directly: {}", orderConfirmation, body);
+            return;
+        }
         String detail = JSON.writeValueAsString(buildDetail(orderConfirmation, shipping, lines));
 
         PutEventsResponse response = eventBridge.putEvents(request -> request.entries(

@@ -39,6 +39,8 @@ shipping:
   business-id: ${SHIPPING_BUSINESS_ID:CSE5234-STORE-001}
   # Each line item ships as one packet weighing quantity x this weight.
   item-weight-lbs: ${SHIPPING_ITEM_WEIGHT_LBS:1.0}
+  # Local runs only: POST shipping requests straight to the ship service instead of EventBridge.
+  http-base-url: ${SHIPPING_HTTP_BASE_URL:}
   event:
     # Must match the EventBridge rule order_processing_trigger_shipping.
     bus-name: ${SHIPPING_EVENT_BUS:default}
