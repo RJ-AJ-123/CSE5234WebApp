@@ -1,4 +1,46 @@
+# Local AI-assistant notes and editor folders
 CLAUDE.md
 codex.md
-/.idea/
-/services/*/target/
+.claude/
+.idea/
+.vscode/
+.github/modernize/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+dist/
+dist-ssr/
+target/
+*.class
+
+# Large packaged artifacts (Lambda bundles, archives)
+*.jar
+*.war
+*.zip
+*.tgz
+*.tar.gz
+
+# Secrets and local configuration (commit *.example files only)
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+credentials
+credentials.json
+.aws/
+
+# Logs
+*.log
+logs/
