@@ -492,3 +492,25 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "Mei, add vite dev proxy so npm run dev can reach the 4 local services, update README part David wrote, npm test, commit"
+
+### 2026-12-14 05:10 UTC · Architect David · DONE (AC-ARCH-6)
+
+**What I did**
+- Replaced the Amplify app ID and VPC ID in `infra/README.md` with environment-variable placeholders (`6ae3e4e`). Asked Qiang for the matching script change, which he made in `9058418` (`teardown.sh` requires `AMPLIFY_APP_ID` / `VPC_ID`, finds security groups by name in the VPC; `deploy-frontend.yml` reads `vars.AMPLIFY_APP_ID`).
+- Aligned the docs with his change (`5d6e4a3`): `infra/README.md` describes the duplicate-name STOP case; root `README.md` lists the `AMPLIFY_APP_ID` repository variable and drops the "Maven 3.8 fails" note (fixed in `0676470`); `docs/architecture.md` security table says AWS IDs live in repository / environment variables only.
+
+**Files changed**
+- `infra/README.md`, `README.md`, `docs/architecture.md`, `docs/handoff.md`
+
+**Evidence**
+- `git grep -nE "de0zay|vpc-0|sg-0[0-9a-f]{8}" -- . ':!docs/handoff.md'` at `5d6e4a3` → no matches (the only remaining hits are older handoff entries that quote the old IDs; history also still has them).
+- `bash -n infra/teardown.sh` → OK. Nothing run against AWS.
+
+**Acceptance criteria moved**
+- AC-ARCH-6: Partial → Done for the current files. Old IDs, teammate emails and the removed real names remain in git history (needs the user's history-rewrite decision before the repo goes public).
+
+**Requests for other roles**
+- @Lin: update AC-ARCH-6. Before going public, set repository variables `VITE_API_URL` and `AMPLIFY_APP_ID` in GitHub.
+
+**User prompts received in this session** (verbatim)
+- "yes David, do AC-ARCH-6, replace Amplify and VPC id in infra with env variable or placeholder, ask Qiang if script need change. commit"
