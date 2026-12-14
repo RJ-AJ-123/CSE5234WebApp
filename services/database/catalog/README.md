@@ -19,4 +19,4 @@ python -m pip install --target "$env:TEMP/tessera-catalog-packages" pymysql
 python services/database/tools/import_tessera_catalog.py --packages-dir "$env:TEMP/tessera-catalog-packages" --report "$env:TEMP/tessera-catalog-before.json"
 ```
 
-Review that report. After the image assets have been deployed, run the same command with `--apply` and a different report filename. This requires AWS CLI access to account 550708388366 and permission to create/delete the temporary function and pass the inventory role. It does not create a new database, VPC, or API endpoint.
+Review that report. After the image assets have been deployed, run the same command with `--apply` and a different report filename. This requires AWS CLI access to the team account (set the `AWS_ACCOUNT_ID` environment variable to its 12-digit ID) and permission to create/delete the temporary function and pass the inventory role. It does not create a new database, VPC, or API endpoint.

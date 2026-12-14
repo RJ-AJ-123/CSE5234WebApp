@@ -22,8 +22,9 @@ env:
   AWS_REGION: us-east-2
   AMPLIFY_APP_ID: de0zay2sb7mre
   AMPLIFY_BRANCH: main
-  # Public API Gateway URL (not a secret); Vite bakes it into the build.
-  VITE_API_URL: https://ok2z67hjwh.execute-api.us-east-2.amazonaws.com/dev
+  # API Gateway stage URL, e.g. https://<api-id>.execute-api.us-east-2.amazonaws.com/dev
+  # Set it as the repository variable VITE_API_URL; Vite bakes it into the build.
+  VITE_API_URL: ${{ vars.VITE_API_URL }}
 
 jobs:
   deploy:

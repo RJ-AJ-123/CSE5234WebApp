@@ -5,6 +5,7 @@ Credentials stay in memory or a short-lived local config file; never logged or c
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -30,7 +31,10 @@ def main():
         return json.loads(result.stdout) if result.stdout.strip() else None
 
     account = aws('sts', 'get-caller-identity')['Account']
-    if account != '550708388366':
+    expected = os.environ.get('AWS_ACCOUNT_ID')
+    if not expected:
+        raise RuntimeError('Set AWS_ACCOUNT_ID to the team account ID; nothing changed.')
+    if account != expected:
         raise RuntimeError('Wrong AWS account; nothing changed.')
     source = aws('lambda', 'get-function-configuration', '--function-name', 'inventory-management')
     function_name = f'tessera-catalog-import-{int(time.time())}'

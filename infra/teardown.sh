@@ -18,7 +18,7 @@ set -uo pipefail
 # ---------------------------------------------------------------------------
 PROFILE="team"
 REGION="us-east-2"
-ACCOUNT_ID="550708388366"
+ACCOUNT_ID="${AWS_ACCOUNT_ID:?Set AWS_ACCOUNT_ID to the 12-digit team account ID}"
 CONFIRM_PHRASE="delete cse5234"
 
 VPC_ID="vpc-0036402f8c71a7ba6"
@@ -26,7 +26,7 @@ VPC_ID="vpc-0036402f8c71a7ba6"
 # names are not unique in an account. Each entry is "id:expected-name"; the
 # script stops before deleting anything if a live resource's name (or VPC) differs.
 AMPLIFY_APPS=("de0zay2sb7mre:cse5234-store")
-REST_APIS=("ok2z67hjwh:cse5234-api")
+REST_APIS=("${API_GATEWAY_ID:?Set API_GATEWAY_ID to the cse5234-api REST API ID}:cse5234-api")
 EVENT_RULES=("order_processing_trigger_shipping")
 SCHEDULES=("batch-processor-every-15-min")   # EventBridge Scheduler schedules (default group)
 SNS_TOPICS=("shipping")

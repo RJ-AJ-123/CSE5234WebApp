@@ -2,11 +2,12 @@
 
 ## teardown.sh
 
-Deletes the AWS resources provisioned for the CSE 5234 store (Labs 7-10) in account `550708388366`, region `us-east-2`.
+Deletes the AWS resources provisioned for the CSE 5234 store (Labs 7-10) in account `<aws-account-id>`, region `us-east-2`.
 
 **By default it is a dry run.** It only reads AWS and prints what it would delete. It changes nothing unless you pass `--confirm` and then type `delete cse5234`.
 
 ```bash
+export AWS_ACCOUNT_ID=<aws-account-id> API_GATEWAY_ID=<api-id>
 infra/teardown.sh                  # dry run: list what would be deleted
 infra/teardown.sh --confirm        # really delete (asks you to type the phrase)
 infra/teardown.sh --profile NAME   # use another AWS CLI profile (default: team)
@@ -19,7 +20,7 @@ Requirements: AWS CLI v2 and a profile for the team account (`aws configure --pr
 | # | Resource | Names |
 |---|---|---|
 | 1 | Amplify app (React frontend) | `cse5234-store` (`de0zay2sb7mre`) |
-| 2 | API Gateway REST API | `cse5234-api` (`ok2z67hjwh`) |
+| 2 | API Gateway REST API | `cse5234-api` (`<api-id>`) |
 | 3 | EventBridge rule (targets removed first) and Scheduler schedule | `order_processing_trigger_shipping`, `batch-processor-every-15-min` |
 | 4 | SNS topic and its subscriptions | `shipping` |
 | 5 | Lambda functions | `inventory-management`, `order-processing`, `payment`, `shipping`, `batch-processor` |

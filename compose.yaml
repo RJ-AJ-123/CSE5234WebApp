@@ -11,18 +11,18 @@
 # In AWS, order-processing hands shipping requests to EventBridge. Locally,
 # SHIPPING_HTTP_BASE_URL makes it POST them straight to the ship service.
 #
-# The database password below is a throwaway for this local container only.
-# Override it with MYSQL_ROOT_PASSWORD in a git-ignored .env file if you like.
+# The local database password comes from a git-ignored .env file next to this
+# one. Copy .env.example to .env and set MYSQL_ROOT_PASSWORD before the first run.
 
 x-db-credentials: &db-credentials
   DB_USERNAME: root
-  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cse5234-local}
+  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}
 
 services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cse5234-local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}
     ports:
       - "3307:3306"   # host port 3307, to avoid clashing with a local MySQL
     volumes:
@@ -30,7 +30,7 @@ services:
       - ./services/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-cse5234-local}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}"]
       interval: 5s
       timeout: 5s
       retries: 30

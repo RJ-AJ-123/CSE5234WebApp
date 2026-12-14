@@ -25,6 +25,7 @@ services/
     migrations/               Incremental changes for an existing database
     catalog/, tools/          Product catalog data and import scripts
   .env.example                Environment variables the services read
+compose.yaml                  Runs the whole app locally (reads .env, see .env.example)
 .github/workflows/            CI/CD: deploy each service to Lambda, frontend to Amplify
 infra/                        AWS teardown script
 nlp-llm/                      Lab 11 LLM exercises (not part of the store)
@@ -40,6 +41,7 @@ Each service folder has its own README with endpoint details and example Lambda 
 Requires only Docker Desktop. From the repository root:
 
 ```bash
+cp .env.example .env        # then set MYSQL_ROOT_PASSWORD in .env (git-ignored)
 docker compose up --build
 ```
 
