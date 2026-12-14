@@ -11,6 +11,7 @@
     <description>Scheduled batch job for CSE 5234: processes New orders and reduces inventory</description>
 
     <properties>
+        <!-- Java 21, like the Spring Boot services (java.version 21). -->
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
@@ -30,6 +31,17 @@
 
     <build>
         <plugins>
+            <!-- Pinned: without a Spring Boot parent, Maven before 3.9 falls back to compiler
+                 plugin 3.1, which ignores maven.compiler.release and compiles for Java 5.
+                 3.15.0 is the version the other services get from spring-boot-starter-parent 4.1.1. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.15.0</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
