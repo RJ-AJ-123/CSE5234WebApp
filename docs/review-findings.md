@@ -10,6 +10,7 @@ Reviewed on 2026-12-14 (UTC) at `main` `237ad6a`; F-3 re-verified at `0676470`.
 | F-2 | High | Raw card number and CVV columns in `PAYMENT_INFO` (AC-DATA-4) | Fixed in `3e89c72`, re-verified locally; RDS still open |
 | F-3 | Low | `batch-processor` does not build with Maven older than 3.9 | Fixed in `0676470`, re-verified (unit tests for the module still missing) |
 | F-4 | Low | 409 body has no `message` field, unlike 400 (AC-BIZ-5) | Open → Qiang (optional) |
+| F-5 | Medium | `docker compose up` on a fresh volume: payment and ship can exit before MySQL accepts TCP connections (AC-INT-4, AC-ARCH-4) | Fixed in final check, re-verified |
 
 ---
 
@@ -111,3 +112,18 @@ Commits `f3c72f2`, `3dd859b`, `64c2d69`, `b8987c2`. All 27 order-processing test
 Mutation check claimed by Qiang (both transaction tests fail without `@Transactional`) was not repeated by QA.
 
 **Gap filled by QA:** the frontend email validation had no tests (Mei left them for QA). Added 15 cases to `frontend/src/utils/validation.test.ts` in `c502922`: empty/blank → "Email is required."; 8 malformed addresses → field-specific message; 3 valid addresses; trimming; over 254 characters; only the `email` key is set when the rest of the address is valid. `npm test`: 36 passed.
+
+---
+
+## F-5 · Fresh `docker compose up`: payment and ship can start before MySQL accepts connections
+
+**Found by:** the final check on 2026-12-14 21:25 UTC, running `docker compose -p cse5234final up -d --build` on a new, empty volume, then two orders.
+
+**What happened:** both orders returned `HTTP 502`. `docker compose ps -a` showed `payment Exited (1)` and `ship Exited (1)`. The payment log ended with `Application run failed … Failed to execute database script … CommunicationsException: Communications link failure … Connection refused`, and order-processing logged `Payment service call failed … I/O error on POST request for "http://payment:8082/payment"`. Stock for both items stayed the same and no order rows were written, so the transaction handling itself was correct.
+
+**Why:** the `db` health check ran `mysqladmin ping -h localhost`, which uses the Unix socket. While the MySQL image runs `schema.sql` and `seed.sql` on a new volume it starts a temporary server with networking turned off, and a socket ping already answers. Compose therefore marked `db` healthy and started the services, whose TCP connections were refused. The services had no restart policy, so payment and ship stayed down. Earlier runs passed because the timing happened to be favourable.
+
+**Fix (`compose.yaml`):** the health check now pings `127.0.0.1` (TCP), which only answers once the real server is listening, and the four Java services have `restart: on-failure` as a second safety net.
+
+**Re-verification:** `docker compose -p cse5234final down -v`, then `up -d --build` on a new volume: `db` healthy after the init scripts, all six containers up, no `Application run failed` in the payment or ship logs. Two orders → `CONF-000001` and `CONF-000002`, both `HTTP 200`, stock 17 → 16 and 9 → 7 (`docs/test-results/two-orders.txt`).
+

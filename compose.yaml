@@ -29,13 +29,17 @@ services:
       - ./services/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./services/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - db-data:/var/lib/mysql
+    # Ping over TCP (127.0.0.1), not the socket: while the init scripts run, MySQL
+    # uses a temporary socket-only server, so a socket ping reports "healthy" before
+    # the services can connect (review finding F-5).
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (copy .env.example)}"]
       interval: 5s
       timeout: 5s
       retries: 30
 
   inventory:
+    restart: on-failure
     build:
       context: ./services
       dockerfile: local.Dockerfile
@@ -49,6 +53,7 @@ services:
       db: { condition: service_healthy }
 
   payment:
+    restart: on-failure
     build:
       context: ./services
       dockerfile: local.Dockerfile
@@ -62,6 +67,7 @@ services:
       db: { condition: service_healthy }
 
   ship:
+    restart: on-failure
     build:
       context: ./services
       dockerfile: local.Dockerfile
@@ -75,6 +81,7 @@ services:
       db: { condition: service_healthy }
 
   order-processing:
+    restart: on-failure
     build:
       context: ./services
       dockerfile: local.Dockerfile

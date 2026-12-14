@@ -10,7 +10,7 @@
 | Prompt log | `docs/prompt-log-draft.md` |
 | Demo recording | `<video link>` (script: `docs/demo-script.md`) |
 
-> **Draft status.** The "writer Lisa" Claude session drafted Sections 1–8 on 2026-12-14. The student wrote Sections 9 and 10.
+> **Authorship note.** The "writer Lisa" Claude session drafted Sections 1–8 on 2026-12-14 from the files in the repository, and the student reviewed them. The student wrote Sections 9 and 10. AI use is disclosed in Section 8.
 
 ---
 
@@ -27,7 +27,7 @@
 9. My own decisions and verification steps
 10. Reflection
 
-List of tables and figures: Table 1 (tiers), Figure 1 (local architecture), Figure 2 (AWS architecture), Table 2 (cloud mapping), Table 3 (technology choices), Table 4 (role sessions), Table 5 (review findings), Table 6 (unit test results), Table 7 (integration results).
+List of tables and figures: Table 1 (tiers), Figure 1 (local architecture), Figure 2 (AWS architecture), Table 2 (cloud mapping), Table 3 (technology choices), Table 4 (role sessions), Table 5 (review findings F-1 to F-5), Table 6 (unit test results), Table 7 (integration results).
 
 ---
 
@@ -35,7 +35,7 @@ List of tables and figures: Table 1 (tiers), Figure 1 (local architecture), Figu
 
 Tessera is a fictional online store that resells **secondhand and vintage items**: clothing, jewelry, records, games and other niche collectibles. The About Us page states the mission as giving "rare, secondhand finds a new home" at fair prices in one place that is easy to browse, and the strategy as starting with a curated store run by the company and later growing into a marketplace where individuals can open their own shops (`frontend/src/pages/AboutUsPage.tsx`).
 
-The target customers are young shoppers interested in subculture and niche fashion, plus people who want to sell items they no longer use. *(Source: the lab team's final presentation; not stated in the repository. Student to confirm.)* The catalog in the demo has **20 synthetic products** (for example "Forest Green Varsity Jacket", "Faded Indigo Denim Jacket"), loaded from `services/database/seed.sql`.
+The target customers are young shoppers interested in subculture and niche fashion, plus people who want to sell items they no longer use. *(Source: the customer profile agreed for the lab team's final presentation on 2026-12-02; not stated in the repository.)* The catalog in the demo has **20 synthetic products** (for example "Forest Green Varsity Jacket", "Faded Indigo Denim Jacket"), loaded from `services/database/seed.sql`.
 
 All business data in the submission is synthetic: products, prices and stock come from the seed file, the Contact Us page uses `example.com` addresses and `555` phone numbers, and the leadership profiles on the About Us page are fictional and labeled as sample data (`frontend/src/data/executives.ts`, commit `1681244`).
 
@@ -203,6 +203,7 @@ Full write-up with evidence: `docs/review-findings.md`.
 | F-2 | High | `PAYMENT_INFO` still had `CARD_NUM` and `CVV` columns left over from Lab 8. No code wrote them, but the schema offered a place to store raw card data. | Columns removed from `schema.sql`; migration `003_drop_card_columns.sql` drops them if present (`3e89c72`). Orders keep only the `PAY-<uuid>` token. | Live DB after an order: `PAYMENT_INFO` has no card columns; payment DB holds only `************1111`; container logs have 0 matches for the test card number or `cvvCode`. Still open: migration 003 not run on AWS RDS (instance status could not be checked). |
 | F-3 | Low | `batch-processor` failed to compile with Maven 3.8 ("Source option 5 is no longer supported") because the compiler plugin was not pinned. | Pinned `maven-compiler-plugin` 3.15.0 with `release 21` (`0676470`). | Same machine and Maven that failed now gives BUILD SUCCESS, class file version 65 (Java 21) (`docs/test-results/mvn-batch-processor-after-fix.txt`). The module still has no unit tests. |
 | F-4 | Low | The 409 "insufficient stock" body has no `message` field, unlike 400. The UI builds its own text, so only direct API callers are affected. | Open (optional). | — |
+| F-5 | Medium | Found in the final check: on a fresh database volume, `docker compose up` could start payment and ship before MySQL accepted TCP connections, so both exited and orders returned 502 (no stock change, no rows). | `db` health check pings `127.0.0.1` over TCP instead of the socket; services get `restart: on-failure` (`compose.yaml`). | Fresh volume: all containers up, two orders `CONF-000001` and `CONF-000002`, stock reduced correctly (`docs/test-results/two-orders.txt`). |
 
 QA also reviewed the backend's new tests and judged them sound, including a check that the transaction test fails if `@Transactional` is removed (claimed by the backend session; QA did not repeat that mutation check). QA added 15 email validation cases to the frontend tests (`c502922`).
 
@@ -236,13 +237,11 @@ What the tests cover (from `docs/test-results/README.md`): field validation for 
 
 Case 2 shows the whole order is rejected: tessera-01 had enough stock, but its stock did not move either, and no rows were written. The saved order in case 1 has `CONFIRMATION_NUMBER = CONF-000001`, `STATUS = Processed`, `TOTAL_PRICE = 136.00`, a synthetic customer email, a `PAY-<uuid>` token and no payment-info foreign key.
 
-**Not yet recorded** (from the QA handoff entry): screenshots at 375 px and 1280 px for the responsive layout, and a two-order run showing two different confirmation numbers.
+**Final check (2026-12-14).** All unit tests were re-run with the same counts (`docs/test-results/final-check-2026-12-14.txt`). A two-order run on a fresh database returned `CONF-000001` and `CONF-000002` (`docs/test-results/two-orders.txt`). Screenshots of Home, Shop, About Us and Contact Us at 375 px and 1280 px, with no horizontal scrolling at either width, and of the field-level checkout errors are in `docs/test-results/screenshots/`.
 
 ## 8. AI tools used and citations
 
-*Factual list for the student to check and expand.*
-
-- **Claude (Anthropic)** in Claude project threads, working in the local repository folder and, for some threads, through Claude Code Remote Control on the student's machine. Used for: reading and explaining the exam, acceptance criteria, code changes, tests, test runs, architecture document, README checks, this report draft and the demo script. The prompts the student sent are in `docs/prompt-log-draft.md`.
+- **Claude (Anthropic)** in Claude project threads, working in the local repository folder and, for some threads, through Claude Code Remote Control on the student's machine. Used for: reading and explaining the exam, acceptance criteria, code changes, tests, test runs, architecture document, README checks, this report draft and the demo script, and (in a second Claude project) recording and editing the demo video. The prompts the student sent are in `docs/prompt-log-draft.md`.
 - **OpenAI Codex, built-in image generation tool (`image_gen`)** for the image assets made during the earlier labs:
   - the pixel-art mascot sprites, logos and hero collectibles in `frontend/src/assets/brand/`;
   - the fictional seller portraits in `frontend/public/images/sellers/`.
@@ -265,7 +264,7 @@ Case 2 shows the whole order is rejected: tessera-01 had enough stock, but its s
 | Runtime and build | MySQL 8.4 and nginx Docker images, Maven with `maven-compiler-plugin` and `maven-shade-plugin` |
 | Docs and demo only (not in the app) | Mermaid (architecture diagrams); Playwright, ffmpeg, marked and github-markdown-css (demo recording) |
 
-The code base started from the course labs (Labs 5–11), written earlier by the original lab team for this course; the final project extends that code.
+**Reused code.** The code base started from the course labs (Labs 5–11), which the student wrote earlier together with two lab teammates; the final project extends that code. In the repository, all commits up to `0ec6d47` (before `a3aca82`, 2026-12-11) are that team lab work, with each commit's author shown in `git log`. Commits from `a3aca82` onward are the work for this final exam, done by the student with the AI tools above.
 
 The student is responsible for the correctness of all AI-assisted work. Section 9 distinguishes my own decisions and checks from the tests Claude ran.
 

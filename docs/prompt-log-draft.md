@@ -2,8 +2,8 @@
 
 **Student:** `<student name>`
 **Assignment:** CSE 5234 Take-Home Final Exam, Autumn 2026, Option 1 (AI-assisted software development)
-**AI tool:** Claude (Anthropic), used in one Claude project. The student typed prompts either in the **project chat** (handled by the project's coordinator, which starts or routes work to threads) or directly in a **thread**. Each thread is a separate Claude session working on the local repository; several threads were given a role name (PM Lin, backend Qiang, frontend Mei, QA Wang, architect David, writer Lisa). Some threads ran through Claude Code Remote Control on the student's computer.
-**Period:** 2026-12-12 to 2026-12-14. Times are UTC, to the minute.
+**AI tools:** Claude (Anthropic), used in one Claude project (prompts 1–31, 41) and a second Claude project for the demo video (prompts 32–40). The student typed prompts either in the **project chat** (handled by the project's coordinator, which starts or routes work to threads) or directly in a **thread**. Each thread is a separate Claude session working on the local repository; several threads were given a role name (PM Lin, backend Qiang, frontend Mei, QA Wang, architect David, writer Lisa). Some threads ran through Claude Code Remote Control on the student's computer.
+**Period:** 2026-12-12 to 2026-12-14. Times are UTC, to the minute. Prompts 30–41 were added by the final-check thread on 2026-12-14 from the project history and the local Claude Code transcripts.
 
 ## How to read this log
 
@@ -47,6 +47,18 @@
 | 27 | 12-14 05:03 | Qiang | English | Per-service `.env.example` |
 | 28 | 12-14 05:03 | Mei | English | Vite dev proxy |
 | 29 | 12-14 05:10 | Project chat → new thread | English | Writer Lisa |
+| 30 | 12-14 17:41 | Project chat | Chinese | Team size rules |
+| 31 | 12-14 17:48 | Project chat | Chinese | Reuse of lab code |
+| 32 | 12-14 19:25 | Project 2 chat → new thread | Chinese | Record the demo video |
+| 33 | 12-14 20:31 | Project 2 video thread | Chinese | Voice-over software |
+| 34 | 12-14 20:32 | Project 2 video thread | Chinese | Timed narration script |
+| 35 | 12-14 20:45 | Project 2 video thread | Chinese | Align voice-over, add music |
+| 36 | 12-14 20:58 | Project 2 chat | Chinese | Report file not found |
+| 37 | 12-14 21:08 | Project 2 video thread | Chinese | AI-use statement for images, code, video |
+| 38 | 12-14 21:10 | Project 2 video thread | Chinese | Product photo source |
+| 39 | 12-14 21:12 | Project 2 video thread | Chinese | Product photos: say AI-generated, commit |
+| 40 | 12-14 21:13 | Project 2 video thread | Chinese | Push |
+| 41 | 12-14 21:17 | Project chat → new thread | Chinese | Final check and packaging |
 
 ---
 
@@ -298,10 +310,123 @@
 
 **Output:** `docs/report.md` (draft, decisions and reflection left empty), `docs/demo-script.md`, and this log rebuilt from the original messages.
 
----
+
+### 30 · 2026-12-14 17:41 · Project chat
+
+**Prompt (original):**
+> 这个任务只能最多两个人做吗，人数限制是什么样子的，我们组三个人怎么办，给出原文。
+
+**English translation:** Can this assignment only be done by at most two people? What is the team-size limit, and what do we do since our group has three people? Give me the original text.
+
+**Output:** Quoted the exam: Option 1 is individual or a team of two; Options 2 and 3 are individual. No change to the solo decision.
+
+### 31 · 2026-12-14 17:48 · Project chat
+
+**Prompt (original):**
+> 帮我看看要求是否要ai agent重新实现lab5-8，以及是否可以沿用过去的代码
+
+**English translation:** Check whether the requirements ask for an AI agent to re-implement Labs 5–8, and whether I can keep using the past code.
+
+**Output:** Quoted the exam: re-implementation is not required and reused code is allowed if cited; teammates' lab code counts as reused code. Led to the "Reused code" paragraph in report Section 8.
+
+### 32 · 2026-12-14 19:25 · Project 2 chat → started the demo video thread
+
+A second Claude project, used only for the demo video. Its thread ran through Claude Code on the student's computer.
+
+**Prompt (original):**
+> 你能不能帮我按照script.md操作电脑录一个视频，我再后期配音
+
+**English translation:** Can you operate the computer following script.md and record a video? I will add the voice-over afterwards.
+
+**Output:** Silent 7:03 screen recording of `docs/demo-script.md` on the local Docker stack (Playwright drove the browser, a scripted MySQL console ran the real queries, ffmpeg recorded the screen). File kept outside git.
+
+### 33 · 2026-12-14 20:31 · Project 2 video thread
+
+**Prompt (original):**
+> 用什么软件配音录音好呢
+
+**English translation:** Which software is good for recording the voice-over?
+
+**Output:** Suggested Audacity.
+
+### 34 · 2026-12-14 20:32 · Project 2 video thread
+
+**Prompt (original):**
+> 给出对应时间的台词脚本
+
+**English translation:** Give me the narration script with the matching timestamps.
+
+**Output:** Narration lines per scene, timed to the silent recording.
+
+### 35 · 2026-12-14 20:45 · Project 2 video thread
+
+**Prompt (original):**
+> 音频已经录制好了，在C:\Users\19144\Documents\Audacity4\Projects，确保视频内容和音频对其以及帮我配好合适的背景音乐
+
+**English translation:** The audio is recorded, in C:\Users\19144\Documents\Audacity4\Projects. Make sure the video and audio are aligned, and add suitable background music.
+
+**Output:** Final 7:22 video with the student's voice-over aligned to the scenes and an original synthesized background track.
+
+### 36 · 2026-12-14 20:58 · Project 2 chat (forwarded to the video thread)
+
+**Prompt (original):**
+> 没有看到report.nd
+
+**English translation:** I don't see report.nd. (meaning `report.md`)
+
+**Output:** Pointed to `docs/report.md`.
+
+### 37 · 2026-12-14 21:08 · Project 2 video thread
+
+**Prompt (original):**
+> 补上生图工具和引用的外部代码。AI 使用声明里还要写明，演示视频的画面操作和合成是 AI 做的，配音是你自己录的，背景音乐是 AI 生成的。帮我添加一下，使用英语
+
+**English translation:** Add the image-generation tool and the external code that was used. The AI-use statement must also say that the demo video's screen operation and editing were done by AI, the voice-over was recorded by me, and the background music was AI-generated. Please add this, in English.
+
+**Output:** Report Section 8: image tools, external libraries, demo video production.
+
+### 38 · 2026-12-14 21:10 · Project 2 video thread (quoted reply)
+
+**Quoted Claude message:** "商品照片（frontend/public/images/tessera/ 里的 20 张）的来源在仓库里没有记录。我在报告里留了一句提示，请你写上它们是从哪里来的。" (The source of the 20 product photos is not recorded in the repo; please say where they came from.)
+
+**Prompt (original):**
+> 帮我补一下，说是使用ai生成的商品图片
+
+**English translation:** Please add it: say the product photos are AI-generated images.
+
+**Output:** Section 8 line about the product photos.
+
+### 39 · 2026-12-14 21:12 · Project 2 video thread (quoted reply)
+
+**Quoted Claude message:** "如果这些图也是用 Codex 生成的，告诉我，我把这一句并到上面 Codex image_gen 那一条里。" (If these were also made with Codex, tell me and I will merge the line.)
+
+**Prompt (original):**
+> 不知道，就写ai生成的图片，然后帮我提交吧
+
+**English translation:** I don't know. Just write "AI-generated images", then commit it for me.
+
+**Output:** Commit `5e4b86d`.
+
+### 40 · 2026-12-14 21:13 · Project 2 video thread
+
+**Prompt (original):**
+> 推送
+
+**English translation:** Push.
+
+**Output:** `main` pushed to the submission repository.
+
+### 41 · 2026-12-14 21:17 · Project chat → started thread "Final check and package submission"
+
+**Prompt (original):**
+> 帮我检查是否任务全部完美完成，以及我最后要提交什么？你帮我打包给我
+
+**English translation:** Check whether every task is completely and perfectly done, and what I finally need to submit. Package it for me.
+
+**Output:** Re-ran all tests, refreshed `docs/acceptance-status.md`, added prompts 30–41 to this log, small report fixes, and a submission package.
 
 ## Missing or not checked
 
-- **No prompt is missing** from the project's message history for 2026-12-12 00:55 to 2026-12-14 05:10: every message the student wrote in the project chat and in the nine threads of this period (including the writer thread) is listed above.
-- **Not checked:** prompts typed into any tool outside this Claude project (for example a local Codex or Claude Code session not connected to the project). If there were any for the final exam, add them here with their original text.
+- **No prompt is missing** from the project's message history for 2026-12-12 00:55 to 2026-12-14 21:17 (prompts 30–41 checked by the final-check thread): every message the student wrote in the project chat and in the nine threads of this period (including the writer thread) is listed above.
+- **Other tools:** the local Claude Code transcripts on the student's computer were checked; besides the threads above they hold no other final-exam prompts. Report Sections 9 and 10 were written by the student without AI.
 - **Not listed:** messages from earlier labs and other course work (Labs 7–9, final presentation, AirGO assignment, evaluation form), removed at the student's request in prompt 9.

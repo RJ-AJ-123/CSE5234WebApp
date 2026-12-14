@@ -59,3 +59,11 @@ docker compose -p cse5234qa up -d --build
 ```
 
 Then send the three `curl` requests and run the `SELECT`s shown in `integration-demo.txt`. Stop the stack with `docker compose -p cse5234qa down` (add `-v` to delete its database volume).
+
+## Final check, 2026-12-14
+
+| File | What it shows |
+| --- | --- |
+| `final-check-2026-12-14.txt` | Re-run of every unit test: frontend 36, inventory 11, order-processing 27, payment 6, ship 12 passed; batch-processor builds |
+| `two-orders.txt` | Fresh database, two orders through the gateway: `CONF-000001` and `CONF-000002`, stock and order rows before/after. Taken after fixing review finding F-5 |
+| `screenshots/` | Home, Shop, About Us, Contact Us at 375 px and 1280 px (no horizontal scrolling at either width), and field-level errors on the shipping form, all from the running Docker stack with seed data |

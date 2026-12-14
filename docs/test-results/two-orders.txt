@@ -1,0 +1,42 @@
+# Final check: two successful orders, local docker compose (project cse5234final, fresh DB from schema.sql + seed.sql)
+# date: 2026-12-14 21:26:24 UTC   repo HEAD: 2cf6e5c
+
+mysql> SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY FROM ITEM WHERE PRODUCT_ID IN ('tessera-03','tessera-04');
++------------+-----------------------------+--------------------+
+| PRODUCT_ID | NAME                        | AVAILABLE_QUANTITY |
++------------+-----------------------------+--------------------+
+| tessera-03 | Oatmeal Cable-Knit Cardigan |                 17 |
+| tessera-04 | Washed Racing Graphic Tee   |                  9 |
++------------+-----------------------------+--------------------+
+
+==== Order A ====
+$ curl -s -X POST http://localhost:8000/api/order-processing/order  (items: tessera-03 x1, synthetic buyer, test card 4111…1111)
+{"confirmationNumber":"CONF-000001"}
+HTTP 200
+
+==== Order B ====
+$ curl -s -X POST http://localhost:8000/api/order-processing/order  (items: tessera-04 x2, synthetic buyer, test card 4111…1111)
+{"confirmationNumber":"CONF-000002"}
+HTTP 200
+
+mysql> SELECT ID, CONFIRMATION_NUMBER, CUSTOMER_EMAIL, STATUS, TOTAL_PRICE FROM CUSTOMER_ORDER ORDER BY ID;
++----+---------------------+-------------------+-----------+-------------+
+| ID | CONFIRMATION_NUMBER | CUSTOMER_EMAIL    | STATUS    | TOTAL_PRICE |
++----+---------------------+-------------------+-----------+-------------+
+|  1 | CONF-000001         | buyer@example.com | Processed |       46.00 |
+|  2 | CONF-000002         | buyer@example.com | Processed |       58.00 |
++----+---------------------+-------------------+-----------+-------------+
+mysql> SELECT CUSTOMER_ORDER_ID_FK, PRODUCT_ID, QUANTITY, UNIT_PRICE, LINE_TOTAL FROM CUSTOMER_ORDER_LINE_ITEM ORDER BY ID;
++----------------------+------------+----------+------------+------------+
+| CUSTOMER_ORDER_ID_FK | PRODUCT_ID | QUANTITY | UNIT_PRICE | LINE_TOTAL |
++----------------------+------------+----------+------------+------------+
+|                    1 | tessera-03 |        1 |      46.00 |      46.00 |
+|                    2 | tessera-04 |        2 |      29.00 |      58.00 |
++----------------------+------------+----------+------------+------------+
+mysql> SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY FROM ITEM WHERE PRODUCT_ID IN ('tessera-03','tessera-04');
++------------+-----------------------------+--------------------+
+| PRODUCT_ID | NAME                        | AVAILABLE_QUANTITY |
++------------+-----------------------------+--------------------+
+| tessera-03 | Oatmeal Cable-Knit Cardigan |                 16 |
+| tessera-04 | Washed Racing Graphic Tee   |                  7 |
++------------+-----------------------------+--------------------+

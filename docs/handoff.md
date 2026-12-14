@@ -555,3 +555,23 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "start a new thread for writer Lisa. read roles.md, handoff.md, acceptance-status.md, test-results, review-findings.md, architecture.md first. write english report draft in docs/report.md: business background, architecture, tech choice, dev method (spec first then build then verify by acceptance criteria, role threads), review findings, test result. leave reflection and my own decisions section empty for me. also write 5-8 min demo script in docs/demo-script.md. then fix prompt-log so every prompt is the original text i really sent, chinese ones keep chinese and add english translation, mark which thread each prompt was sent. commit each"
+
+### 2026-12-14 21:50 UTC · Final check (Claude, thread "Final check and package submission") · DONE
+
+**What I did**
+- Checked all 57 criteria and the exam's Option 1 checklist and rubric against the repo; rewrote `docs/acceptance-status.md` (52 met, 2 partial, 3 student-only).
+- Re-ran every unit test: frontend 36, inventory 11, order-processing 27, payment 6, ship 12 passed; batch-processor builds (`docs/test-results/final-check-2026-12-14.txt`).
+- Found and fixed **F-5**: on a fresh volume, payment and ship exited before MySQL accepted TCP connections (socket health check passed during the init scripts), so orders got 502. `compose.yaml` now pings `127.0.0.1` and the services restart on failure. Re-verified with two orders `CONF-000001` / `CONF-000002` (`docs/test-results/two-orders.txt`).
+- Screenshots of the running stack at 375 / 1280 px and the shipping-form errors (`docs/test-results/screenshots/`).
+- Prompt log: added prompts 30–41 (incl. the demo-video project).
+- Report: committed the student's own Sections 9–10; authorship note, reused-code citation (team lab work = commits up to `0ec6d47`), F-5, final-check results.
+- Built the submission package on the student's Desktop (`CSE5234_Final_Submission/` and `.zip`): report and prompt log as PDF (name and repo link filled in only there; repo files keep placeholders), video, evidence docs, source zip from `git archive HEAD`.
+- Committed locally; **not pushed**. The compose stack `cse5234final` was stopped with `down -v`.
+
+**What is left (student only)**
+- Give the instructor access to the private repo (collaborator or public; history still has old AWS IDs and teammates' emails).
+- Push `main` (3 local commits ahead of `personal/main`) so the repo matches the package.
+- Upload to Carmen: report PDF, prompt log, repo link, video.
+
+**User prompts received in this session** (verbatim)
+- "帮我检查是否任务全部完美完成，以及我最后要提交什么？你帮我打包给我"
