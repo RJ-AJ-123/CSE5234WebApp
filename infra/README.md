@@ -7,11 +7,14 @@ Deletes the AWS resources provisioned for the CSE 5234 store (Labs 7-10) in acco
 **By default it is a dry run.** It only reads AWS and prints what it would delete. It changes nothing unless you pass `--confirm` and then type `delete cse5234`.
 
 ```bash
-export AWS_ACCOUNT_ID=<aws-account-id> API_GATEWAY_ID=<api-id>
+export AWS_ACCOUNT_ID=<aws-account-id> API_GATEWAY_ID=<api-id> \
+       AMPLIFY_APP_ID=<amplify-app-id> VPC_ID=<vpc-id>
 infra/teardown.sh                  # dry run: list what would be deleted
 infra/teardown.sh --confirm        # really delete (asks you to type the phrase)
 infra/teardown.sh --profile NAME   # use another AWS CLI profile (default: team)
 ```
+
+All four variables are required; the script stops if one is missing. Look the values up in the AWS console (Amplify app `cse5234-store`, API Gateway `cse5234-api`, the VPC that holds `database-1`). They are not stored in the repository.
 
 Requirements: AWS CLI v2 and a profile for the team account (`aws configure --profile team`). The script stops if the profile points to a different account.
 
@@ -19,8 +22,8 @@ Requirements: AWS CLI v2 and a profile for the team account (`aws configure --pr
 
 | # | Resource | Names |
 |---|---|---|
-| 1 | Amplify app (React frontend) | `cse5234-store` (`de0zay2sb7mre`) |
-| 2 | API Gateway REST API | `cse5234-api` (`<api-id>`) |
+| 1 | Amplify app (React frontend) | `cse5234-store` (`$AMPLIFY_APP_ID`) |
+| 2 | API Gateway REST API | `cse5234-api` (`$API_GATEWAY_ID`) |
 | 3 | EventBridge rule (targets removed first) and Scheduler schedule | `order_processing_trigger_shipping`, `batch-processor-every-15-min` |
 | 4 | SNS topic and its subscriptions | `shipping` |
 | 5 | Lambda functions | `inventory-management`, `order-processing`, `payment`, `shipping`, `batch-processor` |
@@ -32,7 +35,7 @@ Requirements: AWS CLI v2 and a profile for the team account (`aws configure --pr
 
 Resources that no longer exist are reported as `[skip]`, so the script can be rerun safely. The resources are listed at the top of the script.
 
-Amplify apps, REST APIs and security groups are listed by ID with their expected name, because names are not unique in an account. Before anything is deleted, the script checks that each of these IDs still has the expected name (and, for security groups, VPC `vpc-0036402f8c71a7ba6`); if not, it stops without deleting anything. The other resources are looked up by names that AWS keeps unique per account and region.
+The Amplify app and the REST API are addressed by the IDs given in `AMPLIFY_APP_ID` and `API_GATEWAY_ID`, because their names are not unique in an account. Security groups are looked up by name inside `VPC_ID` (names are unique per VPC). Before anything is deleted, the script checks that each ID still has the expected name and each security group is in `VPC_ID`; if not, it stops without deleting anything. The other resources are looked up by names that AWS keeps unique per account and region.
 
 ### What it does not delete
 
