@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PaymentInfo, ShippingInfo } from '../models/types';
-import { getPaymentErrors, getShippingErrors, isPaymentValid, isShippingValid } from './validation';
+import { getEmailError, getPaymentErrors, getShippingErrors, isPaymentValid, isShippingValid } from './validation';
 
 const validPayment: PaymentInfo = {
   cardHolderName: 'Ada Lovelace',
@@ -67,5 +67,52 @@ describe('shipping validation', () => {
   it('accepts 5-digit and ZIP+4 codes only', () => {
     expect(getShippingErrors({ ...validShipping, zip: '43210-1234' }).zip).toBeUndefined();
     expect(getShippingErrors({ ...validShipping, zip: '4321' }).zip).toBeDefined();
+  });
+});
+
+describe('customer email validation (AC-UI-9, AC-UI-10)', () => {
+  const REQUIRED = 'Email is required.';
+  const INVALID = 'Enter a valid email address (e.g. name@example.com).';
+
+  it('requires an email: empty or blank is a "required" error', () => {
+    expect(getEmailError('')).toBe(REQUIRED);
+    expect(getEmailError('   ')).toBe(REQUIRED);
+    expect(getShippingErrors({ ...validShipping, email: '' }).email).toBe(REQUIRED);
+    expect(isShippingValid({ ...validShipping, email: '' })).toBe(false);
+  });
+
+  it.each([
+    'ada',
+    'ada@',
+    '@example.com',
+    'ada@example',
+    'ada@example.c',
+    'ada@ex ample.com',
+    'ada lovelace@example.com',
+    'a@b@c.com',
+  ])('rejects malformed address %j with a field-specific message', (email) => {
+    expect(getEmailError(email)).toBe(INVALID);
+    expect(getShippingErrors({ ...validShipping, email }).email).toBe(INVALID);
+    expect(isShippingValid({ ...validShipping, email })).toBe(false);
+  });
+
+  it.each(['ada@example.com', 'a.b+c@mail.co.uk', 'ADA@EXAMPLE.ORG'])('accepts valid address %j', (email) => {
+    expect(getEmailError(email)).toBeUndefined();
+    expect(getShippingErrors({ ...validShipping, email })).toEqual({});
+  });
+
+  it('ignores surrounding spaces from copy-paste', () => {
+    expect(getEmailError('  ada@example.com  ')).toBeUndefined();
+  });
+
+  it('rejects addresses longer than 254 characters', () => {
+    const local = 'a'.repeat(64);
+    const longEmail = `${local}@${'b'.repeat(190)}.com`; // 64 + 1 + 194 = 259
+    expect(longEmail.length).toBeGreaterThan(254);
+    expect(getEmailError(longEmail)).toBe(INVALID);
+  });
+
+  it('only flags the email when everything else is valid', () => {
+    expect(Object.keys(getShippingErrors({ ...validShipping, email: 'ada@example' }))).toEqual(['email']);
   });
 });
