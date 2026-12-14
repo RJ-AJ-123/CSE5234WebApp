@@ -29,6 +29,8 @@ The scripts can be rerun: existing tables are retained, and existing products ar
 
 `migrations/002_payment_token.sql` (Lab 9) adds `CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN` and makes `PAYMENT_INFO_ID_FK` nullable: new orders store the payment service's token instead of card details. It is safe to rerun and keeps all existing rows. order-processing applies the same change itself at startup (`OrderSchemaInitializer`), so running it by hand is optional.
 
+`migrations/003_drop_card_columns.sql` (final exam, AC-DATA-4) drops `PAYMENT_INFO.CARD_NUM` and `PAYMENT_INFO.CVV`, so no card number or CVV is stored anywhere in this database; orders keep only the mock payment reference in `CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN`. It keeps all rows and foreign keys and is safe to rerun, but the dropped values cannot be recovered. Run it after 001 and 002; 001 fills `CARD_NUM`, so do not rerun 001 after 003. No service applies this change at startup; run it by hand.
+
 `schema.sql` describes the resulting layout for a fresh database.
 
 The Lab 9 payment and shipping services use their own databases; both services create their database and tables at startup; standalone scripts are in `../payment/db/` and `../ship/db/`.
@@ -41,7 +43,7 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 | --- | --- |
 | `ITEM` | Product ID, name, description, stock, unit price, image URL/path, category ID and category name |
 | `SHIPPING_INFO` | Current address fields (`ADDRESS1`, `ADDRESS2`, `POSTAL_CODE`), city/state/country/email, plus retained legacy name/address fields |
-| `PAYMENT_INFO` | Current `HOLDER_NAME`, masked `CARD_NUM`, `EXP_DATE` and unused nullable `CVV`, plus retained legacy payment-summary fields |
+| `PAYMENT_INFO` | Historical rows only: `HOLDER_NAME`, `EXP_DATE` and retained legacy payment-summary fields. No card number or CVV column |
 | `CUSTOMER_ORDER` | Customer name/email, shipping/payment references, status, creation time and retained historical confirmation/total |
 | `CUSTOMER_ORDER_LINE_ITEM` | Order reference, current `PRODUCT_ID`, name/quantity and retained historical item ID/prices |
 
@@ -51,7 +53,7 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 - Line items retain the name at purchase time. Their product ID is a snapshot rather than a foreign key to the current catalog.
 - The current `OrderRepository` does not persist prices or totals. Historical `UNIT_PRICE`, `LINE_TOTAL` and `TOTAL_PRICE` values are retained; future inserts leave these nullable fields unset. Catalog prices remain in `ITEM.UNIT_PRICE`. The service derives confirmation numbers from `CUSTOMER_ORDER.ID` (for example, `CONF-000042`); historical `CONFIRMATION_NUMBER` values are retained.
 - `CUSTOMER_EMAIL` is nullable because the current checkout does not collect it. `ADDRESS2` is also optional. Order status defaults to `New`.
-- Payment rows store a masked summary only: `CARD_NUM` contains a value such as `************1111`, and `CVV` is always written as `NULL`. This is a course checkout demo, not a payment processor.
+- No card number or CVV is stored in this database. New orders store only the payment service's mock confirmation token (`PAYMENT_CONFIRMATION_TOKEN`); `PAYMENT_INFO` receives no new rows. This is a course checkout demo, not a payment processor.
 - `IMAGE_URL` accepts the existing image filenames or a future HTTPS image URL; image binaries are not stored in MySQL.
 
 ## Current scope

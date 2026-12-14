@@ -38,16 +38,16 @@ CREATE TABLE IF NOT EXISTS SHIPPING_INFO (
 ) ENGINE = InnoDB;
 
 -- Legacy (Lab 8). Since Lab 9 card details go to the independent payment service and
--- this table receives no new rows. CARD_NUM is masked; CVV stays NULL.
+-- this table receives no new rows; new orders keep only the mock payment reference in
+-- CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN. The card number and CVV are never stored:
+-- CARD_NUM and CVV were dropped by migrations/003_drop_card_columns.sql.
 CREATE TABLE IF NOT EXISTS PAYMENT_INFO (
     ID BIGINT AUTO_INCREMENT PRIMARY KEY,
     CARD_HOLDER_NAME VARCHAR(255),
     CARD_LAST_FOUR VARCHAR(4),
     EXPIRATION_DATE VARCHAR(7),
     HOLDER_NAME VARCHAR(255),
-    CARD_NUM VARCHAR(255),
-    EXP_DATE VARCHAR(255),
-    CVV VARCHAR(4)
+    EXP_DATE VARCHAR(255)
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS CUSTOMER_ORDER (

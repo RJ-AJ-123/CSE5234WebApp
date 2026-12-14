@@ -91,6 +91,45 @@ Every role session appends an entry here when it finishes, or when its context i
 **User prompts received in this session**
 - "just me, solo, no teammate. 2. yes delete the card number and cvv column in PAYMENT_INFO, the requirement say never store them, only keep the fake payment reference. update schema.sql, add a migration and fix any code or test still use those column. 3. make the repo public, but before that scan whole git history again for secret, password, aws key and .env, if find anything tell me first dont make public. after that commit the docs and tell me what changed"
 
+### 2026-12-14 04:25 UTC · Backend Qiang · DONE
+
+**What I did**
+- AC-DATA-4: removed the `CARD_NUM` and `CVV` columns from `PAYMENT_INFO`. Only the mock payment reference (`CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN`) is kept for new orders.
+- Searched every backend service (inventory-management, order-processing, payment, ship, batch-processor), test resources and mappers for `PAYMENT_INFO.CARD_NUM` / `CVV`. No Java code, MyBatis mapper or test reads or writes these columns (order-processing stopped writing `PAYMENT_INFO` in Lab 9), so no code or test change was needed.
+- Did not add the drop to `OrderSchemaInitializer`: dropping columns deletes data and cannot be undone, so it stays a manual migration.
+- Committed locally at the user's request after re-running `mvn test`; not pushed (roles.md rule 5).
+
+**Files changed**
+- `services/database/schema.sql` – `PAYMENT_INFO` no longer has `CARD_NUM` / `CVV`; comment updated
+- `services/database/migrations/003_drop_card_columns.sql` – new: drops both columns if they exist (safe to rerun, keeps rows and the `CUSTOMER_ORDER` foreign key)
+- `services/database/README.md` – documents migration 003, updated `PAYMENT_INFO` description and the "no card number or CVV stored" note
+- `docs/handoff.md` – this entry
+
+**Evidence**
+- `grep -rniE "card_?num|cvv" services` – remaining hits are only the payment service request DTO/validation (card data is validated in memory, never persisted), `PAYMENT_TRANSACTION.CARD_NUM` in the payment DB (masked, e.g. `************1111`, allowed by AC-DATA-4), and migration 001 (historical).
+- `mvn -f services/order-processing/pom.xml test` (JDK 21) – BUILD SUCCESS: OrderServiceTest 11, OrderStockTransactionTest 7, ShippingEventPublisherTest 1; 0 failures, 0 errors.
+- `mvn -f services/payment/pom.xml test` (JDK 21) – BUILD SUCCESS: PaymentServiceTest 6; 0 failures, 0 errors.
+- MySQL 8.0.46 (throwaway local instance):
+  - Fresh DB: `schema.sql` + `seed.sql` OK; `PAYMENT_INFO` columns = `ID,CARD_HOLDER_NAME,CARD_LAST_FOUR,EXPIRATION_DATE,HOLDER_NAME,EXP_DATE`; 20 items seeded.
+  - Old layout with one historical payment + order: before = `...,HOLDER_NAME,CARD_NUM,EXP_DATE,CVV`; ran 001, 002, 003 → all OK; after = `ID,CARD_HOLDER_NAME,CARD_LAST_FOUR,EXPIRATION_DATE,HOLDER_NAME,EXP_DATE`; historical row and its order FK kept.
+  - Rerun of 003 → OK, no change.
+  - Insert shaped like the current `OrderMapper.insertOrder` → row saved with `PAYMENT_INFO_ID_FK = NULL`, `PAYMENT_CONFIRMATION_TOKEN = 'PAY-TEST'`.
+
+**Acceptance criteria moved**
+- AC-DATA-4: Gap → Partial (schema + migration done and verified locally). Needs: migration 003 run on the RDS `cse5234` database, and Wang's check of DB rows and logs after a real order.
+
+**What is left**
+- Run `services/database/migrations/003_drop_card_columns.sql` on RDS by hand (back up `PAYMENT_INFO` first; dropped values cannot be recovered). Do not rerun 001 afterwards, because 001 fills `CARD_NUM`.
+
+**Requests for other roles**
+- @Wang: verify AC-DATA-4 end to end (place an order, `SELECT * FROM PAYMENT_INFO` and payment DB `PAYMENT_TRANSACTION`, check logs for card/CVV).
+- @Lin: update the AC-DATA-4 status in `acceptance.md`.
+- @David: no README change needed outside `services/database/`.
+
+**User prompts received in this session**
+- (none directly; task came from the user's prompt already listed in the PM Lin decisions entry above)
+- "you are backend Qiang. commit your PAYMENT_INFO change and your handoff part now, run mvn test before commit, dont push"
+
 ### 2026-12-14 04:20 UTC · Repo hygiene (Claude, repo thread) · DONE
 
 **What I did**
