@@ -31,6 +31,8 @@ The scripts can be rerun: existing tables are retained, and existing products ar
 
 `migrations/003_drop_card_columns.sql` (final exam, AC-DATA-4) drops `PAYMENT_INFO.CARD_NUM` and `PAYMENT_INFO.CVV`, so no card number or CVV is stored anywhere in this database; orders keep only the mock payment reference in `CUSTOMER_ORDER.PAYMENT_CONFIRMATION_TOKEN`. It keeps all rows and foreign keys and is safe to rerun, but the dropped values cannot be recovered. Run it after 001 and 002; 001 fills `CARD_NUM`, so do not rerun 001 after 003. No service applies this change at startup; run it by hand.
 
+`migrations/004_order_totals.sql` (final exam, AC-DATA-3) makes sure `CUSTOMER_ORDER.CONFIRMATION_NUMBER` (with its `UNIQUE` key), `CUSTOMER_ORDER.TOTAL_PRICE`, `CUSTOMER_ORDER_LINE_ITEM.UNIT_PRICE` and `LINE_TOTAL` exist, then fills `CONFIRMATION_NUMBER` for older orders that have none (`CONF-` plus the zero-padded order ID, the same rule as the service). Existing confirmation numbers are kept, and old prices are not guessed: rows saved before this change keep `NULL` prices and totals. It is safe to rerun. Run it after 003. No service applies it at startup; run it by hand.
+
 `schema.sql` describes the resulting layout for a fresh database.
 
 The Lab 9 payment and shipping services use their own databases; both services create their database and tables at startup; standalone scripts are in `../payment/db/` and `../ship/db/`.
@@ -51,7 +53,7 @@ Migration 001 was applied to `database-1` / `cse5234` on 2026-11-03. Verificatio
 - `ITEM.PRODUCT_ID` keeps public IDs (`tessera-01` through `tessera-20` in the current catalog) separate from the database's numeric primary key. Order-line `PRODUCT_ID` stores that public product ID.
 - The order references shipping and payment rows through foreign keys. Line items reference the order. Payment and shipping tables do not reference the order.
 - Line items retain the name at purchase time. Their product ID is a snapshot rather than a foreign key to the current catalog.
-- The current `OrderRepository` does not persist prices or totals. Historical `UNIT_PRICE`, `LINE_TOTAL` and `TOTAL_PRICE` values are retained; future inserts leave these nullable fields unset. Catalog prices remain in `ITEM.UNIT_PRICE`. The service derives confirmation numbers from `CUSTOMER_ORDER.ID` (for example, `CONF-000042`); historical `CONFIRMATION_NUMBER` values are retained.
+- Each new order saves its `CONFIRMATION_NUMBER` (derived from `CUSTOMER_ORDER.ID`, for example `CONF-000042`, written in the same transaction as the order) and its `TOTAL_PRICE`. Each line saves `UNIT_PRICE` (a snapshot of `ITEM.UNIT_PRICE` at checkout) and `LINE_TOTAL` (unit price x quantity). The columns stay nullable because orders saved before migration 004 have no prices; historical values are retained.
 - `CUSTOMER_EMAIL` is nullable because the current checkout does not collect it. `ADDRESS2` is also optional. Order status defaults to `New`.
 - No card number or CVV is stored in this database. New orders store only the payment service's mock confirmation token (`PAYMENT_CONFIRMATION_TOKEN`); `PAYMENT_INFO` receives no new rows. This is a course checkout demo, not a payment processor.
 - `IMAGE_URL` accepts the existing image filenames or a future HTTPS image URL; image binaries are not stored in MySQL.

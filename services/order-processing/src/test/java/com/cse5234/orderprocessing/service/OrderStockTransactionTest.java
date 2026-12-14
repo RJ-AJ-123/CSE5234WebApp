@@ -93,6 +93,26 @@ class OrderStockTransactionTest {
     }
 
     @Test
+    void successSavesConfirmationNumberTotalAndLinePrices() {
+        when(inventory.getItem("p2")).thenReturn(new InventoryClient.InventoryItem("Other", 10, new BigDecimal("4.25")));
+
+        var response = service.processOrder(order(new OrderItemRequest("p1", 3), new OrderItemRequest("p2", 2)));
+
+        assertEquals(200, response.getStatusCode().value());
+        var saved = db.queryForMap("SELECT ID, CONFIRMATION_NUMBER, TOTAL_PRICE FROM CUSTOMER_ORDER");
+        assertEquals(response.getBody().get("confirmationNumber"), saved.get("CONFIRMATION_NUMBER"));
+        assertEquals(OrderService.confirmationNumber(((Number) saved.get("ID")).longValue()), saved.get("CONFIRMATION_NUMBER"));
+        assertEquals(new BigDecimal("44.50"), saved.get("TOTAL_PRICE"));
+        var lines = db.queryForList("SELECT PRODUCT_ID, UNIT_PRICE, LINE_TOTAL FROM CUSTOMER_ORDER_LINE_ITEM ORDER BY PRODUCT_ID");
+        assertEquals(2, lines.size());
+        assertEquals(new BigDecimal("12.00"), lines.get(0).get("UNIT_PRICE"));
+        assertEquals(new BigDecimal("36.00"), lines.get(0).get("LINE_TOTAL"));
+        assertEquals(new BigDecimal("4.25"), lines.get(1).get("UNIT_PRICE"));
+        assertEquals(new BigDecimal("8.50"), lines.get(1).get("LINE_TOTAL"));
+        verify(payment).pay(any(), eq(new BigDecimal("44.50")));
+    }
+
+    @Test
     void staleInventoryResponseReturns409BeforePaymentAndRollsBackOtherItems() {
         db.update("UPDATE ITEM SET AVAILABLE_QUANTITY = 0 WHERE PRODUCT_ID = 'p2'");
         var response = service.processOrder(order(new OrderItemRequest("p2", 1), new OrderItemRequest("p1", 2)));

@@ -20,12 +20,19 @@
 
     <!-- Lab 9: only the payment service's token is stored; no card details. -->
     <insert id="insertOrder" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
-        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN, STATUS)
-        VALUES (#{customerName}, #{shippingId}, #{paymentToken}, 'Processed')
+        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN, STATUS, TOTAL_PRICE)
+        VALUES (#{customerName}, #{shippingId}, #{paymentToken}, 'Processed', #{totalPrice})
     </insert>
 
+    <!-- The confirmation number is derived from the generated ID (CONF-000042). -->
+    <update id="setConfirmationNumber">
+        UPDATE CUSTOMER_ORDER SET CONFIRMATION_NUMBER = #{confirmationNumber} WHERE ID = #{orderId}
+    </update>
+
     <insert id="insertLine">
-        INSERT INTO CUSTOMER_ORDER_LINE_ITEM (PRODUCT_ID, ITEM_NAME, QUANTITY, CUSTOMER_ORDER_ID_FK)
-        VALUES (#{line.productId}, #{line.itemName}, #{line.quantity}, #{orderId})
+        INSERT INTO CUSTOMER_ORDER_LINE_ITEM
+            (PRODUCT_ID, ITEM_NAME, QUANTITY, UNIT_PRICE, LINE_TOTAL, CUSTOMER_ORDER_ID_FK)
+        VALUES (#{line.productId}, #{line.itemName}, #{line.quantity},
+                #{line.unitPrice}, #{line.lineTotal}, #{orderId})
     </insert>
 </mapper>

@@ -68,8 +68,9 @@ class OrderServiceTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).containsEntry("confirmationNumber", "CONF-000042");
         verify(placement).place(any(), eq(List.of(
-                new OrderLine("tessera-01", "Jacket", 2),
-                new OrderLine("tessera-07", "Locket", 3))), eq(new BigDecimal("209.50")));
+                new OrderLine("tessera-01", "Jacket", 2, new BigDecimal("68.00"), new BigDecimal("136.00")),
+                new OrderLine("tessera-07", "Locket", 3, new BigDecimal("24.50"), new BigDecimal("73.50")))),
+                eq(new BigDecimal("209.50")));
         verify(shipping).publish(eq("CONF-000042"), eq(ADDRESS), anyList());
     }
 

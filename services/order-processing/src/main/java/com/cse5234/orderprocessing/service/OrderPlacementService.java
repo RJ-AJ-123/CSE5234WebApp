@@ -44,7 +44,7 @@ public class OrderPlacementService {
         // Insufficient stock never reaches payment. A declined payment rolls back all stock changes.
         String paymentToken = paymentClient.pay(order.payment(), total);
         try {
-            return repository.save(order.shipping(), paymentToken, lines);
+            return repository.save(order.shipping(), paymentToken, lines, total);
         } catch (DataAccessException exception) {
             log.error("Order persistence failed after payment {}; reconcile this payment before retrying", paymentToken, exception);
             throw exception;

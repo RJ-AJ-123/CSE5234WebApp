@@ -4,6 +4,7 @@ import com.cse5234.orderprocessing.client.InventoryClient;
 import com.cse5234.orderprocessing.client.PaymentClient;
 import com.cse5234.orderprocessing.dto.OrderRequest;
 import com.cse5234.orderprocessing.event.ShippingEventPublisher;
+import com.cse5234.orderprocessing.repository.OrderRepository;
 import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,8 +64,9 @@ public class OrderService {
                         "availableQuantity", item.availableQuantity()
                 ));
             }
-            lines.add(new OrderLine(line.getKey(), item.name(), line.getValue()));
-            total = total.add(item.price().multiply(BigDecimal.valueOf(line.getValue())));
+            OrderLine orderLine = OrderLine.priced(line.getKey(), item.name(), line.getValue(), item.price());
+            lines.add(orderLine);
+            total = total.add(orderLine.lineTotal());
         }
 
         // 2. Recheck/deduct stock atomically, pay, and commit the order and stock together.
@@ -126,7 +128,7 @@ public class OrderService {
 
     /** The confirmation number is the saved CUSTOMER_ORDER.ID, e.g. 42 becomes CONF-000042. */
     static String confirmationNumber(long orderId) {
-        return String.format("CONF-%06d", orderId);
+        return OrderRepository.confirmationNumber(orderId);
     }
 
     /**

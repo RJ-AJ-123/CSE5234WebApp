@@ -5,6 +5,8 @@ import com.cse5234.orderprocessing.repository.OrderRepository.OrderLine;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
+
 /** Stock updates and order inserts, coordinated by the checkout transaction. */
 @Mapper
 public interface OrderMapper {
@@ -18,7 +20,11 @@ public interface OrderMapper {
     void insertOrder(@Param("customerName") String customerName,
                      @Param("shippingId") long shippingId,
                      @Param("paymentToken") String paymentToken,
+                     @Param("totalPrice") BigDecimal totalPrice,
                      @Param("key") GeneratedId key);
+
+    int setConfirmationNumber(@Param("orderId") long orderId,
+                              @Param("confirmationNumber") String confirmationNumber);
 
     void insertLine(@Param("orderId") long orderId, @Param("line") OrderLine line);
 

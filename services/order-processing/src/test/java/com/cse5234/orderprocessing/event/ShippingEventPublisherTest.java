@@ -22,8 +22,8 @@ class ShippingEventPublisherTest {
         ShippingRequest address = new ShippingRequest("Ada", "1 Main St", "Apt 2", "Columbus", "OH", "43210");
 
         Map<String, Object> detail = publisher.buildDetail("CONF-000042", address, List.of(
-                new OrderLine("tessera-01", "Jacket", 2),
-                new OrderLine("tessera-07", "Locket", 1)));
+                OrderLine.priced("tessera-01", "Jacket", 2, new BigDecimal("68.00")),
+                OrderLine.priced("tessera-07", "Locket", 1, new BigDecimal("24.50"))));
 
         assertThat(detail).containsEntry("businessId", "CSE5234-STORE-001")
                 .containsEntry("orderConfirmation", "CONF-000042")
