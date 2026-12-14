@@ -114,11 +114,20 @@ Prerequisites: Node.js **22.12+** (Vitest 5 and Vite 8 do not run on older Node)
    ```bash
    cd frontend
    npm ci
-   cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
+   cp .env.example .env.local   # optional; PowerShell: Copy-Item .env.example .env.local
    npm run dev                  # http://localhost:5173
    ```
 
-   `VITE_API_URL` must be **one** base URL that serves both `/inventory-management/...` and `/order-processing/...`. The deployed API Gateway stage does; the four services started in step 2 listen on four different ports, so the dev server cannot reach them through a single URL. To run the whole store locally, use the Docker quick start above (its nginx plays the API Gateway role).
+   The Vite dev server proxies the same `/api/*` routes that nginx serves in Docker (see `frontend/vite.config.ts`), so the browser reaches all four services from step 2 through one URL and needs no CORS setup:
+
+   | Dev server path | Service |
+   | --- | --- |
+   | `/api/inventory-management/*` | inventory-management, `http://localhost:8081` |
+   | `/api/order-processing/*` | order-processing, `http://localhost:8080` |
+   | `/api/payment` | payment, `http://localhost:8082` |
+   | `/api/shipping` | ship, `http://localhost:8083` |
+
+   `VITE_API_URL` defaults to `/api` in dev, so `.env.local` is only needed to change something: set `VITE_API_URL` to the API Gateway stage URL to use the shared AWS API instead, or set `DEV_INVENTORY_URL`, `DEV_ORDER_URL`, `DEV_PAYMENT_URL` or `DEV_SHIPPING_URL` if a service runs on another port. Check the proxy with `curl http://localhost:5173/api/inventory-management/inventory`. If a service is not running, the dev server logs `[dev proxy] ... failed` and the store shows "Couldn't load products".
 
 ## Tests
 

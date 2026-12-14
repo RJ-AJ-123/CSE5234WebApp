@@ -11,12 +11,11 @@ Currently, two official plugins are available:
 
 ```bash
 cd frontend
-npm install
-cp .env.example .env.local   # then set VITE_API_URL to the API Gateway invoke URL
+npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173. Restart `npm run dev` after changing `.env.local`.
+Then open http://localhost:5173. In dev, API calls go to `/api/*`, which `vite.config.ts` proxies to the four local services (inventory 8081, order-processing 8080, payment 8082, ship 8083); start them first as described in the root [README](../README.md#manual-setup-without-docker). To use the shared AWS API instead, copy `.env.example` to `.env.local` and set `VITE_API_URL` to the API Gateway invoke URL. Restart `npm run dev` after changing `.env.local`.
 
 ## React Compiler
 
