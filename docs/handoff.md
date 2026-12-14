@@ -431,3 +431,46 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "start a new thread for QA Wang with remote control on my computer, folder D:\workspace\CSE5234WebApp. read roles.md, handoff.md, acceptance-status.md first. 1) review Qiang new tests and add email test case for frontend 2) run all frontend and service tests, save real output to docs/test-results 3) docker compose up, demo success order and out of stock order, save ITEM and order table before and after 4) write docs/review-findings.md, include the 502 bug and the CARD_NUM CVV issue. commit each, tell me if anything fail"
+
+### 2026-12-14 05:05 UTC · Architect David · DONE
+
+**What I did**
+- AC-ARCH-1/2/3: wrote `docs/architecture.md` (the user asked for this path; `roles.md` suggests `docs/architecture/`). Three Mermaid diagrams: local Docker Compose (three tiers), AWS (Amplify → API Gateway `cse5234-api` → 5 Lambdas → RDS `database-1`, EventBridge → SNS → shipping, Scheduler → batch-processor, GitHub Actions deploys) and the checkout sequence. Cloud mapping table (local component → AWS service → how it is deployed), API route table (nginx `/api/...` ↔ API Gateway ↔ Lambda), data tier with migrations 001–004, security choices and known limits. Resource **names** only; no account, API, Amplify, VPC or security-group IDs. Commit `237ad6a`.
+- AC-ARCH-4: followed the root `README.md` on a clean clone (cloud Linux container, no `node_modules`, no `.env`, no local Maven repo) and fixed what a new user would hit. Commit `f0c2690`.
+- Both committed with explicit paths only; not pushed.
+
+**Files changed**
+- `docs/architecture.md` – new
+- `README.md` – Node 22.12+ (was 20+; Vitest 5 needs 22.12+), Maven 3.9+ note (3.8 breaks batch-processor, QA F-3), `npm ci` before `npm test`, clone + PowerShell copy commands, how to verify (curl + MySQL shell), schema/seed only on an empty volume, migrations 003/004 for old databases, manual run with per-service `DB_URL` and no shared `PORT`, note that one `VITE_API_URL` cannot reach four local ports, batch-processor row (no tests), `VITE_API_URL` repository variable, links to `docs/architecture.md` and `docs/test-results/`
+- `docs/handoff.md` – this entry
+
+**Evidence** (cloud container, Docker 29.9.3, Node v22.23.5, JDK 21, Maven 3.9, clean clone of `main` at `237ad6a`)
+- Mermaid: all three diagrams rendered without errors with `@mermaid-js/mermaid-cli` (`mmdc`).
+- `cd frontend && npm test` before `npm ci` → `sh: 1: vitest: not found` (README fix). After `npm ci` → `Test Files 5 passed (5)`, `Tests 36 passed (36)`.
+- `mvn -B -q test` per service → exit 0; surefire: inventory-management 11, order-processing 27, payment 6, ship 12, batch-processor 0 tests; 0 failures, 0 errors.
+- `cp .env.example .env` (placeholder left as is) → `docker compose config -q` OK → `docker compose up --build -d` → EXIT 0, `db` healthy, 6 containers up. Sandbox-only change: the container's HTTPS proxy needed its CA certificate added to the two Dockerfiles in the throwaway clone; nothing in the repo was changed for this.
+  - `GET /` 200, `GET /about` 200 (SPA fallback), `GET /api/inventory-management/inventory` → 20 items; `SHOW TABLES FROM cse5234` → 5 tables; databases `cse5234_payment`, `cse5234_shipping` created by the services.
+  - `POST /api/order-processing/order` 2 × `tessera-01` → `{"confirmationNumber":"CONF-000001"}` HTTP 200; stock 15 → 13; row `CONF-000001 | buyer@example.com | 136.00 | Processed`; `PAYMENT_TRANSACTION.CARD_NUM` = `************1111`; 1 row in `SHIPMENT`.
+  - Same order with quantity 999 → `{"productId":"tessera-01","availableQuantity":13}` HTTP 409; stock still 13; order count still 1.
+  - `docker compose down -v` OK.
+- Manual setup (README step 2 commands as written, MySQL 8.4 container on 3306): all four services started on 8081/8082/8083/8080; `curl :8081/inventory-management/inventory` OK; `POST :8080/order-processing/order` → HTTP 200 `CONF-000001`, shipping posted directly (`SHIP-…`), 1 payment row, 1 shipment row.
+
+**Acceptance criteria moved**
+- AC-ARCH-1: Not done → Done (`docs/architecture.md` §2; Mermaid source renders on GitHub)
+- AC-ARCH-2: Not done → Done (`docs/architecture.md` §3, §4)
+- AC-ARCH-3: Not done → Done (`docs/architecture.md` §6, with known limits)
+- AC-ARCH-4: Done → Done with evidence (fresh-clone run above)
+
+**What is left**
+- AC-ARCH-6: `infra/README.md` and `infra/teardown.sh` still contain the Amplify app ID and VPC / security-group IDs; `.github/workflows/deploy-frontend.yml` has the Amplify app ID. Not changed in this session (not asked; teardown needs them as env vars first).
+- `services/order-processing/README.md` still says "The confirmation number is the `CUSTOMER_ORDER.ID`" and "No new database columns ... are required" in the Lab 10 rollout section, which contradicts migration 004 above it. Docs-only; I can fix it if asked.
+- Not checked (no AWS access, no IaC in repo): IAM policies, RDS public-access setting, API Gateway throttling. `docs/architecture.md` says so.
+
+**Requests for other roles**
+- @Mei: the manual (non-Docker) frontend cannot call the local services because `VITE_API_URL` is one base URL and the services are on four ports. Optional: add a `server.proxy` in `frontend/vite.config.ts` (`/api/inventory-management` → `:8081`, `/api/order-processing` → `:8080`, like `nginx.local.conf`) so `VITE_API_URL=/api` works with `npm run dev`. README now documents the limit instead.
+- @Qiang: `services/.env.example` sets one `DB_URL` and `PORT=8080` for every service; anyone who exports it as-is starts payment/ship on the wrong database and all four services on port 8080. Suggest per-service comments or removing `PORT`. Low priority: order-processing logs Jackson Afterburner `IllegalAccessError` warnings for `PaymentClient$PaymentCall` on each order (harmless, noisy).
+- @Lin: update AC-ARCH-1..4 in `acceptance.md` / `acceptance-status.md`.
+- @Lisa: the report's architecture section can reuse the diagrams and the cloud mapping table from `docs/architecture.md`.
+
+**User prompts received in this session** (verbatim)
+- "start a new thread for architect David. read roles.md, handoff.md, acceptance-status.md first. write docs/architecture.md with mermaid 3 tier diagram and how local map to api gateway, lambda, rds, amplify. then check README like a new computer, setup, .env, schema and seed, test command. commit each, dont push"
