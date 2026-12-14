@@ -163,6 +163,45 @@ class OrderStockTransactionTest {
     }
 
     @Test
+    void stockPaymentAndOrderRowsRunInOneTransactionThatOthersCannotSeeUntilCommit() {
+        DataSource source = context.getBean(DataSource.class);
+        when(payment.pay(any(), any())).thenAnswer(invocation -> {
+            // Inside the checkout: one active transaction, stock already deducted on its connection.
+            assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+            assertEquals(8, stock("p1"));
+            // Another connection still sees the committed state: nothing is visible before commit.
+            try (var other = source.getConnection();
+                 var rs = other.createStatement().executeQuery(
+                         "SELECT AVAILABLE_QUANTITY FROM ITEM WHERE PRODUCT_ID = 'p1'")) {
+                assertTrue(rs.next());
+                assertEquals(10, rs.getInt(1));
+            }
+            return "test-token";
+        });
+
+        assertEquals(200, service.processOrder(order(new OrderItemRequest("p1", 2))).getStatusCode().value());
+        assertEquals(8, stock("p1"));
+        assertEquals(1, count("SHIPPING_INFO"));
+        assertEquals(1, count("CUSTOMER_ORDER"));
+        assertEquals(1, count("CUSTOMER_ORDER_LINE_ITEM"));
+    }
+
+    @Test
+    void failureOnTheLastWriteRollsBackStockShippingOrderAndLines() {
+        // The confirmation number is the last statement of the checkout; make only that step fail.
+        db.execute("ALTER TABLE CUSTOMER_ORDER ADD CONSTRAINT TEST_NO_NUMBER CHECK (CONFIRMATION_NUMBER IS NULL)");
+        var failure = assertThrows(ResponseStatusException.class,
+                () -> service.processOrder(order(new OrderItemRequest("p1", 2), new OrderItemRequest("p2", 1))));
+        assertEquals(500, failure.getStatusCode().value());
+        assertEquals(10, stock("p1"));
+        assertEquals(10, stock("p2"));
+        assertEquals(0, count("SHIPPING_INFO"));
+        assertEquals(0, count("CUSTOMER_ORDER"));
+        assertEquals(0, count("CUSTOMER_ORDER_LINE_ITEM"));
+        verifyNoInteractions(shipping);
+    }
+
+    @Test
     void eventFailureDoesNotUndoCommittedOrderOrStock() {
         doThrow(new IllegalStateException("test event failure")).when(shipping).publish(anyString(), any(), anyList());
         assertEquals(200, service.processOrder(order(new OrderItemRequest("p1", 2))).getStatusCode().value());
