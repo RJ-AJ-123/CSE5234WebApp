@@ -1,0 +1,38 @@
+﻿# cmd: docker run --rm -v services/batch-processor:/src -w /src maven:3.9-eclipse-temurin-21 mvn -B test
+# (same Maven/JDK image that services/local.Dockerfile builds with)
+# date: 2026-12-14 04:51:42 UTC
+
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: /usr/share/maven
+Java version: 21.0.12.1, vendor: Eclipse Adoptium, runtime: /opt/java/openjdk
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "6.6.87.2-microsoft-standard-wsl2", arch: "amd64", family: "unix"
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.cse5234:batch-processor >---------------------
+[INFO] Building batch-processor 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ batch-processor ---
+[INFO] skip non existing resourceDirectory /src/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ batch-processor ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 2 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ batch-processor ---
+[INFO] skip non existing resourceDirectory /src/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ batch-processor ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ batch-processor ---
+[INFO] No tests to run.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.940 s
+[INFO] Finished at: 2026-12-14T04:51:54Z
+[INFO] ------------------------------------------------------------------------
+# exit code: 0
