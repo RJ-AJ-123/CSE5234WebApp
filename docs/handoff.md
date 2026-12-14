@@ -163,3 +163,64 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session**
 - "dont make public for now, keep it private, i decide when i submit. but hide all personal info first: move the db password in compose.yaml to .env and add a .env.example with placeholder, replace aws account id and api gateway id with placeholder in all files. for teammate emails in commit author, dont rewrite history now, just write down in handoff.md that need decide before public. also check docs and prompt log dont have any real name email or account id. commit it but dont push, tell me what changed"
+
+### 2026-12-14 04:35 UTC · PM Lin · DONE (acceptance status pass)
+
+**What I did**
+- Checked every criterion in `docs/acceptance.md` against the repo (read-only, no code changed, nothing run) and recorded Done / Partial / Not done with file-level evidence in the new `docs/acceptance-status.md`.
+- `acceptance.md` has **57** criteria, not 54; all 57 are covered. Result: **25 Done, 12 Partial, 20 Not done**.
+- "Done" means the repo contains what the criterion asks for. Most Done rows still need QA evidence recorded in `docs/qa/` before they count as `Met` (column "QA evidence" in the status file).
+- Assigned the Not-done items below to Qiang or Mei, as the user asked. Note: `roles.md` gives several of these (tests evidence, architecture, report, demo, prompt log) to Wang, David or Lisa; the user's instruction for this pass overrides that.
+
+**Files changed**
+- `docs/acceptance-status.md` – new: status table for all 57 criteria
+- `docs/handoff.md` – this entry
+
+**Evidence**
+- Repo at `3e89c72`. Checked: `frontend/src/router/AppRoutes.tsx`, `App.tsx`, `components/layout/*`, `pages/*`, `api/*.ts`, `utils/validation.ts`, `data/*.ts`; `services/*/controller`, `OrderService`, `OrderPlacementService`, `OrderMapper.xml`, `PaymentService`, `PaymentMapper.xml`, `services/database/schema.sql`, `seed.sql`, `services/.env.example` vs every `${VAR}` in `application.yaml`; test counts (21 frontend, 48 backend `@Test`); `docs/` contents.
+- Tests were not re-run in this pass. Frontend tests could not be run from the session's Linux shell (the local `node_modules` holds Windows-only native packages). Backend test results quoted come from Qiang's 04:25 entry.
+
+**Acceptance criteria moved** (from `acceptance.md` first-read status)
+- AC-UI-2: Likely → Partial (leadership profiles are real people, not fictional)
+- AC-UI-9: Likely → Partial (no customer email field)
+- AC-UI-10: Likely → Partial (no email validation, no screenshots)
+- AC-BIZ-5: Likely → Partial (unknown product ID gives 502; 400 does not name the field)
+- AC-DATA-3: Likely → Partial (confirmation number, total, email, line prices not saved)
+- AC-DATA-4: Gap → Partial (per Qiang's entry)
+- AC-SUB-3: Likely → Partial (real people on About Us page)
+
+**Assignments – Not done items**
+
+| AC ID | Assigned to | What to deliver |
+| --- | --- | --- |
+| AC-UI-1 | Mei | Home page at `/` (and in the nav); stop redirecting `/` to `/purchase` |
+| AC-TEST-2 | Qiang | `docs/qa/test-results.md`: run `npm test` and `mvn test` for all services; command, date, pass/fail counts, raw output excerpt |
+| AC-TEST-3 | Qiang | Same file: MySQL `SELECT` before/after for a successful order (AC-INT-1) and an insufficient-stock order (AC-INT-2), with row counts |
+| AC-TEST-4 | Qiang | `docs/qa/review-findings.md`: at least one finding → fix → re-verification (AC-DATA-4 card columns is ready to write up) |
+| AC-TEST-5 | Mei | Section listing the user's own decisions and checks (source: "Decisions" in `acceptance.md`, user prompts in this log) |
+| AC-ARCH-1 | Qiang | `docs/architecture/` labeled diagram (local and AWS, three tiers) |
+| AC-ARCH-2 | Qiang | `docs/architecture/cloud-mapping.md` |
+| AC-ARCH-3 | Qiang | Security choices write-up (no card/CVV storage, env vars/secrets, validation, private DB, IAM) |
+| AC-PROC-4 | Mei | AI-use disclosure and citations section for the report |
+| AC-REP-1 | Mei | Report title page: one student name, "Option 1" |
+| AC-REP-2 | Mei | Report with the numbered sections listed in `acceptance.md` |
+| AC-REP-3 | Mei | Report states the work is individual (solo) |
+| AC-REP-4 | Mei | Cross-check each report claim against `docs/qa/` and this log |
+| AC-DEMO-1 | Mei | `docs/demo-script.md`, 5–8 minute plan |
+| AC-DEMO-2 | Mei | Script scenes: home, catalog, about, contact, cart |
+| AC-DEMO-3 | Mei | Script scene: successful order with confirmation number |
+| AC-DEMO-4 | Mei | Script scene: insufficient-stock rejection |
+| AC-DEMO-5 | Qiang | SQL queries to run on screen (stock before/after, new rows, unchanged after rejection) |
+| AC-SUB-1 | User | Repo visibility / instructor access; stays private until the user decides at submission |
+| AC-SUB-2 | PM Lin | Final submission checklist pass |
+
+**Partial items still open** (suggested owner)
+- @Mei: AC-UI-2 and AC-SUB-3 (replace real people in `data/executives.ts` with fictional profiles), AC-UI-5 (375/1280 px screenshots), AC-UI-9 / AC-UI-10 (customer email field + validation), AC-PROC-1, AC-PROC-3 (prompt log must use the actual prompt text, not translations).
+- @Qiang: AC-BIZ-5 (unknown product → 400/404, field-specific 400), AC-DATA-3 (save confirmation number, total, email, line prices), AC-DATA-4 (run migration 003 on RDS), AC-ARCH-6 (VPC / Amplify IDs in `infra/`).
+- @Lin: AC-PROC-2 (fill evidence links once `docs/qa/` exists).
+
+**What is left**
+- Update the status column in `acceptance.md` once QA evidence exists.
+
+**User prompts received in this session**
+- "start a new thread for PM Lin. read docs/roles.md, docs/handoff.md, docs/acceptance.md first. check the 54 acceptance criteria one by one with the repo, mark done / not done / partial, make a table in docs/acceptance-status.md. dont change code. assign not done items to Qiang or Mei in handoff.md and commit"
