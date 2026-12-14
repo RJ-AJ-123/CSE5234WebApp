@@ -1,10 +1,11 @@
--- Final exam (AC-DATA-3): new orders save their confirmation number, total and line prices.
--- order-processing now writes CUSTOMER_ORDER.CONFIRMATION_NUMBER and TOTAL_PRICE, and
+-- Final exam (AC-DATA-3): new orders save their confirmation number, total, customer email and
+-- line prices. order-processing now writes CUSTOMER_ORDER.CONFIRMATION_NUMBER, TOTAL_PRICE and
+-- CUSTOMER_EMAIL, and
 -- CUSTOMER_ORDER_LINE_ITEM.UNIT_PRICE and LINE_TOTAL (unit price snapshot from ITEM at checkout).
 -- Run after 001, 002 and 003. schema.sql already has these columns for a fresh database.
 --
 -- This migration:
---   1. adds each of the four columns (nullable) if it is missing,
+--   1. adds each of the five columns (nullable) if it is missing,
 --   2. adds the UNIQUE key on CONFIRMATION_NUMBER if it is missing,
 --   3. fills CONFIRMATION_NUMBER for existing orders that have none, using the same rule as the
 --      service (ID 42 -> CONF-000042), so every order can be looked up by the number its
@@ -19,6 +20,12 @@ SET @has_col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCH
     AND TABLE_NAME = 'CUSTOMER_ORDER' AND COLUMN_NAME = 'CONFIRMATION_NUMBER');
 SET @ddl := IF(@has_col = 0,
     'ALTER TABLE CUSTOMER_ORDER ADD COLUMN CONFIRMATION_NUMBER VARCHAR(64) NULL AFTER ID', 'DO 0');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'CUSTOMER_ORDER' AND COLUMN_NAME = 'CUSTOMER_EMAIL');
+SET @ddl := IF(@has_col = 0,
+    'ALTER TABLE CUSTOMER_ORDER ADD COLUMN CUSTOMER_EMAIL VARCHAR(255) NULL AFTER CUSTOMER_NAME', 'DO 0');
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @has_col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()

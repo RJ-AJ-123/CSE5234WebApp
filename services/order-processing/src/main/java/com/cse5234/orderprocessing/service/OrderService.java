@@ -22,11 +22,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Service
 public class OrderService {
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
+    /** Same rule as the checkout form (frontend validation.ts): one @, no spaces, a dot and 2+ chars in the domain. */
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
 
     private final InventoryClient inventoryClient;
     private final OrderPlacementService orderPlacement;
@@ -122,6 +126,10 @@ public class OrderService {
         if (shipping == null || hasBlank(shipping.name(), shipping.addressLine1(),
                 shipping.city(), shipping.state(), shipping.zip())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "All shipping fields except addressLine2 are required.");
+        }
+        if (shipping.email() != null && !shipping.email().isBlank()
+                && (shipping.email().trim().length() > 254 || !EMAIL.matcher(shipping.email().trim()).matches())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The email address is not valid.");
         }
 
         for (var item : order.items()) {

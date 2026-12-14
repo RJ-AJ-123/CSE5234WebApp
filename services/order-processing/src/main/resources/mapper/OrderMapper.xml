@@ -20,8 +20,10 @@
 
     <!-- Lab 9: only the payment service's token is stored; no card details. -->
     <insert id="insertOrder" useGeneratedKeys="true" keyProperty="key.id" keyColumn="ID">
-        INSERT INTO CUSTOMER_ORDER (CUSTOMER_NAME, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN, STATUS, TOTAL_PRICE)
-        VALUES (#{customerName}, #{shippingId}, #{paymentToken}, 'Processed', #{totalPrice})
+        INSERT INTO CUSTOMER_ORDER
+            (CUSTOMER_NAME, CUSTOMER_EMAIL, SHIPPING_INFO_ID_FK, PAYMENT_CONFIRMATION_TOKEN, STATUS, TOTAL_PRICE)
+        VALUES (#{customerName}, #{customerEmail,jdbcType=VARCHAR}, #{shippingId}, #{paymentToken}, 'Processed',
+                #{totalPrice})
     </insert>
 
     <!-- The confirmation number is derived from the generated ID (CONF-000042). -->

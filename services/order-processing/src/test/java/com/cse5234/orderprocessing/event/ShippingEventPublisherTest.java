@@ -19,7 +19,7 @@ class ShippingEventPublisherTest {
     @Test
     @SuppressWarnings("unchecked")
     void detailHasOnePacketPerLineWeighingQuantityTimesItemWeight() {
-        ShippingRequest address = new ShippingRequest("Ada", "1 Main St", "Apt 2", "Columbus", "OH", "43210");
+        ShippingRequest address = new ShippingRequest("Ada", "1 Main St", "Apt 2", "Columbus", "OH", "43210", "ada@example.com");
 
         Map<String, Object> detail = publisher.buildDetail("CONF-000042", address, List.of(
                 OrderLine.priced("tessera-01", "Jacket", 2, new BigDecimal("68.00")),

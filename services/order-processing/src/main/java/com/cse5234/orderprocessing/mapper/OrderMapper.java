@@ -18,6 +18,7 @@ public interface OrderMapper {
                         @Param("key") GeneratedId key);
 
     void insertOrder(@Param("customerName") String customerName,
+                     @Param("customerEmail") String customerEmail,
                      @Param("shippingId") long shippingId,
                      @Param("paymentToken") String paymentToken,
                      @Param("totalPrice") BigDecimal totalPrice,

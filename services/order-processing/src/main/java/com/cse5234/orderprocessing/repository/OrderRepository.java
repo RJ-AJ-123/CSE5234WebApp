@@ -55,7 +55,8 @@ public class OrderRepository {
 
         // Checkout has already deducted stock in this transaction. The batch job must skip it.
         GeneratedId orderId = new GeneratedId();
-        mapper.insertOrder(shipping.name(), shippingId.getId(), paymentToken, total, orderId);
+        String email = shipping.email() == null || shipping.email().isBlank() ? null : shipping.email().trim();
+        mapper.insertOrder(shipping.name(), email, shippingId.getId(), paymentToken, total, orderId);
         // The number comes from the generated ID, so it is written in the same transaction.
         mapper.setConfirmationNumber(orderId.getId(), confirmationNumber(orderId.getId()));
 

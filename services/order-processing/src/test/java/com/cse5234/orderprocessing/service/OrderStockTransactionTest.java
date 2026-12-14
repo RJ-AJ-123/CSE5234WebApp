@@ -99,7 +99,8 @@ class OrderStockTransactionTest {
         var response = service.processOrder(order(new OrderItemRequest("p1", 3), new OrderItemRequest("p2", 2)));
 
         assertEquals(200, response.getStatusCode().value());
-        var saved = db.queryForMap("SELECT ID, CONFIRMATION_NUMBER, TOTAL_PRICE FROM CUSTOMER_ORDER");
+        var saved = db.queryForMap("SELECT ID, CONFIRMATION_NUMBER, TOTAL_PRICE, CUSTOMER_EMAIL FROM CUSTOMER_ORDER");
+        assertEquals("buyer@example.com", saved.get("CUSTOMER_EMAIL"));
         assertEquals(response.getBody().get("confirmationNumber"), saved.get("CONFIRMATION_NUMBER"));
         assertEquals(OrderService.confirmationNumber(((Number) saved.get("ID")).longValue()), saved.get("CONFIRMATION_NUMBER"));
         assertEquals(new BigDecimal("44.50"), saved.get("TOTAL_PRICE"));
@@ -240,7 +241,7 @@ class OrderStockTransactionTest {
 
     private OrderRequest order(OrderItemRequest... items) {
         return new OrderRequest(List.of(items), new PaymentRequest("test-card", "12/30", "123", "Test Buyer"),
-                new ShippingRequest("Test Buyer", "123 Test St", "", "Columbus", "OH", "43210"));
+                new ShippingRequest("Test Buyer", "123 Test St", "", "Columbus", "OH", "43210", "buyer@example.com"));
     }
 
     @Configuration

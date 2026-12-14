@@ -29,14 +29,19 @@ public record OrderRequest(
         }
     }
 
-    /** Matches the frontend ShippingInfo fields; addressLine2 is optional. */
+    /**
+     * Matches the frontend ShippingInfo fields; addressLine2 is optional. email is the customer's
+     * contact address, saved as CUSTOMER_ORDER.CUSTOMER_EMAIL; it is optional so older clients that
+     * do not send it still work, but it must be a valid address when present.
+     */
     public record ShippingRequest(
             String name,
             String addressLine1,
             String addressLine2,
             String city,
             String state,
-            String zip
+            String zip,
+            String email
     ) {
     }
 }

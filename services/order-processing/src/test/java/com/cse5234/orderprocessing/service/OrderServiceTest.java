@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 class OrderServiceTest {
 
     private static final PaymentRequest CARD = new PaymentRequest("4111111111111111", "12/30", "123", "Ada Lovelace");
-    private static final ShippingRequest ADDRESS = new ShippingRequest("Ada Lovelace", "281 W Lane Ave", null, "Columbus", "OH", "43210");
+    private static final ShippingRequest ADDRESS = new ShippingRequest("Ada Lovelace", "281 W Lane Ave", null, "Columbus", "OH", "43210", "ada@example.com");
 
     private final InventoryClient inventory = mock(InventoryClient.class);
     private final OrderPlacementService placement = mock(OrderPlacementService.class);
@@ -162,8 +162,23 @@ class OrderServiceTest {
         assertStatus(new OrderRequest(List.of(item("tessera-01", 1)),
                 new PaymentRequest("4111111111111111", "12/30", "", "Ada"), ADDRESS), HttpStatus.BAD_REQUEST);
         assertStatus(new OrderRequest(List.of(item("tessera-01", 1)), CARD,
-                new ShippingRequest("Ada", "1 Main St", null, "Columbus", "OH", "")), HttpStatus.BAD_REQUEST);
+                new ShippingRequest("Ada", "1 Main St", null, "Columbus", "OH", "", "ada@example.com")), HttpStatus.BAD_REQUEST);
         verify(inventory, never()).getItem(anyString());
+    }
+
+    @Test
+    void malformedEmailIs400ButAMissingEmailIsAccepted() {
+        assertStatus(new OrderRequest(List.of(item("tessera-01", 1)), CARD,
+                new ShippingRequest("Ada", "1 Main St", null, "Columbus", "OH", "43210", "ada@example")), HttpStatus.BAD_REQUEST);
+        assertStatus(new OrderRequest(List.of(item("tessera-01", 1)), CARD,
+                new ShippingRequest("Ada", "1 Main St", null, "Columbus", "OH", "43210", "ada @example.com")), HttpStatus.BAD_REQUEST);
+        verify(inventory, never()).getItem(anyString());
+
+        stock("tessera-01", "Jacket", 5, "68.00");
+        when(placement.place(any(), anyList(), any())).thenReturn(8L);
+        ResponseEntity<Map<String, Object>> response = service.processOrder(new OrderRequest(List.of(item("tessera-01", 1)), CARD,
+                new ShippingRequest("Ada", "1 Main St", null, "Columbus", "OH", "43210", null)));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
