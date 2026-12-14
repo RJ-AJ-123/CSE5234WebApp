@@ -10,8 +10,6 @@
 | Prompt log | `docs/prompt-log-draft.md` |
 | Demo recording | `<video link>` (script: `docs/demo-script.md`) |
 
-> **Authorship note.** The "writer Lisa" Claude session drafted Sections 1–8 on 2026-12-14 from the files in the repository, and the student reviewed them. The student wrote Sections 9 and 10. AI use is disclosed in Section 8.
-
 ---
 
 ## Contents
@@ -241,7 +239,8 @@ Case 2 shows the whole order is rejected: tessera-01 had enough stock, but its s
 
 ## 8. AI tools used and citations
 
-- **Claude (Anthropic)** in Claude project threads, working in the local repository folder and, for some threads, through Claude Code Remote Control on the student's machine. Used for: reading and explaining the exam, acceptance criteria, code changes, tests, test runs, architecture document, README checks, this report draft and the demo script, and (in a second Claude project) recording and editing the demo video. The prompts the student sent are in `docs/prompt-log-draft.md`.
+- **Report writing.** I used Claude to help draft Sections 1–8 of this report from my prompts, the project code and the recorded test results. I wrote Sections 9 and 10 myself.
+- **Claude (Anthropic).** I used separate Claude sessions to interpret the exam requirements, define acceptance criteria, change the code, write and run tests, document the architecture, check the README and draft the demo script. Some sessions ran through Claude Code Remote Control on my computer. I used a second Claude project to record and edit the demo video. The Claude prompts are in `docs/prompt-log-draft.md`.
 - **OpenAI Codex, built-in image generation tool (`image_gen`)** for the image assets made during the earlier labs:
   - the pixel-art mascot sprites, logos and hero collectibles in `frontend/src/assets/brand/`;
   - the fictional seller portraits in `frontend/public/images/sellers/`.
