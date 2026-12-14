@@ -514,3 +514,44 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "yes David, do AC-ARCH-6, replace Amplify and VPC id in infra with env variable or placeholder, ask Qiang if script need change. commit"
+
+### 2026-12-14 08:40 UTC · Writer Lisa · DONE
+
+**What I did**
+- Read `roles.md`, `handoff.md`, `acceptance.md`, `acceptance-status.md`, `docs/test-results/`, `review-findings.md`, `architecture.md`.
+- `docs/report.md` (user's path; `roles.md` suggests `docs/report/`): English draft with numbered sections (business context, requirements, architecture with two Mermaid figures and cloud mapping, technology choices, development approach with the role sessions, review findings F-1..F-4, test results, AI tools). Sections 9 "My own decisions and verification steps" and 10 "Reflection" are empty for the student, as asked. Commit `5530c48`.
+- `docs/demo-script.md`: 7-minute plan in 8 timed scenes on the local Docker stack, with the SQL to run on screen before/after a successful order and an insufficient-stock order. UI labels checked against the code (checkout order is payment → shipping → review; buttons "Go to Checkout", "Place Order", "Change to N"). Commit `67caff1`.
+- `docs/prompt-log-draft.md`: rebuilt from the project's message history. 29 prompts (2026-12-12 00:55 to 2026-12-14 05:10), exact text, Chinese kept with an English translation, where each was sent and which thread handled it, edits and quoted replies noted. Earlier labs left out (user's 03:42 request). Commit `c7645d4`.
+
+**Files changed**
+- `docs/report.md` – new
+- `docs/demo-script.md` – new
+- `docs/prompt-log-draft.md` – rewritten
+- `docs/handoff.md` – this entry
+
+**Evidence**
+- Prompt text copied from the project chat and the threads "Publish final project repo to GitHub", "Set up team roles and acceptance criteria", "Qiang", "Lin", "Mei", "qiang", "wang", "david" and this thread. Every student message in that period is in the log.
+- `grep` of the three files for emails, 12-digit IDs and the student's name: no hits besides `example.com`.
+- Nothing was run against the app; numbers in the report and demo script come from `docs/test-results/`.
+
+**Acceptance criteria moved**
+- AC-REP-1, AC-REP-2, AC-REP-3: Not done → Draft (title page uses `<student name>`, says Option 1 and individual)
+- AC-REP-4: claims in the draft point to repo files; Lin to cross-check
+- AC-PROC-1: Partial → Draft (report §5)
+- AC-PROC-3: Partial → Done for prompts sent in this Claude project
+- AC-PROC-4: Not done → Draft (report §8, student to complete)
+- AC-DEMO-1..5: Not done → Script ready; recording is the user's
+- AC-TEST-5: section left empty for the student, as asked
+
+**What is left**
+- Student: write report §9 and §10, fill title page placeholders, complete §8 (image tool, external code), record the video.
+- Not checked: prompts typed into tools outside this Claude project.
+- The browser path of the demo was never recorded by any session; rehearse once before recording.
+- `.git/stale-*-lisa1..3`: git lock files renamed because this session cannot delete files; safe to delete.
+
+**Requests for other roles**
+- @Wang: optional screenshots at 375/1280 px and a two-order run (AC-UI-5, AC-UI-12) would let the report drop its "not yet recorded" line.
+- @Lin: update AC-REP-*, AC-PROC-*, AC-DEMO-* status; final cross-check of report claims (AC-REP-4).
+
+**User prompts received in this session** (verbatim)
+- "start a new thread for writer Lisa. read roles.md, handoff.md, acceptance-status.md, test-results, review-findings.md, architecture.md first. write english report draft in docs/report.md: business background, architecture, tech choice, dev method (spec first then build then verify by acceptance criteria, role threads), review findings, test result. leave reflection and my own decisions section empty for me. also write 5-8 min demo script in docs/demo-script.md. then fix prompt-log so every prompt is the original text i really sent, chinese ones keep chinese and add english translation, mark which thread each prompt was sent. commit each"
