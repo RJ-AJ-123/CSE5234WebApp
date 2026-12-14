@@ -121,6 +121,21 @@ class OrderServiceTest {
     }
 
     @Test
+    void unknownProductIs400NamingTheProductBeforeAnyStockOrPaymentChange() {
+        stock("tessera-01", "Jacket", 5, "68.00");
+        when(inventory.getItem("no-such-item")).thenThrow(new InventoryClient.ProductNotFoundException("no-such-item"));
+
+        ResponseEntity<Map<String, Object>> response =
+                service.processOrder(order(item("tessera-01", 1), item("no-such-item", 1)));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody())
+                .containsEntry("productId", "no-such-item")
+                .containsEntry("message", "Product not found: no-such-item");
+        verifyNoInteractions(placement, shipping);
+    }
+
+    @Test
     void unreachableInventoryIs502() {
         when(inventory.getItem(anyString())).thenThrow(new RestClientException("down"));
 

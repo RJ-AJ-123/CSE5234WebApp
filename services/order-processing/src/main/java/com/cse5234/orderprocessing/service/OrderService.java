@@ -55,6 +55,12 @@ public class OrderService {
             InventoryClient.InventoryItem item;
             try {
                 item = inventoryClient.getItem(line.getKey());
+            } catch (InventoryClient.ProductNotFoundException exception) {
+                // Nothing has been reserved or charged yet, so the whole order is simply rejected.
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                        "message", "Product not found: " + exception.productId(),
+                        "productId", exception.productId()
+                ));
             } catch (RestClientException exception) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to check inventory.");
             }

@@ -2,6 +2,7 @@ package com.cse5234.orderprocessing.client;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -25,6 +26,9 @@ public class InventoryClient {
     /**
      * Returns the product's name and available stock (including zero);
      * OrderService decides whether the stock is sufficient.
+     *
+     * @throws ProductNotFoundException if inventory answers 404 (no such product)
+     * @throws RestClientException if inventory cannot be reached, fails, or sends a bad response
      */
     public InventoryItem getItem(String productId) {
         if (productId == null || productId.isBlank()) {
@@ -36,6 +40,10 @@ public class InventoryClient {
                 .uri("/inventory-management/inventory/items/{id}", productId)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
+                // An unknown ID is the client's mistake, not an inventory outage.
+                .onStatus(status -> status.value() == HttpStatus.NOT_FOUND.value(), (request, response) -> {
+                    throw new ProductNotFoundException(productId);
+                })
                 .body(InventoryItem.class);
 
         if (item == null || item.availableQuantity() == null || item.availableQuantity() < 0) {
@@ -57,5 +65,19 @@ public class InventoryClient {
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record InventoryItem(String name, Integer availableQuantity, BigDecimal price) {
+    }
+
+    /** Inventory has no product with this ID. Not a RestClientException, so it is never reported as 502. */
+    public static class ProductNotFoundException extends RuntimeException {
+        private final String productId;
+
+        public ProductNotFoundException(String productId) {
+            super("Product not found: " + productId);
+            this.productId = productId;
+        }
+
+        public String productId() {
+            return productId;
+        }
     }
 }
