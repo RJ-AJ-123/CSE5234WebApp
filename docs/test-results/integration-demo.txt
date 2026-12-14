@@ -1,0 +1,126 @@
+# QA Wang integration demo, local docker compose (project cse5234qa, fresh DB from schema.sql + seed.sql)
+# date: 2026-12-14 04:53:14 UTC   repo HEAD: 237ad6a
+# inventory API ready: HTTP 200
+# success item: tessera-01 (order 2); out-of-stock item: tessera-02 (stock 13, order 14)
+
+---- DB snapshot: BEFORE (fresh seed) ----
+mysql> SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE FROM ITEM WHERE PRODUCT_ID IN ('tessera-01','tessera-02');
++------------+-----------------------------+--------------------+------------+
+| PRODUCT_ID | NAME                        | AVAILABLE_QUANTITY | UNIT_PRICE |
++------------+-----------------------------+--------------------+------------+
+| tessera-01 | Forest Green Varsity Jacket |                 15 |      68.00 |
+| tessera-02 | Faded Indigo Denim Jacket   |                 13 |      54.00 |
++------------+-----------------------------+--------------------+------------+
+mysql> SELECT COUNT(*) FROM CUSTOMER_ORDER / CUSTOMER_ORDER_LINE_ITEM / SHIPPING_INFO;
++--------+------------+---------------+
+| ORDERS | LINE_ITEMS | SHIPPING_ROWS |
++--------+------------+---------------+
+|      0 |          0 |             0 |
++--------+------------+---------------+
+mysql> SELECT ID, CONFIRMATION_NUMBER, CUSTOMER_NAME, CUSTOMER_EMAIL, STATUS, TOTAL_PRICE, PAYMENT_CONFIRMATION_TOKEN, PAYMENT_INFO_ID_FK FROM CUSTOMER_ORDER;
+mysql> SELECT ID, CUSTOMER_ORDER_ID_FK, PRODUCT_ID, ITEM_NAME, QUANTITY, UNIT_PRICE, LINE_TOTAL FROM CUSTOMER_ORDER_LINE_ITEM;
+
+==== Case 1: successful order (tessera-01 x2) ====
+$ curl -s -X POST http://localhost:8000/api/order-processing/order -H 'Content-Type: application/json' -d '<body below>'
+{"items":[{"productId":"tessera-01","quantity":2}],
+ "payment":{"cardNumber":"4111111111111111","expirationDate":"12/30","cvvCode":"123","cardHolderName":"Test Buyer"},
+ "shipping":{"name":"Test Buyer","email":"buyer@example.com","addressLine1":"123 Test St","addressLine2":"","city":"Columbus","state":"OH","zip":"43210"}}
+HTTP 200
+Response: {"confirmationNumber":"CONF-000001"}
+
+---- DB snapshot: AFTER successful order ----
+mysql> SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE FROM ITEM WHERE PRODUCT_ID IN ('tessera-01','tessera-02');
++------------+-----------------------------+--------------------+------------+
+| PRODUCT_ID | NAME                        | AVAILABLE_QUANTITY | UNIT_PRICE |
++------------+-----------------------------+--------------------+------------+
+| tessera-01 | Forest Green Varsity Jacket |                 13 |      68.00 |
+| tessera-02 | Faded Indigo Denim Jacket   |                 13 |      54.00 |
++------------+-----------------------------+--------------------+------------+
+mysql> SELECT COUNT(*) FROM CUSTOMER_ORDER / CUSTOMER_ORDER_LINE_ITEM / SHIPPING_INFO;
++--------+------------+---------------+
+| ORDERS | LINE_ITEMS | SHIPPING_ROWS |
++--------+------------+---------------+
+|      1 |          1 |             1 |
++--------+------------+---------------+
+mysql> SELECT ID, CONFIRMATION_NUMBER, CUSTOMER_NAME, CUSTOMER_EMAIL, STATUS, TOTAL_PRICE, PAYMENT_CONFIRMATION_TOKEN, PAYMENT_INFO_ID_FK FROM CUSTOMER_ORDER;
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+| ID | CONFIRMATION_NUMBER | CUSTOMER_NAME | CUSTOMER_EMAIL    | STATUS    | TOTAL_PRICE | PAYMENT_CONFIRMATION_TOKEN               | PAYMENT_INFO_ID_FK |
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+|  1 | CONF-000001         | Test Buyer    | buyer@example.com | Processed |      136.00 | PAY-f0133e13-ea71-405a-a9a5-7c65d8264f19 |               NULL |
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+mysql> SELECT ID, CUSTOMER_ORDER_ID_FK, PRODUCT_ID, ITEM_NAME, QUANTITY, UNIT_PRICE, LINE_TOTAL FROM CUSTOMER_ORDER_LINE_ITEM;
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+| ID | CUSTOMER_ORDER_ID_FK | PRODUCT_ID | ITEM_NAME                   | QUANTITY | UNIT_PRICE | LINE_TOTAL |
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+|  1 |                    1 | tessera-01 | Forest Green Varsity Jacket |        2 |      68.00 |     136.00 |
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+
+==== Case 2: insufficient stock (tessera-01 x1 + tessera-02 x14) ====
+$ curl -s -X POST http://localhost:8000/api/order-processing/order -H 'Content-Type: application/json' -d '<body below>'
+{"items":[{"productId":"tessera-01","quantity":1},{"productId":"tessera-02","quantity":14}],
+ "payment":{"cardNumber":"4111111111111111","expirationDate":"12/30","cvvCode":"123","cardHolderName":"Test Buyer"},
+ "shipping":{"name":"Test Buyer","email":"buyer@example.com","addressLine1":"123 Test St","addressLine2":"","city":"Columbus","state":"OH","zip":"43210"}}
+HTTP 409
+Response: {"availableQuantity":13,"productId":"tessera-02"}
+
+---- DB snapshot: AFTER insufficient-stock order (expect no change) ----
+mysql> SELECT PRODUCT_ID, NAME, AVAILABLE_QUANTITY, UNIT_PRICE FROM ITEM WHERE PRODUCT_ID IN ('tessera-01','tessera-02');
++------------+-----------------------------+--------------------+------------+
+| PRODUCT_ID | NAME                        | AVAILABLE_QUANTITY | UNIT_PRICE |
++------------+-----------------------------+--------------------+------------+
+| tessera-01 | Forest Green Varsity Jacket |                 13 |      68.00 |
+| tessera-02 | Faded Indigo Denim Jacket   |                 13 |      54.00 |
++------------+-----------------------------+--------------------+------------+
+mysql> SELECT COUNT(*) FROM CUSTOMER_ORDER / CUSTOMER_ORDER_LINE_ITEM / SHIPPING_INFO;
++--------+------------+---------------+
+| ORDERS | LINE_ITEMS | SHIPPING_ROWS |
++--------+------------+---------------+
+|      1 |          1 |             1 |
++--------+------------+---------------+
+mysql> SELECT ID, CONFIRMATION_NUMBER, CUSTOMER_NAME, CUSTOMER_EMAIL, STATUS, TOTAL_PRICE, PAYMENT_CONFIRMATION_TOKEN, PAYMENT_INFO_ID_FK FROM CUSTOMER_ORDER;
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+| ID | CONFIRMATION_NUMBER | CUSTOMER_NAME | CUSTOMER_EMAIL    | STATUS    | TOTAL_PRICE | PAYMENT_CONFIRMATION_TOKEN               | PAYMENT_INFO_ID_FK |
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+|  1 | CONF-000001         | Test Buyer    | buyer@example.com | Processed |      136.00 | PAY-f0133e13-ea71-405a-a9a5-7c65d8264f19 |               NULL |
++----+---------------------+---------------+-------------------+-----------+-------------+------------------------------------------+--------------------+
+mysql> SELECT ID, CUSTOMER_ORDER_ID_FK, PRODUCT_ID, ITEM_NAME, QUANTITY, UNIT_PRICE, LINE_TOTAL FROM CUSTOMER_ORDER_LINE_ITEM;
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+| ID | CUSTOMER_ORDER_ID_FK | PRODUCT_ID | ITEM_NAME                   | QUANTITY | UNIT_PRICE | LINE_TOTAL |
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+|  1 |                    1 | tessera-01 | Forest Green Varsity Jacket |        2 |      68.00 |     136.00 |
++----+----------------------+------------+-----------------------------+----------+------------+------------+
+
+==== Case 3: unknown product ID (expect 400, was 502 before 3dd859b) ====
+$ curl -s -X POST http://localhost:8000/api/order-processing/order -H 'Content-Type: application/json' -d '<body below>'
+{"items":[{"productId":"no-such-item","quantity":1}],
+ "payment":{"cardNumber":"4111111111111111","expirationDate":"12/30","cvvCode":"123","cardHolderName":"Test Buyer"},
+ "shipping":{"name":"Test Buyer","email":"buyer@example.com","addressLine1":"123 Test St","addressLine2":"","city":"Columbus","state":"OH","zip":"43210"}}
+HTTP 400
+Response: {"productId":"no-such-item","message":"Product not found: no-such-item"}
+
+---- AC-DATA-4: no raw card number / CVV stored ----
+mysql> SHOW COLUMNS FROM cse5234.PAYMENT_INFO;
++------------------+--------------+------+-----+---------+----------------+
+| Field            | Type         | Null | Key | Default | Extra          |
++------------------+--------------+------+-----+---------+----------------+
+| ID               | bigint       | NO   | PRI | NULL    | auto_increment |
+| CARD_HOLDER_NAME | varchar(255) | YES  |     | NULL    |                |
+| CARD_LAST_FOUR   | varchar(4)   | YES  |     | NULL    |                |
+| EXPIRATION_DATE  | varchar(7)   | YES  |     | NULL    |                |
+| HOLDER_NAME      | varchar(255) | YES  |     | NULL    |                |
+| EXP_DATE         | varchar(255) | YES  |     | NULL    |                |
++------------------+--------------+------+-----+---------+----------------+
+mysql> SELECT COUNT(*) FROM cse5234.PAYMENT_INFO;
++-------------------+
+| PAYMENT_INFO_ROWS |
++-------------------+
+|                 0 |
++-------------------+
+mysql> SELECT * FROM cse5234_payment.PAYMENT_TRANSACTION;
++----+------------------------------------------+-------------+------------------+----------+--------+----------+---------------------+
+| ID | CONFIRMATION_TOKEN                       | HOLDER_NAME | CARD_NUM         | EXP_DATE | AMOUNT | STATUS   | CREATED_AT          |
++----+------------------------------------------+-------------+------------------+----------+--------+----------+---------------------+
+|  1 | PAY-f0133e13-ea71-405a-a9a5-7c65d8264f19 | Test Buyer  | ************1111 | 12/30    | 136.00 | APPROVED | 2026-12-14 04:53:21 |
++----+------------------------------------------+-------------+------------------+----------+--------+----------+---------------------+
+$ docker compose logs | grep -c -E '4111111111111111|cvvCode'
+matches: 0

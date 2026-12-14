@@ -1,0 +1,372 @@
+﻿# cmd: docker compose -p cse5234qa up -d --build
+# (separate project name -> fresh db volume built from schema.sql + seed.sql; the older cse5234webapp_db-data volume is left untouched)
+# date: 2026-12-14 04:52:07 UTC
+
+docker :  Image cse5234qa-web Building 
+At line:1 char:739
++ ... ing utf8 $out; docker compose -p cse5234qa up -d --build *>&1 | Out-F ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image cse5234qa-web Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image cse5234qa-inventory Building 
+ Image cse5234qa-payment Building 
+ Image cse5234qa-ship Building 
+ Image cse5234qa-order-processing Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.90kB 0.0s done
+#1 DONE 0.0s
+
+#2 [inventory internal] load build definition from local.Dockerfile
+#2 transferring dockerfile: 951B done
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from Dockerfile
+#3 transferring dockerfile: 510B done
+#3 DONE 0.1s
+
+#4 [payment internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21
+#4 DONE 0.1s
+
+#5 [ship internal] load metadata for docker.io/library/eclipse-temurin:21-jre
+#5 DONE 0.8s
+
+#6 [web internal] load metadata for docker.io/library/node:24-alpine
+#6 DONE 0.8s
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.29-alpine
+#7 DONE 0.8s
+
+#8 [ship internal] load .dockerignore
+#8 transferring context: 73B 0.0s done
+#8 DONE 0.0s
+
+#9 [inventory internal] load build context
+#9 DONE 0.0s
+
+#10 [payment internal] load build context
+#10 DONE 0.0s
+
+#11 [order-processing internal] load build context
+#11 DONE 0.0s
+
+#12 [ship internal] load build context
+#12 DONE 0.0s
+
+#13 [web internal] load .dockerignore
+#13 transferring context: 84B done
+#13 DONE 0.0s
+
+#14 [web internal] load build context
+#14 DONE 0.0s
+
+#15 [ship stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#15 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#15 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b 0.1s done
+#15 DONE 0.1s
+
+#16 [ship build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#16 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.1s done
+#16 DONE 0.1s
+
+#12 [ship internal] load build context
+#12 transferring context: 2.42kB done
+#12 DONE 0.1s
+
+#17 [web stage-1 1/3] FROM docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+#17 resolve docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de 0.1s done
+#17 DONE 0.1s
+
+#18 [web build 1/6] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+#18 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 0.1s done
+#18 DONE 0.1s
+
+#11 [order-processing internal] load build context
+#11 transferring context: 77.24kB 0.0s done
+#11 DONE 0.1s
+
+#10 [payment internal] load build context
+#10 transferring context: 2.27kB done
+#10 DONE 0.1s
+
+#9 [inventory internal] load build context
+#9 transferring context: 16.94kB done
+#9 DONE 0.1s
+
+#14 [web internal] load build context
+#14 transferring context: 56.34kB 0.0s done
+#14 DONE 0.0s
+
+#19 [order-processing build 3/6] COPY order-processing/pom.xml .
+#19 CACHED
+
+#20 [order-processing build 4/6] RUN mvn -B -q --no-transfer-progress dependency:go-offline
+#20 CACHED
+
+#21 [ship build 4/6] RUN mvn -B -q --no-transfer-progress dependency:go-offline
+#21 CACHED
+
+#22 [ship build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#22 CACHED
+
+#23 [ship build 5/6] COPY ship/src ./src
+#23 CACHED
+
+#24 [ship stage-1 3/4] COPY --from=build /build/target/classes ./classes
+#24 CACHED
+
+#25 [ship build 3/6] COPY ship/pom.xml .
+#25 CACHED
+
+#26 [payment build 3/6] COPY payment/pom.xml .
+#26 CACHED
+
+#27 [payment build 5/6] COPY payment/src ./src
+#27 CACHED
+
+#28 [payment stage-1 3/4] COPY --from=build /build/target/classes ./classes
+#28 CACHED
+
+#29 [payment build 4/6] RUN mvn -B -q --no-transfer-progress dependency:go-offline
+#29 CACHED
+
+#30 [payment build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#30 CACHED
+
+#31 [ship stage-1 4/4] COPY --from=build /build/target/libs ./libs
+#31 CACHED
+
+#32 [payment stage-1 4/4] COPY --from=build /build/target/libs ./libs
+#32 CACHED
+
+#33 [web build 2/6] WORKDIR /app
+#33 CACHED
+
+#34 [web build 3/6] COPY package.json package-lock.json ./
+#34 CACHED
+
+#35 [inventory build 5/6] COPY inventory-management/src ./src
+#35 CACHED
+
+#36 [inventory build 3/6] COPY inventory-management/pom.xml .
+#36 CACHED
+
+#37 [payment build 2/6] WORKDIR /build
+#37 CACHED
+
+#38 [payment stage-1 2/4] WORKDIR /app
+#38 CACHED
+
+#39 [inventory build 4/6] RUN mvn -B -q --no-transfer-progress dependency:go-offline
+#39 CACHED
+
+#40 [inventory stage-1 3/4] COPY --from=build /build/target/classes ./classes
+#40 CACHED
+
+#41 [inventory build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#41 CACHED
+
+#42 [web build 4/6] RUN npm ci --no-audit --no-fund
+#42 CACHED
+
+#43 [inventory stage-1 4/4] COPY --from=build /build/target/libs ./libs
+#43 CACHED
+
+#44 [ship] exporting to image
+#44 exporting layers done
+#44 exporting manifest sha256:b3a4108dc75c4065dbdfd7acd6ee41f5a6b791af8df3a7c14e566ee6dfece697
+#44 exporting manifest sha256:b3a4108dc75c4065dbdfd7acd6ee41f5a6b791af8df3a7c14e566ee6dfece697 0.2s done
+#44 exporting config sha256:395fbef3049ecdc34171d82aa63e86341f126c7bbfad903f4f63e51a136fc48c
+#44 ...
+
+#45 [order-processing build 5/6] COPY order-processing/src ./src
+#45 DONE 0.9s
+
+#46 [web build 5/6] COPY . .
+#46 DONE 0.9s
+
+#44 [ship] exporting to image
+#44 exporting config sha256:395fbef3049ecdc34171d82aa63e86341f126c7bbfad903f4f63e51a136fc48c 0.7s done
+#44 exporting attestation manifest sha256:61344539f38b39603cce70668271c689579f5032fab083524774e35ebcbc21a8
+#44 exporting attestation manifest sha256:61344539f38b39603cce70668271c689579f5032fab083524774e35ebcbc21a8 0.3s done
+#44 exporting manifest list sha256:a35d69e61b77ddcd51757313ea5becb4b5bf32319496c91a627a379a1ce081c5
+#44 ...
+
+#47 [inventory] exporting to image
+#47 exporting layers done
+#47 exporting manifest sha256:bfc449795b2420955ad778b57ccde665d6d87c726cc2f90a780d40773ca7a6f1 0.1s done
+#47 exporting config sha256:1fb776f43ca4f73b4aacf88567215a3a6e6df92db4552545e149fef1f6a9bb6e 0.6s done
+#47 exporting attestation manifest sha256:efac6b590f67edb840afc1fa83dc34a8cf9353157e75978c989044488a1d7714 0.3s done
+#47 exporting manifest list sha256:f1fcfcde9fac23c379a30aef2dc72db59f7694ab892a4c356d7b37dc536cc282 0.2s done
+#47 naming to docker.io/library/cse5234qa-inventory:latest 0.0s done
+#47 unpacking to docker.io/library/cse5234qa-inventory:latest 0.0s done
+#47 DONE 1.6s
+
+#48 [payment] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:163061567ac84bfa366ca8c9749e4ec2e1b781604db8194401b52da9e6f4a2f2 0.2s done
+#48 exporting config sha256:0b5a542f5f23a609b5b4bd4c859ac4b885892fce5d18959eda9d19f8b713506d 0.7s done
+#48 exporting attestation manifest sha256:5fd5e9fd008109677b3717da488bc8332443416ca475dd84e459346b3ece622e 0.3s done
+#48 exporting manifest list sha256:e76e55b6c01a574b741e5ae9d5ab006c7878b54ea32935623df4e4848bf7aa2b 0.2s done
+#48 naming to docker.io/library/cse5234qa-payment:latest 0.0s done
+#48 unpacking to docker.io/library/cse5234qa-payment:latest 0.0s done
+#48 DONE 1.6s
+
+#44 [ship] exporting to image
+#44 exporting manifest list sha256:a35d69e61b77ddcd51757313ea5becb4b5bf32319496c91a627a379a1ce081c5 0.2s done
+#44 naming to docker.io/library/cse5234qa-ship:latest 0.0s done
+#44 unpacking to docker.io/library/cse5234qa-ship:latest 0.0s done
+#44 DONE 1.6s
+
+#49 [web build 6/6] RUN npm run build
+#49 ...
+
+#50 [inventory] resolving provenance for metadata file
+#50 DONE 0.2s
+
+#51 [payment] resolving provenance for metadata file
+#51 DONE 0.1s
+
+#52 [ship] resolving provenance for metadata file
+#52 DONE 0.0s
+
+#49 [web build 6/6] RUN npm run build
+#49 1.484 
+#49 1.484 > lab5-app@0.0.0 build
+#49 1.484 > tsc -b && vite build
+#49 1.484 
+#49 ...
+
+#53 [order-processing build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#53 ...
+
+#49 [web build 6/6] RUN npm run build
+#49 6.196 vite v8.3.4 building client environment for production...
+#49 6.212 transforming...
+#49 6.417 ✓ 115 modules transformed.
+#49 6.638 rendering chunks...
+#49 6.702 computing gzip size...
+#49 6.708 dist/index.html                                        0.63 kB │ gzip:  0.38 kB
+#49 6.708 dist/assets/checkout-frame-DaNDn6UB.svg                4.89 kB │ gzip:  1.88 kB
+#49 6.708 dist/assets/pixel-star-BQU9VJrP.png                  214.92 kB
+#49 6.708 dist/assets/pixel-scarecrow-DL937xVL.png             560.12 kB
+#49 6.708 dist/assets/pixel-bunny-payment-DvKOKCG2.png         625.54 kB
+#49 6.708 dist/assets/pixel-bunny-shipping-3lLrpk9K.png        643.37 kB
+#49 6.708 dist/assets/pixel-stitched-heart-Cm9Y_u33.png        657.34 kB
+#49 6.708 dist/assets/pixel-scarecrow-peace-CsIqE4H9.png       870.82 kB
+#49 6.708 dist/assets/pixel-scarecrow-arrow-DNsjhP6L.png       992.00 kB
+#49 6.708 dist/assets/pixel-bunny-white-ioA3m0_y.png         1,090.25 kB
+#49 6.708 dist/assets/pixel-bunny-black-CGqXRkHV.png         1,146.50 kB
+#49 6.708 dist/assets/pixel-bunny-pair-CBD4wWGn.png          1,257.29 kB
+#49 6.708 dist/assets/pixel-collectibles-frame-B5EFlyZs.png  1,413.12 kB
+#49 6.708 dist/assets/index-Vl8wsqxN.css                        53.98 kB │ gzip: 10.17 kB
+#49 6.708 dist/assets/index-Bjnj7ecu.js                        309.49 kB │ gzip: 94.27 kB
+#49 6.708 
+#49 6.709 ✓ built in 510ms
+#49 DONE 7.2s
+
+#53 [order-processing build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#53 ...
+
+#54 [web stage-1 2/3] COPY nginx.local.conf /etc/nginx/conf.d/default.conf
+#54 CACHED
+
+#55 [web stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+#55 DONE 0.2s
+
+#53 [order-processing build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#53 ...
+
+#56 [web] exporting to image
+#56 exporting layers
+#56 ...
+
+#53 [order-processing build 6/6] RUN mvn -B -q --no-transfer-progress -DskipTests compile dependency:copy-dependencies         -DincludeScope=runtime -DoutputDirectory=target/libs
+#53 DONE 7.9s
+
+#38 [order-processing stage-1 2/4] WORKDIR /app
+#38 CACHED
+
+#57 [order-processing stage-1 3/4] COPY --from=build /build/target/classes ./classes
+#57 DONE 0.1s
+
+#56 [web] exporting to image
+#56 ...
+
+#58 [order-processing stage-1 4/4] COPY --from=build /build/target/libs ./libs
+#58 DONE 0.1s
+
+#56 [web] exporting to image
+#56 exporting layers 0.9s done
+#56 exporting manifest sha256:8c9af9114415ff71fed77268913437a64d4dd3f2eb8c21f7b964297e2527e472 0.1s done
+#56 exporting config sha256:fc9b0691bf2a8f506ca267e2dd142955854a52ed1b4d16c11818e576ce12703c 0.1s done
+#56 exporting attestation manifest sha256:b415c085bbcc46e09ab47c0870c281d33acc7a41d38c7fc03def1d7b910e0acf 0.1s done
+#56 exporting manifest list sha256:4c1d4f9f38aac1b9e8b8b7d624f8e05a66d1a2bd2b9e6d90434b22349cc648f2
+#56 exporting manifest list sha256:4c1d4f9f38aac1b9e8b8b7d624f8e05a66d1a2bd2b9e6d90434b22349cc648f2 0.0s done
+#56 naming to docker.io/library/cse5234qa-web:latest done
+#56 unpacking to docker.io/library/cse5234qa-web:latest
+#56 unpacking to docker.io/library/cse5234qa-web:latest 0.2s done
+#56 DONE 1.4s
+
+#59 [order-processing] exporting to image
+#59 ...
+
+#60 [web] resolving provenance for metadata file
+#60 DONE 0.0s
+
+#59 [order-processing] exporting to image
+#59 exporting layers 1.4s done
+#59 exporting manifest sha256:337366ca4cc6a667d40f91f5a14f5f813786773fdcccdd365c863096a926371d 0.0s done
+#59 exporting config sha256:181cbf52a5dc309c82555d0d1447b6f910376f4107d165d16feff6124ea4a86e 0.0s done
+#59 exporting attestation manifest sha256:807a60a987e86a8404d7c45c347c730ba2c9019b31559aa7e25558266c71df00 0.1s done
+#59 exporting manifest list sha256:34f86baceb2c74bd2f2692fc8f439cc9c26365573acae4d6a02b4922d78be84f
+#59 exporting manifest list sha256:34f86baceb2c74bd2f2692fc8f439cc9c26365573acae4d6a02b4922d78be84f 0.0s done
+#59 naming to docker.io/library/cse5234qa-order-processing:latest done
+#59 unpacking to docker.io/library/cse5234qa-order-processing:latest
+#59 unpacking to docker.io/library/cse5234qa-order-processing:latest 0.3s done
+#59 DONE 1.9s
+
+#61 [order-processing] resolving provenance for metadata file
+#61 DONE 0.0s
+ Image cse5234qa-web Built 
+ Image cse5234qa-payment Built 
+ Image cse5234qa-ship Built 
+ Image cse5234qa-inventory Built 
+ Image cse5234qa-order-processing Built 
+ Network cse5234qa_default Creating 
+ Network cse5234qa_default Created 
+ Volume cse5234qa_db-data Creating 
+ Volume cse5234qa_db-data Created 
+ Container cse5234qa-db-1 Creating 
+ Container cse5234qa-db-1 Created 
+ Container cse5234qa-ship-1 Creating 
+ Container cse5234qa-inventory-1 Creating 
+ Container cse5234qa-payment-1 Creating 
+ Container cse5234qa-ship-1 Created 
+ Container cse5234qa-payment-1 Created 
+ Container cse5234qa-inventory-1 Created 
+ Container cse5234qa-order-processing-1 Creating 
+ Container cse5234qa-order-processing-1 Created 
+ Container cse5234qa-web-1 Creating 
+ Container cse5234qa-web-1 Created 
+ Container cse5234qa-db-1 Starting 
+ Container cse5234qa-db-1 Started 
+ Container cse5234qa-db-1 Waiting 
+ Container cse5234qa-db-1 Waiting 
+ Container cse5234qa-db-1 Waiting 
+ Container cse5234qa-db-1 Healthy 
+ Container cse5234qa-inventory-1 Starting 
+ Container cse5234qa-db-1 Healthy 
+ Container cse5234qa-payment-1 Starting 
+ Container cse5234qa-db-1 Healthy 
+ Container cse5234qa-ship-1 Starting 
+ Container cse5234qa-payment-1 Started 
+ Container cse5234qa-inventory-1 Started 
+ Container cse5234qa-ship-1 Started 
+ Container cse5234qa-db-1 Waiting 
+ Container cse5234qa-db-1 Healthy 
+ Container cse5234qa-order-processing-1 Starting 
+ Container cse5234qa-order-processing-1 Started 
+ Container cse5234qa-web-1 Starting 
+ Container cse5234qa-web-1 Started 
+# exit code: 0
