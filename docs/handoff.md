@@ -271,6 +271,23 @@ Every role session appends an entry here when it finishes, or when its context i
 **User prompts received in this session**
 - "Lin, my mistake, reassign by roles.md: test result and review findings to Wang, architecture and README to David, report and demo script to Lisa. Qiang and Mei only do code. update handoff.md and commit"
 
+### 2026-12-14 04:35 UTC · PM Lin · DONE (push status)
+
+**Push status**
+- Commits `0a17736`, `a7b42f6`, `3e89c72`, `ea76753`, `4215815` are on `personal/main`. The user pushed them from their own machine (`git push personal 4215815:refs/heads/main`). Nothing was pushed to `team`.
+- The Claude sessions cannot push: SSH to github.com is blocked from the session's shell, and the cloud session has no GitHub access to the repo.
+- Pre-push checks (PM Lin, 04:30 UTC): `git status` clean; no `.env` in any of the 5 commits (`.env` is git-ignored and untracked); only `.env.example` and `frontend/.env.example`, both placeholders.
+- Later commits: the user has connected GitHub to Claude and asked the sessions to help push them to `personal` (never `team`). Push only when the user asks, only already-committed work, after a clean `git status` and a `.env` check; push by commit (`git push personal <sha>:refs/heads/main`) so other roles' later commits are not sent by accident.
+- How to push from a Claude session: the device shell cannot reach github.com over SSH, so push from the cloud session's HTTPS clone of `RJ-AJ-123/CSE5234WebApp` (verified 04:36 UTC: its `main` is at `4215815`). Bring the commits over with `git bundle create .git/<name>.bundle main ^personal/main`, fetch the bundle in the clone, and push the exact commit.
+- Leftover helper file `.git/pmlin-push.bundle` (not tracked) can be deleted.
+
+**Files changed**
+- `docs/handoff.md` – this entry
+
+**User prompts received in this session**
+- "Lin, push all local commits to my personal repo now, it stay private. before push check git status is clean and no .env is in the commit. dont push to the team remote. tell me the commit list after push"
+- "i pushed 4215815 to personal myself. update handoff.md push status. later commits you guys help me push. i connect github with claude" (edited from: "... later commits i will push myself too")
+
 ### 2026-12-14 04:40 UTC · Frontend Mei · DONE
 
 **What I did**
