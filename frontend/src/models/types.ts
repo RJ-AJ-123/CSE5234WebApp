@@ -29,6 +29,8 @@ export interface PaymentInfo {
 
 export interface ShippingInfo {
   name: string;
+  /** Customer contact email (synthetic in this demo store). */
+  email: string;
   addressLine1: string;
   addressLine2: string;
   city: string;

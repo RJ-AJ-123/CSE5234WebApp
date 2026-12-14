@@ -40,6 +40,27 @@ function ShippingForm({ value, onChange, showErrors = false }: ShippingFormProps
         </div>
       </div>
       <div className="checkout-field">
+        <label htmlFor={`${formId}-email`}>Email</label>
+        <div className="checkout-field-control">
+          <input
+            id={`${formId}-email`}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            spellCheck={false}
+            value={value.email}
+            onChange={handleChange('email')}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? `${formId}-email-error` : undefined}
+          />
+          {errors.email && (
+            <p id={`${formId}-email-error`} className="checkout-field-error" role="alert">
+              {errors.email}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="checkout-field">
         <label htmlFor={`${formId}-addressLine1`}>Address Line 1</label>
         <div className="checkout-field-control">
           <input

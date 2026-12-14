@@ -9,10 +9,24 @@ export interface PaymentFieldErrors {
 
 export interface ShippingFieldErrors {
   name?: string;
+  email?: string;
   addressLine1?: string;
   city?: string;
   state?: string;
   zip?: string;
+}
+
+// Practical check, not full RFC 5322: one @, no spaces, and a dot in the domain
+// followed by at least two letters (e.g. name@example.com).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function getEmailError(email: string): string | undefined {
+  const trimmed = email.trim();
+  if (!trimmed) return 'Email is required.';
+  if (trimmed.length > 254 || !EMAIL_PATTERN.test(trimmed)) {
+    return 'Enter a valid email address (e.g. name@example.com).';
+  }
+  return undefined;
 }
 
 function isExpirationValid(value: string): boolean {
@@ -71,6 +85,10 @@ export function getShippingErrors(shipping: ShippingInfo): ShippingFieldErrors {
 
   if (!shipping.name.trim()) {
     errors.name = 'Name is required.';
+  }
+  const emailError = getEmailError(shipping.email);
+  if (emailError) {
+    errors.email = emailError;
   }
   if (!shipping.addressLine1.trim()) {
     errors.addressLine1 = 'Address is required.';

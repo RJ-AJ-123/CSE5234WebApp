@@ -20,6 +20,7 @@ const EMPTY_PAYMENT: PaymentInfo = {
 
 const EMPTY_SHIPPING: ShippingInfo = {
   name: '',
+  email: '',
   addressLine1: '',
   addressLine2: '',
   city: '',

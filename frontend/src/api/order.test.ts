@@ -4,7 +4,7 @@ import { placeOrder, type OrderRequest } from './order';
 const order: OrderRequest = {
   items: [{ productId: 'tessera-01', quantity: 1 }],
   payment: { cardHolderName: 'Ada', cardNumber: '4111111111111111', expirationDate: '12/30', cvvCode: '123' },
-  shipping: { name: 'Ada', addressLine1: '1 Main St', addressLine2: '', city: 'Columbus', state: 'OH', zip: '43210' },
+  shipping: { name: 'Ada', email: 'ada@example.com', addressLine1: '1 Main St', addressLine2: '', city: 'Columbus', state: 'OH', zip: '43210' },
 };
 
 function respond(status: number, body: unknown) {

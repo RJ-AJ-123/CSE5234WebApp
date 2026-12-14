@@ -11,6 +11,7 @@ const validPayment: PaymentInfo = {
 
 const validShipping: ShippingInfo = {
   name: 'Ada Lovelace',
+  email: 'ada@example.com',
   addressLine1: '281 W Lane Ave',
   addressLine2: '',
   city: 'Columbus',

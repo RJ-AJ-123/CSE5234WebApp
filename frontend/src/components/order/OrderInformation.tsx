@@ -27,6 +27,7 @@ function OrderInformation({ payment, shipping }: OrderInformationProps) {
         </header>
         <address className="order-info-body">
           <strong>{shipping.name.trim() || NOT_PROVIDED}</strong>
+          <span>{shipping.email.trim() || NOT_PROVIDED}</span>
           <span>{shipping.addressLine1.trim() || NOT_PROVIDED}</span>
           {shipping.addressLine2.trim() && <span>{shipping.addressLine2.trim()}</span>}
           <span>{cityLine || NOT_PROVIDED}</span>
