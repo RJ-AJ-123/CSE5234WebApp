@@ -78,7 +78,7 @@ SELECT CONFIRMATION_NUMBER, CUSTOMER_EMAIL, TOTAL_PRICE, STATUS FROM CUSTOMER_OR
 
 ### Manual setup (without Docker)
 
-Prerequisites: Node.js **22.12+** (Vitest 5 and Vite 8 do not run on older Node), JDK 21, **Maven 3.9+** (Maven 3.8 fails to compile `batch-processor`), and a MySQL 8 server.
+Prerequisites: Node.js **22.12+** (Vitest 5 and Vite 8 do not run on older Node), JDK 21, Maven 3.8+ (3.9 recommended), and a MySQL 8 server.
 
 1. Load the store database (`schema.sql` creates `cse5234`; on an existing database run the migrations instead, see [`services/database/README.md`](services/database/README.md)):
 
@@ -154,4 +154,4 @@ docker run --rm -v "$PWD/services:/src" -w /src maven:3.9-eclipse-temurin-21 \
 
 ## Deployment
 
-GitHub Actions workflows in `.github/workflows/` package each service and deploy it to AWS Lambda, and deploy the frontend to AWS Amplify. They read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the repository's Actions secrets; no credentials are stored in the repository. The frontend workflow also needs the repository variable `VITE_API_URL` (the API Gateway stage URL, `https://<api-id>.execute-api.us-east-2.amazonaws.com/dev`). How each local component maps to its AWS service is in [`docs/architecture.md`](docs/architecture.md#3-cloud-mapping-local-component--aws-service).
+GitHub Actions workflows in `.github/workflows/` package each service and deploy it to AWS Lambda, and deploy the frontend to AWS Amplify. They read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the repository's Actions secrets; no credentials are stored in the repository. The frontend workflow also needs two repository variables (Settings → Secrets and variables → Actions → Variables): `VITE_API_URL` (the API Gateway stage URL, `https://<api-id>.execute-api.us-east-2.amazonaws.com/dev`) and `AMPLIFY_APP_ID` (the ID of the Amplify app `cse5234-store`). `infra/teardown.sh` takes the AWS IDs as environment variables; see [`infra/README.md`](infra/README.md). How each local component maps to its AWS service is in [`docs/architecture.md`](docs/architecture.md#3-cloud-mapping-local-component--aws-service).

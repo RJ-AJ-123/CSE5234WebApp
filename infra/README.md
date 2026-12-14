@@ -35,7 +35,7 @@ Requirements: AWS CLI v2 and a profile for the team account (`aws configure --pr
 
 Resources that no longer exist are reported as `[skip]`, so the script can be rerun safely. The resources are listed at the top of the script.
 
-The Amplify app and the REST API are addressed by the IDs given in `AMPLIFY_APP_ID` and `API_GATEWAY_ID`, because their names are not unique in an account. Security groups are looked up by name inside `VPC_ID` (names are unique per VPC). Before anything is deleted, the script checks that each ID still has the expected name and each security group is in `VPC_ID`; if not, it stops without deleting anything. The other resources are looked up by names that AWS keeps unique per account and region.
+The Amplify app and the REST API are addressed by the IDs given in `AMPLIFY_APP_ID` and `API_GATEWAY_ID`, because their names are not unique in an account. Security groups are looked up by name inside `VPC_ID` (names are unique per VPC). Before anything is deleted, the script checks that each ID still has the expected name and each security group is in `VPC_ID`; if not, or if a security group name matches more than one group in the VPC, it stops with `STOP: ...` and deletes nothing (the message says "Fix the IDs at the top of the script"; for these cases fix the environment variables or the duplicate group instead). The other resources are looked up by names that AWS keeps unique per account and region.
 
 ### What it does not delete
 
