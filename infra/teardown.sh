@@ -21,11 +21,11 @@ REGION="us-east-2"
 ACCOUNT_ID="${AWS_ACCOUNT_ID:?Set AWS_ACCOUNT_ID to the 12-digit team account ID}"
 CONFIRM_PHRASE="delete cse5234"
 
-VPC_ID="vpc-0036402f8c71a7ba6"
-# Amplify apps, REST APIs and security groups are addressed by ID, because their
-# names are not unique in an account. Each entry is "id:expected-name"; the
-# script stops before deleting anything if a live resource's name (or VPC) differs.
-AMPLIFY_APPS=("de0zay2sb7mre:cse5234-store")
+VPC_ID="${VPC_ID:?Set VPC_ID to the ID of the VPC that holds database-1}"
+# Amplify apps and REST APIs are addressed by ID, because their names are not
+# unique in an account. Each entry is "id:expected-name"; the script stops before
+# deleting anything if a live resource's name differs.
+AMPLIFY_APPS=("${AMPLIFY_APP_ID:?Set AMPLIFY_APP_ID to the cse5234-store Amplify app ID}:cse5234-store")
 REST_APIS=("${API_GATEWAY_ID:?Set API_GATEWAY_ID to the cse5234-api REST API ID}:cse5234-api")
 EVENT_RULES=("order_processing_trigger_shipping")
 SCHEDULES=("batch-processor-every-15-min")   # EventBridge Scheduler schedules (default group)
@@ -35,14 +35,10 @@ EXTRA_IAM_ROLES=("Amazon_EventBridge_Invoke_Sns_1219913457" "batch-processor-sch
 DB_INSTANCES=("database-1")
 DB_SNAPSHOTS=("database-1-snapshot")
 DB_SUBNET_GROUPS=("rds-ec2-db-subnet-group-1")
-# Security groups used only between the Lambdas and RDS (all in VPC_ID). They
-# reference each other, so their rules are revoked before they are deleted.
-SECURITY_GROUPS=(
-  "sg-0597612ec16b1bb79:lambda-rds-1"
-  "sg-0760e7c971b61e078:lambda-rds-2"
-  "sg-02b181619fdad89f0:lambda-rds-3"
-  "sg-0418dca418230470e:rds-lambda-1"
-)
+# Security groups used only between the Lambdas and RDS. They are looked up by
+# name inside VPC_ID (names are unique per VPC). They reference each other, so
+# their rules are revoked before they are deleted.
+SECURITY_GROUP_NAMES=("lambda-rds-1" "lambda-rds-2" "lambda-rds-3" "rds-lambda-1")
 
 # ---------------------------------------------------------------------------
 # Arguments
@@ -111,11 +107,18 @@ for entry in "${REST_APIS[@]}"; do
   live="$(aws_read apigateway get-rest-api --rest-api-id "${entry%%:*}" --query name --output text 2>/dev/null)"
   [[ -z "$live" || "$live" == "${entry#*:}" ]] || mismatch "REST API ${entry%%:*} is named '$live', expected '${entry#*:}'"
 done
-for entry in "${SECURITY_GROUPS[@]}"; do
-  live="$(aws_read ec2 describe-security-groups --group-ids "${entry%%:*}" \
-    --query 'SecurityGroups[0].[GroupName,VpcId]' --output text 2>/dev/null)"
-  [[ -z "$live" || "$live" == "${entry#*:}"$'\t'"$VPC_ID" ]] \
-    || mismatch "security group ${entry%%:*} is '$live', expected '${entry#*:}' in $VPC_ID"
+aws_read ec2 describe-vpcs --vpc-ids "$VPC_ID" >/dev/null 2>&1 \
+  || echo "  note: VPC $VPC_ID not found; its security groups will show as [skip]"
+# Resolve each security group name to its ID inside VPC_ID. A missing group is
+# skipped later; a name matching more than one group stops the run.
+SECURITY_GROUPS=()   # "id:name"
+for name in "${SECURITY_GROUP_NAMES[@]}"; do
+  ids="$(aws_read ec2 describe-security-groups \
+    --filters "Name=vpc-id,Values=$VPC_ID" "Name=group-name,Values=$name" \
+    --query 'SecurityGroups[].GroupId' --output text 2>/dev/null)"
+  read -r -a id_list <<< "$ids"
+  (( ${#id_list[@]} <= 1 )) || mismatch "security group name '$name' matches ${#id_list[@]} groups in $VPC_ID: $ids"
+  (( ${#id_list[@]} == 1 )) && SECURITY_GROUPS+=("${id_list[0]}:$name")
 done
 
 if (( DRY_RUN )); then
@@ -272,11 +275,12 @@ done
 # 8. Security groups. Lambda network interfaces are released some minutes
 #    after the functions are deleted, so deletion is retried.
 # ---------------------------------------------------------------------------
-section "Security groups"
+section "Security groups (in $VPC_ID)"
 SG_IDS=()
-for entry in "${SECURITY_GROUPS[@]}"; do
-  sg_id="${entry%%:*}" name="${entry#*:}"
-  if ! aws_read ec2 describe-security-groups --group-ids "$sg_id" >/dev/null 2>&1; then missing "$name ($sg_id)"; continue; fi
+for name in "${SECURITY_GROUP_NAMES[@]}"; do
+  sg_id=""
+  for entry in "${SECURITY_GROUPS[@]}"; do [[ "${entry#*:}" == "$name" ]] && sg_id="${entry%%:*}"; done
+  if [[ -z "$sg_id" ]] || ! aws_read ec2 describe-security-groups --group-ids "$sg_id" >/dev/null 2>&1; then missing "$name"; continue; fi
   found "$name ($sg_id)"
   SG_IDS+=("$sg_id")
 done

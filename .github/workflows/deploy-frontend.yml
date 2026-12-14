@@ -20,7 +20,8 @@ concurrency:
 
 env:
   AWS_REGION: us-east-2
-  AMPLIFY_APP_ID: de0zay2sb7mre
+  # Amplify app ID of cse5234-store. Set it as the repository variable AMPLIFY_APP_ID.
+  AMPLIFY_APP_ID: ${{ vars.AMPLIFY_APP_ID }}
   AMPLIFY_BRANCH: main
   # API Gateway stage URL, e.g. https://<api-id>.execute-api.us-east-2.amazonaws.com/dev
   # Set it as the repository variable VITE_API_URL; Vite bakes it into the build.
