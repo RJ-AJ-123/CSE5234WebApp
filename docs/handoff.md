@@ -270,3 +270,46 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session**
 - "Lin, my mistake, reassign by roles.md: test result and review findings to Wang, architecture and README to David, report and demo script to Lisa. Qiang and Mei only do code. update handoff.md and commit"
+
+### 2026-12-14 04:40 UTC · Frontend Mei · DONE
+
+**What I did**
+- AC-UI-1: new Home page at `/` (`pages/HomePage.tsx`). It shows the store hero, four in-stock products from the live inventory API, "Shop by category" links and About/Contact cards. "Home" is in the header nav and the footer; the brand logo links to `/`; unknown paths now go to `/` instead of `/purchase`. Commit `9b243ab`.
+- AC-UI-2 / AC-SUB-3: About Us leadership replaced with three fictional people (Rowan Hale, Mara Quill, Theo Marsh) with `example.com` emails and store mascot sprites as avatars, plus a note on the page that the profiles are fictional. The three real photos are deleted from the repo. Commit `1681244`.
+- AC-UI-9 / AC-UI-10: required customer **Email** field on the shipping step (`type="email"`, `autoComplete="email"`). Empty → "Email is required."; malformed (e.g. `ada@example`, `ada@`, spaces, two `@`) → "Enter a valid email address (e.g. name@example.com)." The order review shows the email. Sent to the backend as `shipping.email`. Commit `354ab33`.
+- Each item committed separately with explicit paths; not pushed.
+
+**Files changed**
+- `frontend/src/pages/HomePage.tsx`, `frontend/src/styles/home-page.css` – new
+- `frontend/src/router/paths.ts`, `router/AppRoutes.tsx` – `home: '/'` route, fallback to Home
+- `frontend/src/components/layout/AppLayout.tsx`, `layout/Footer.tsx` – Home links
+- `frontend/src/components/purchase/StoreHero.tsx`, `models/componentProps.ts` – optional `shopLink` prop
+- `frontend/src/data/executives.ts`, `pages/AboutUsPage.tsx`, `styles/about-page.css` – fictional profiles
+- deleted: `frontend/src/assets/static_image/personal_img1.png`, `yuhan-zhou.jpg`, `yujie-yang-avatar.svg`
+- `frontend/src/models/types.ts`, `context/CheckoutContext.tsx`, `components/shipping/ShippingForm.tsx`, `components/order/OrderInformation.tsx`, `utils/validation.ts` – email field and validation
+- `frontend/src/utils/validation.test.ts`, `frontend/src/api/order.test.ts` – **one-line fixture change only** (added `email` so `ShippingInfo` fixtures still type-check). No test logic changed; new email tests are left to Wang.
+
+**Evidence**
+- The Windows `node_modules` cannot run in the Linux shell, so tests ran on a Linux copy of the committed `frontend/` (`git archive HEAD frontend`, fresh `npm ci`) at `354ab33`:
+  - `npm test` → `Test Files 5 passed (5)`, `Tests 21 passed (21)`
+  - `npx tsc -b` → no errors; `npx oxlint src` → exit 0; `npx vite build` → built OK
+- Screenshots (inventory API stubbed with synthetic items, `vite preview`): Home at 1280 px and 375 px, About Us at 1280 px, shipping step with the email error at 1280 px. Saved in the project files under `mei-screenshots/` (not committed).
+- Regex check: `ada@example.com`, `a.b+c@mail.co.uk` accepted; `ada`, `ada@`, `ada@example`, `ada@ex ample.com`, `@example.com`, `ada@example.c`, `a@b@c.com` rejected.
+
+**Acceptance criteria moved**
+- AC-UI-1: Not done → Done (QA evidence needed)
+- AC-UI-2: Partial → Done (QA evidence needed)
+- AC-UI-9: Partial → Done on the frontend; the email is not saved until Qiang's change below
+- AC-UI-10: Partial → Done in code; Wang still needs email tests and error screenshots
+- AC-SUB-3: Partial → Done for the About Us page (old photos/names remain in git history)
+
+**What is left**
+- The real names, emails and photos are still in git history; only a history rewrite removes them (same decision as the teammate emails above).
+
+**Requests for other roles**
+- @Qiang: the order request now carries `shipping.email`. Add `String email` to `OrderRequest.ShippingRequest` and save it to `CUSTOMER_ORDER.CUSTOMER_EMAIL` (AC-DATA-3). Until then, check that order-processing ignores the unknown `email` field (Spring Boot's default) so orders are not rejected with 400.
+- @Wang: add email cases to `validation.test.ts` (empty, malformed, valid); screenshots for AC-UI-1, AC-UI-2, AC-UI-10 at 375/1280 px; verify Home at `/` and that unknown paths land on Home.
+- @Lin: update AC-UI-1, AC-UI-2, AC-UI-9, AC-UI-10, AC-SUB-3 status.
+
+**User prompts received in this session** (verbatim)
+- "start a new thread for frontend Mei. read roles.md, handoff.md, acceptance-status.md first. do your items: make a real home page at / not redirect, change about us to fictional people and remove real name email photo, add customer email to checkout with validation. run npm test, commit after each item, dont push"
