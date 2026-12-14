@@ -378,3 +378,56 @@ Every role session appends an entry here when it finishes, or when its context i
 **User prompts received in this session**
 - "start a new thread for backend Qiang. read roles.md, handoff.md, acceptance-status.md first. do your items: save confirmation number, total and unit price into database with a migration, return 400 or 404 not 502 when product id not exist, and make sure order is one transaction with a test. run mvn test, commit after each item, dont push"
 - "那条"在 RDS 上执行 migration 003"要先确认 AWS 上的数据库还在不在。如果已经 teardown 了，只在本地 Docker 跑就行，作业允许全部本地运行" (written in the earlier Qiang thread, passed on to this session)
+
+### 2026-12-14 05:00 UTC · QA Wang · DONE
+
+**What I did**
+- Reviewed Qiang's new tests (`f3c72f2`, `3dd859b`, `64c2d69`, `b8987c2`): all sound; verdict per test in `docs/review-findings.md`.
+- Added 15 customer-email cases to `frontend/src/utils/validation.test.ts` (empty, blank, 8 malformed, 3 valid, trimming, >254 chars, only `email` flagged). Commit `c502922`.
+- Ran every frontend and service test suite natively on the Windows machine and saved the raw output to `docs/test-results/`. Commit `ff2b966`.
+- Started the stack with `docker compose -p cse5234qa up -d --build` (fresh DB volume; the older `cse5234webapp_db-data` volume was not touched) and ran a successful order, an insufficient-stock order and an unknown-product order through the nginx gateway, with `ITEM`, `CUSTOMER_ORDER`, line item and shipping rows before and after. Also checked AC-DATA-4 on the live DB and logs. Commit `87605e4`.
+- Wrote `docs/review-findings.md`: F-1 (unknown product 502 → 400), F-2 (`CARD_NUM`/`CVV`), F-3, F-4, and the test review. Commit `9772250`.
+- Path note: the user asked for `docs/test-results/` and `docs/review-findings.md`; `roles.md` names `docs/qa/test-results.md` and `docs/qa/review-findings.md`. I used the user's paths.
+
+**Files changed**
+- `frontend/src/utils/validation.test.ts` – 15 email test cases
+- `docs/test-results/README.md` – summary of all runs, integration table
+- `docs/test-results/*.txt` – raw output: `npm-test-frontend`, `mvn-<service>` ×5, `mvn-batch-processor-maven39-jdk21`, `compose-up`, `integration-demo`
+- `docs/review-findings.md` – new
+- `docs/handoff.md` – this entry
+
+**Evidence**
+- `npm test` (Node v24.3.0): Test Files 5 passed, **Tests 36 passed**.
+- `mvn -B test` (JDK 25.0.2, Maven 3.8.1): inventory-management **11**, order-processing **27**, payment **6**, ship **12**; all 0 failures, BUILD SUCCESS.
+- batch-processor: **BUILD FAILURE** with Maven 3.8.1 ("Source option 5 is no longer supported"); BUILD SUCCESS with Maven 3.9.16 / JDK 21 in `maven:3.9-eclipse-temurin-21`; no tests in the module (F-3).
+- Integration (`docs/test-results/integration-demo.txt`):
+  - before: tessera-01 stock 15, tessera-02 13; 0 orders / 0 lines / 0 shipping rows
+  - success (tessera-01 × 2) → 200 `CONF-000001`; tessera-01 15 → 13; 1 / 1 / 1 rows; order has email `buyer@example.com`, total 136.00, token `PAY-…`; line unit 68.00, total 136.00
+  - insufficient (tessera-01 × 1 + tessera-02 × 14) → 409 `{"availableQuantity":13,"productId":"tessera-02"}`; stock and row counts unchanged
+  - unknown product → 400 `{"productId":"no-such-item","message":"Product not found: no-such-item"}`
+  - `PAYMENT_INFO` has no `CARD_NUM`/`CVV`, 0 rows; `PAYMENT_TRANSACTION.CARD_NUM = ************1111`; `docker compose logs` has 0 matches for the card number or `cvvCode`
+
+**Acceptance criteria moved**
+- AC-TEST-2: Not done → Met (`docs/test-results/`)
+- AC-TEST-3: Not done → Met (`integration-demo.txt`)
+- AC-TEST-4: Not done → Met (`docs/review-findings.md`, F-1 and F-2 with fix and re-verification)
+- AC-INT-1, AC-INT-2: Done → Met (real MySQL before/after)
+- AC-INT-4: Done → Met (`compose-up.txt`, stack served the demo)
+- AC-BIZ-5: unknown-product part verified (400); remaining gaps from Qiang's entry still open, plus F-4
+- AC-DATA-3: Done → Met locally (number, total, email, unit price, line total saved)
+- AC-DATA-4: Partial → Met for local; RDS still open (migration 003)
+- AC-UI-9 / AC-UI-10: email tests added; screenshots still missing
+- AC-UI-12: one order only; the two-order uniqueness run is still needed
+
+**What is left**
+- Screenshots at 375 px / 1280 px (AC-UI-5, AC-UI-1, AC-UI-2, AC-UI-10) and a two-order run for AC-UI-12.
+- Re-verify F-3 / F-4 after Qiang's fix.
+- The QA stack `cse5234qa` is still running on ports 8000 and 3307; stop it with `docker compose -p cse5234qa down` (add `-v` to drop its DB volume).
+
+**Requests for other roles**
+- @Qiang: F-3 (pin `maven-compiler-plugin` in `services/batch-processor/pom.xml`), F-4 (optional `message` in the 409 body).
+- @Lin: update AC-TEST-2/3/4, AC-INT-1/2/4, AC-DATA-3/4 in `acceptance.md` / `acceptance-status.md`; decide whether the QA paths should move to `docs/qa/` to match `roles.md`.
+- @Lisa: reuse the `SELECT`s in `integration-demo.txt` for the demo script (AC-DEMO-5); F-1 and F-2 are the "review finding and correction" examples for the report.
+
+**User prompts received in this session** (verbatim)
+- "start a new thread for QA Wang with remote control on my computer, folder D:\workspace\CSE5234WebApp. read roles.md, handoff.md, acceptance-status.md first. 1) review Qiang new tests and add email test case for frontend 2) run all frontend and service tests, save real output to docs/test-results 3) docker compose up, demo success order and out of stock order, save ITEM and order table before and after 4) write docs/review-findings.md, include the 502 bug and the CARD_NUM CVV issue. commit each, tell me if anything fail"
