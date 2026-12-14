@@ -14,7 +14,7 @@ function Footer() {
     <footer className="site-footer">
       <div className="site-footer-main">
         <div className="site-footer-identity">
-          <Link className="site-footer-brand" to={PATHS.purchase}>
+          <Link className="site-footer-brand" to={PATHS.home}>
             <img className="pixel-art" src={stitchedHeart} alt="" width="72" height="72" />
             <span>TESSERA</span>
           </Link>
@@ -37,6 +37,9 @@ function Footer() {
           <div className="site-footer-column">
             <h2 className="site-footer-heading">About</h2>
             <ul>
+              <li>
+                <Link to={PATHS.home}>Home</Link>
+              </li>
               <li>
                 <Link to={PATHS.aboutUs}>About us</Link>
               </li>

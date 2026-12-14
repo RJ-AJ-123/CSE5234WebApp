@@ -1,6 +1,8 @@
 import bunnyPair from '../../assets/brand/pixel-bunny-pair.png';
 import collectibles from '../../assets/brand/pixel-collectibles-frame.png';
-import { LuArrowDown } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { LuArrowDown, LuArrowRight } from 'react-icons/lu';
+import type { StoreHeroProps } from '../../models/componentProps';
 import '../../styles/hero.css';
 
 // Each viewport shows one existing sprite; CSS positions them independently
@@ -14,7 +16,7 @@ const keepsakes = [
   { name: 'controller', viewBox: '1010 680 526 344' },
 ];
 
-function StoreHero() {
+function StoreHero({ shopLink }: StoreHeroProps) {
   return (
     <section className="store-hero" aria-label="Welcome to Tessera">
       <div className="store-hero-copy">
@@ -25,9 +27,16 @@ function StoreHero() {
         <p className="store-hero-subtitle">
           Vintage finds, records, games &amp; collectibles
         </p>
-        <a className="store-hero-link" href="#catalog">
-          Browse the shelf <LuArrowDown aria-hidden="true" focusable="false" />
-        </a>
+        {shopLink ? (
+          // Home page: send the visitor to the full catalog.
+          <Link className="store-hero-link" to={shopLink}>
+            Browse the shelf <LuArrowRight aria-hidden="true" focusable="false" />
+          </Link>
+        ) : (
+          <a className="store-hero-link" href="#catalog">
+            Browse the shelf <LuArrowDown aria-hidden="true" focusable="false" />
+          </a>
+        )}
       </div>
       <div className="store-hero-art" aria-hidden="true">
         {keepsakes.map(({ name, viewBox }) => (

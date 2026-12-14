@@ -14,7 +14,7 @@ function AppLayout({ children }: AppLayoutProps) {
     <>
       <ScrollToTop />
       <header className="site-header" id="site-top" tabIndex={-1}>
-        <Link className="site-brand" to={PATHS.purchase}>
+        <Link className="site-brand" to={PATHS.home}>
           <img
             className="site-brand-mascots pixel-art"
             src={stitchedHeart}
@@ -27,6 +27,9 @@ function AppLayout({ children }: AppLayoutProps) {
         <CategoryMenu />
         <SearchBox />
         <nav className="site-nav" aria-label="Store navigation">
+          <NavLink className="site-nav-link" to={PATHS.home} end>
+            Home
+          </NavLink>
           <NavLink className="site-nav-link" to={PATHS.purchase} end>
             Shop
           </NavLink>

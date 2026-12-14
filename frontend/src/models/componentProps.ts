@@ -49,3 +49,8 @@ export interface ProductsStatusProps {
   status: ProductsStatus;
   onRetry: () => void;
 }
+
+export interface StoreHeroProps {
+  /** When set, the call to action links to this path instead of the on-page catalog. */
+  shopLink?: string;
+}

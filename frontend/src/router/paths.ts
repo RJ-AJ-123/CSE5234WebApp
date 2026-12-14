@@ -1,4 +1,5 @@
 export const PATHS = {
+  home: '/',
   purchase: '/purchase',
   product: '/purchase/product/:productId',
   seller: '/sellers/:sellerId',
