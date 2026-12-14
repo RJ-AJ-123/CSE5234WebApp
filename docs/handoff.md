@@ -474,3 +474,21 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "start a new thread for architect David. read roles.md, handoff.md, acceptance-status.md first. write docs/architecture.md with mermaid 3 tier diagram and how local map to api gateway, lambda, rds, amplify. then check README like a new computer, setup, .env, schema and seed, test command. commit each, dont push"
+
+### 2026-12-14 05:08 UTC · Frontend Mei · DONE (dev proxy)
+
+**What I did**
+- `npm run dev` can now reach the four local services: `frontend/vite.config.ts` proxies `/api/inventory-management` → `localhost:8081`, `/api/order-processing` → `8080`, `/api/payment` → `8082`, `/api/shipping` → `8083` (the same `/api/*` routes as `nginx.local.conf`). `VITE_API_URL` defaults to `/api` in dev; `DEV_INVENTORY_URL` / `DEV_ORDER_URL` / `DEV_PAYMENT_URL` / `DEV_SHIPPING_URL` in `.env.local` override targets. A down service logs `[dev proxy] ... failed`. Commit `ebdf769`, not pushed.
+- Updated root `README.md` manual setup step 3 (David's section, at the user's request), `frontend/README.md` and `frontend/.env.example`.
+
+**Evidence**
+- Linux copy of the working `frontend/` (Windows `node_modules` cannot run here): `npm test` → `Test Files 5 passed (5)`, `Tests 36 passed (36)`; `tsc -b` OK; `oxlint` exit 0; `vite build` OK.
+- `npx vite` with four stub HTTP servers on 8081/8080/8082/8083: `GET /api/inventory-management/inventory` → inventory stub got `/inventory-management/inventory`; `POST /api/order-processing/order` → order stub got `/order-processing/order`; `POST /api/payment` → `/payment`; `POST /api/shipping` → `/shipping`. With the stubs stopped: HTTP 502 and the `[dev proxy]` log line.
+- Not run against the real Spring Boot services in this session.
+
+**Requests for other roles**
+- @David: please re-check README "Manual setup" step 3 against the fresh-clone flow.
+- @Wang: confirm the dev proxy with the real services (`curl http://localhost:5173/api/inventory-management/inventory`).
+
+**User prompts received in this session** (verbatim)
+- "Mei, add vite dev proxy so npm run dev can reach the 4 local services, update README part David wrote, npm test, commit"
