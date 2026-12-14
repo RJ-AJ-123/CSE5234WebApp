@@ -2,13 +2,13 @@
 
 Code review and defect log for the CSE 5234 final (Option 1). Each finding lists what was wrong, why it matters, the fix, and how QA re-verified it. Raw evidence is in [`docs/test-results/`](test-results/README.md).
 
-Reviewed on 2026-12-14 (UTC) at `main` `237ad6a`.
+Reviewed on 2026-12-14 (UTC) at `main` `237ad6a`; F-3 re-verified at `0676470`.
 
 | ID | Severity | Area / AC | Status |
 | --- | --- | --- | --- |
 | F-1 | High | Order API, unknown product returns 502 (AC-BIZ-5) | Fixed in `3dd859b`, re-verified |
 | F-2 | High | Raw card number and CVV columns in `PAYMENT_INFO` (AC-DATA-4) | Fixed in `3e89c72`, re-verified locally; RDS still open |
-| F-3 | Low | `batch-processor` does not build with Maven older than 3.9 | Open → Qiang |
+| F-3 | Low | `batch-processor` does not build with Maven older than 3.9 | Fixed in `0676470`, re-verified (unit tests for the module still missing) |
 | F-4 | Low | 409 body has no `message` field, unlike 400 (AC-BIZ-5) | Open → Qiang (optional) |
 
 ---
@@ -74,7 +74,14 @@ Reviewed on 2026-12-14 (UTC) at `main` `237ad6a`.
 
 **Impact:** a grader on an older Maven (for example the one bundled with IntelliJ 2022) gets a build failure for this module. The module also has **no tests**.
 
-**Suggested fix (@Qiang):** pin `maven-compiler-plugin` 3.13.0 in the pom, and optionally add a unit test for the batch handler. QA will re-run with Maven 3.8.1 afterwards.
+**Fix** (Backend Qiang, `0676470`): the pom pins `maven-compiler-plugin` **3.15.0** (the version the other services get from `spring-boot-starter-parent` 4.1.1) with `<release>${maven.compiler.release}</release>` (21).
+
+**Re-verification (QA)** on the same machine and the same setup that failed (JDK 25.0.2, Maven 3.8.1), `mvn -B clean package` in `services/batch-processor` ([mvn-batch-processor-after-fix.txt](test-results/mvn-batch-processor-after-fix.txt)):
+- `maven-compiler-plugin:3.15.0:compile` → "Compiling 2 source files with javac [debug release 21]"
+- shaded JAR built, **BUILD SUCCESS**, exit code 0
+- `BatchProcessorHandler.class` has class file major version **65** (Java 21), so a Java 21 Lambda runtime can load it even when it is built with a newer JDK.
+
+**Still open (optional):** the module still has **no unit tests** ("No tests to run."). Suggested to Qiang; does not block the build.
 
 ---
 

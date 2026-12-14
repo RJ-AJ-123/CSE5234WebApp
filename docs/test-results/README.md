@@ -13,6 +13,7 @@ Run on 2026-12-14 (UTC) on the developer's Windows 11 machine, repo `main` at `c
 | ship | `mvn -B test`, JDK 25.0.2, Maven 3.8.1 | **12 passed**, 0 failures, 0 errors, BUILD SUCCESS | [mvn-ship.txt](mvn-ship.txt) |
 | batch-processor | `mvn -B test`, JDK 25.0.2, Maven 3.8.1 | **BUILD FAILURE** (compile: "Source option 5 is no longer supported") | [mvn-batch-processor.txt](mvn-batch-processor.txt) |
 | batch-processor | `mvn -B test` in `maven:3.9-eclipse-temurin-21` (Maven 3.9.16, JDK 21.0.12) | BUILD SUCCESS, **no tests in this module** | [mvn-batch-processor-maven39-jdk21.txt](mvn-batch-processor-maven39-jdk21.txt) |
+| batch-processor (after fix `0676470`) | `mvn -B clean package`, JDK 25.0.2, Maven 3.8.1 | BUILD SUCCESS, compiler plugin 3.15.0, `release 21`, class major version 65; no tests | [mvn-batch-processor-after-fix.txt](mvn-batch-processor-after-fix.txt) |
 
 Totals: frontend 36 tests, backend 56 tests (11 + 27 + 6 + 12), all passing. batch-processor has no tests.
 
@@ -24,7 +25,7 @@ Per test class (from the raw output):
 - payment: `PaymentServiceTest` 6
 - ship: `ShippingLambdaHandlerTest` 5, `ShippingServiceTest` 7
 
-The batch-processor failure with the local Maven 3.8.1 is a build-config issue, not a test failure: the pom does not pin `maven-compiler-plugin`, so old Maven falls back to compiler plugin 3.1, which ignores `maven.compiler.release` and targets Java 5. With Maven 3.9 (the version the project's Dockerfile uses) it builds. Logged as finding F-3 in [../review-findings.md](../review-findings.md).
+The batch-processor failure with the local Maven 3.8.1 is a build-config issue, not a test failure: the pom does not pin `maven-compiler-plugin`, so old Maven falls back to compiler plugin 3.1, which ignores `maven.compiler.release` and targets Java 5. With Maven 3.9 (the version the project's Dockerfile uses) it builds. Logged as finding F-3 in [../review-findings.md](../review-findings.md); fixed by Qiang in `0676470` and re-verified with the same Maven 3.8.1 (row above).
 
 ## Integration demo with database state (AC-INT-1, AC-INT-2, AC-TEST-3)
 
