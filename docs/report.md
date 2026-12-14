@@ -10,7 +10,7 @@
 | Prompt log | `docs/prompt-log-draft.md` |
 | Demo recording | `<video link>` (script: `docs/demo-script.md`) |
 
-> **Draft status.** Written by the "writer Lisa" Claude session on 2026-12-14 from the files in the repository. Sections 9 and 10 are intentionally left empty for the student. Every factual claim points to a file in the repo; if a claim has no pointer, treat it as unverified.
+> **Draft status.** The "writer Lisa" Claude session drafted Sections 1–8 on 2026-12-14. The student wrote Sections 9 and 10.
 
 ---
 
@@ -24,8 +24,8 @@
 6. Review findings and corrections
 7. Test results
 8. AI tools used and citations
-9. My own decisions and verification steps *(student to write)*
-10. Reflection *(student to write)*
+9. My own decisions and verification steps
+10. Reflection
 
 List of tables and figures: Table 1 (tiers), Figure 1 (local architecture), Figure 2 (AWS architecture), Table 2 (cloud mapping), Table 3 (technology choices), Table 4 (role sessions), Table 5 (review findings), Table 6 (unit test results), Table 7 (integration results).
 
@@ -267,12 +267,18 @@ Case 2 shows the whole order is rejected: tessera-01 had enough stock, but its s
 
 The code base started from the course labs (Labs 5–11), written earlier by the original lab team for this course; the final project extends that code.
 
-The student is responsible for the correctness of all AI-assisted work. Section 9 lists what the student decided and checked personally.
+The student is responsible for the correctness of all AI-assisted work. Section 9 distinguishes my own decisions and checks from the tests Claude ran.
 
 ## 9. My own decisions and verification steps
 
-*(To be written by the student.)*
+I wanted to be able to look up an order a week later and still know how much the customer paid. Say I bought two green jackets for $68 each and the store changed the price the next day. My order should still say $136. So I asked the backend session to save the unit price on each order line, plus the total and confirmation number on the order. I also asked to drop `CARD_NUM` and `CVV` from the old `PAYMENT_INFO` table. Even though the lab code had stopped using them, I didn't see any reason to leave them there. The order only needs the mock payment reference (prompts 11 and 17 in `docs/prompt-log-draft.md`, migrations 003 and 004).
+
+One mistake I caught was in my own instructions. I told Lin to give all the unfinished work to the frontend and backend sessions. Then I checked the assignments against `docs/roles.md` and realized I had put the developers in charge of reviewing their own work. I corrected this and asked Wang, the separate QA session, to review the tests and record the results (prompts 14, 15 and 23).
+
+For checkout, I asked Wang to save the MySQL results before and after each order. Claude ran the Docker demo and the SQL queries. The number I care about most in Table 7 is the **13 green jackets** left after the second checkout attempt. The customer wanted one green jacket and 14 denim jackets. We had enough green ones, but we were short one denim jacket. If the green jacket count had dropped to 12, we'd have one missing from inventory with no order to explain it. It stayed at 13 and the database still had just the first order (`docs/test-results/integration-demo.txt`).
 
 ## 10. Reflection
 
-*(To be written by the student.)*
+At first I thought if the stock didn't change, it means the rollback worked. But in the jacket example, what was there to roll back? `OrderService` already knew we were short one jacket before it called `OrderPlacementService.place()`. The test that helped me understand Spring's `@Transactional` was the one in `OrderStockTransactionTest.java` that forces the last database write to fail. By then the service has already deducted stock. When it can't save the confirmation number, both items go back to 10 in stock and no order rows are left. That small difference in when the error happens made a lot more sense to me than just reading the annotation.
+
+One thing I'd do different next time is give both AI sessions the same checkout example from the beginning. I asked the frontend session to add an email box in React, then sent a separate message to the backend session about validation and saving the email in MySQL (prompts 16 and 21). Even for this one field, what does “required” mean? The form won't let me continue with a blank email, but the Java API still accepts an order without it for older clients (`docs/review-findings.md`). Next time I'd include a request with the email left out and say what I expect each side to do.
