@@ -1,37 +1,38 @@
-import personalImage1 from '../assets/static_image/personal_img1.png';
-import yujieAvatar from '../assets/static_image/yujie-yang-avatar.svg';
-import yuhanAvatar from '../assets/static_image/yuhan-zhou.jpg';
+import bunnyBlack from '../assets/brand/pixel-bunny-black.png';
+import bunnyWhite from '../assets/brand/pixel-bunny-white.png';
+import scarecrow from '../assets/brand/pixel-scarecrow.png';
 
-// Use imported assets or web URLs for imageUrl, not Windows filesystem paths.
+// Fictional leadership team for the demo store. Names, emails and histories are
+// made up, and avatars are store mascots, so no real person's details appear here.
 export const EXECUTIVES = [
   {
     id: 'member-1',
-    name: 'Yuxiang Duan',
-    email: 'duan.373@osu.edu',
-    jobTitle: 'Software Engineer',
-    education: 'Ohio State University, B.S. Computer Science',
-    experience: 'Developed an e-commerce website using React and TypeScript, including product browsing, a shopping cart, checkout forms, and responsive page layouts.',
-    passion: 'Building scalable web applications and solving complex problems.',
-    imageUrl: personalImage1,
+    name: 'Rowan Hale',
+    email: 'rowan.hale@example.com',
+    jobTitle: 'Chief Executive Officer',
+    education: 'B.A. Business Administration, Lakeshore State University (fictional)',
+    experience: 'Ran a weekend vintage market stall for eight years before founding Tessera to bring the same curated finds online.',
+    passion: 'Tracking down rare pressings and giving forgotten pieces a second life.',
+    imageUrl: bunnyBlack,
   },
   {
     id: 'member-2',
-    name: 'Yujie Yang',
-    email: 'yang.6467@osu.edu',
-    jobTitle: 'Software Engineer',
-    education: 'Ohio State University, B.S. Computer Science',
-    experience: 'Developed a consistent, responsive footer for a React and TypeScript e-commerce website, integrating shared navigation, store branding, and accessible links across the shopping and checkout pages.',
-    passion: 'Building intuitive web interfaces and creating consistent, accessible experiences across devices.',
-    imageUrl: yujieAvatar,
+    name: 'Mara Quill',
+    email: 'mara.quill@example.com',
+    jobTitle: 'Chief Technology Officer',
+    education: 'B.S. Computer Science, Northfield Institute of Technology (fictional)',
+    experience: 'Built storefronts and inventory systems for small online shops, focusing on reliable checkout and fast, accessible pages.',
+    passion: 'Making web shopping simple, accessible and trustworthy on every device.',
+    imageUrl: bunnyWhite,
   },
   {
     id: 'member-3',
-    name: 'Yuhan Zhou',
-    email: 'zhou.4543@osu.edu',
-    jobTitle: 'Software Engineer',
-    education: 'Ohio State University, B.S. Computer Science',
-    experience: 'Research assistant in the AIMed lab.',
-    passion: 'Being a good hacker.',
-    imageUrl: yuhanAvatar,
+    name: 'Theo Marsh',
+    email: 'theo.marsh@example.com',
+    jobTitle: 'Head of Sourcing',
+    education: 'B.A. Art History, Riverbend College (fictional)',
+    experience: 'Spent ten years buying and grading secondhand records, games and clothing for resale shops.',
+    passion: 'Finding fair prices for collectors and keeping good things out of landfill.',
+    imageUrl: scarecrow,
   },
 ];

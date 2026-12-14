@@ -76,3 +76,15 @@
 .executive-placeholder {
   color: var(--color-muted);
 }
+
+.about-team-note {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--size-meta);
+}
+
+/* Mascot sprites keep their whole figure visible instead of being cropped. */
+.executive-photo.pixel-art {
+  object-fit: contain;
+  background: var(--color-bg);
+}

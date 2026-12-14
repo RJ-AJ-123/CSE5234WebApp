@@ -49,6 +49,9 @@ function AboutUsPage() {
 
           <section className="about-section" aria-labelledby="about-team-heading">
             <h2 id="about-team-heading">MEET OUR EXECUTIVES</h2>
+            <p className="about-team-note">
+              Our leadership team is fictional: this is a demo store, and these profiles are sample data.
+            </p>
             <ul className="executive-grid">
               {EXECUTIVES.map((member, index) => {
                 const displayName = member.name || `Team Member ${index + 1}`;
@@ -57,9 +60,9 @@ function AboutUsPage() {
                   <li key={member.id} className="executive-card">
                     {member.imageUrl ? (
                       <img
-                        className="executive-photo"
+                        className="executive-photo pixel-art"
                         src={member.imageUrl}
-                        alt={`Avatar of ${displayName}`}
+                        alt={`Mascot avatar for ${displayName}`}
                         width="256"
                         height="256"
                         loading="lazy"
