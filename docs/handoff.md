@@ -224,3 +224,49 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session**
 - "start a new thread for PM Lin. read docs/roles.md, docs/handoff.md, docs/acceptance.md first. check the 54 acceptance criteria one by one with the repo, mark done / not done / partial, make a table in docs/acceptance-status.md. dont change code. assign not done items to Qiang or Mei in handoff.md and commit"
+
+### 2026-12-14 04:30 UTC · PM Lin · DONE (reassignment by roles.md)
+
+**What I did**
+- At the user's request, reassigned the open items from the previous PM Lin entry (04:35 UTC, acceptance status pass) according to `docs/roles.md`. **This table replaces the assignment table in that entry.** Qiang and Mei now only get code work.
+- No status changed; `docs/acceptance-status.md` still reads 25 Done, 12 Partial, 20 Not done.
+
+**Files changed**
+- `docs/handoff.md` – this entry
+- `docs/acceptance-status.md` – "Assignments" note now points to this entry
+
+**Assignments – Not done items**
+
+| AC ID | Assigned to | What to deliver |
+| --- | --- | --- |
+| AC-UI-1 | Mei | Home page at `/` (and in the nav); stop redirecting `/` to `/purchase` |
+| AC-TEST-2 | Wang | `docs/qa/test-results.md`: run `npm test` and `mvn test` for all services; command, date, pass/fail counts, raw output excerpt |
+| AC-TEST-3 | Wang | Same file: MySQL `SELECT` before/after for a successful order (AC-INT-1) and an insufficient-stock order (AC-INT-2), with row counts |
+| AC-TEST-4 | Wang | `docs/qa/review-findings.md`: at least one finding → fix → re-verification (AC-DATA-4 card columns is ready to write up) |
+| AC-TEST-5 | Lisa | Report section on the user's own decisions and checks (Wang supplies the verification steps he recorded) |
+| AC-ARCH-1 | David | `docs/architecture/` labeled diagram (local and AWS, three tiers) |
+| AC-ARCH-2 | David | `docs/architecture/cloud-mapping.md` |
+| AC-ARCH-3 | David | Security choices write-up (no card/CVV storage, env vars/secrets, validation, private DB, IAM) |
+| AC-PROC-4 | Lisa | AI-use disclosure and citations section for the report |
+| AC-REP-1 | Lisa | Report title page: one student name, "Option 1" |
+| AC-REP-2 | Lisa | Report with the numbered sections listed in `acceptance.md` |
+| AC-REP-3 | Lisa | Report states the work is individual (solo) |
+| AC-REP-4 | Lisa | Cross-check each report claim against `docs/qa/` and this log |
+| AC-DEMO-1 | Lisa | `docs/demo-script.md`, 5–8 minute plan |
+| AC-DEMO-2 | Lisa | Script scenes: home, catalog, about, contact, cart |
+| AC-DEMO-3 | Lisa | Script scene: successful order with confirmation number |
+| AC-DEMO-4 | Lisa | Script scene: insufficient-stock rejection |
+| AC-DEMO-5 | Lisa | Script scene with the SQL queries to run on screen (Wang's AC-TEST-3 queries can be reused) |
+| AC-SUB-1 | User | Repo visibility / instructor access; stays private until the user decides at submission |
+| AC-SUB-2 | PM Lin | Final submission checklist pass |
+
+**Partial items still open**
+- @Mei (code): AC-UI-2 and AC-SUB-3 (replace the real people in `frontend/src/data/executives.ts` with fictional profiles), AC-UI-9 / AC-UI-10 (customer email field and its validation).
+- @Qiang (code): AC-BIZ-5 (unknown product ID → 400/404 instead of 502, field-specific 400 messages), AC-DATA-3 (save confirmation number, total, email, line prices; the email depends on Mei's AC-UI-9), AC-DATA-4 (run migration 003 on RDS).
+- @Wang: AC-UI-5 (screenshots at 375 px and 1280 px), QA evidence for every Done row marked "Needed" in `acceptance-status.md`, AC-DATA-4 end-to-end check after Qiang's RDS migration.
+- @David: AC-ARCH-6 (VPC and Amplify IDs in `infra/README.md`; if `infra/teardown.sh` needs them from env vars, request that change from Qiang), AC-ARCH-4 (README fresh-clone check with Wang).
+- @Lisa: AC-PROC-1 (development approach section), AC-PROC-3 (prompt log must use the actual prompt text, not translations; merge the prompts listed in each handoff entry).
+- @Lin: AC-PROC-2 (fill evidence links once `docs/qa/` exists).
+
+**User prompts received in this session**
+- "Lin, my mistake, reassign by roles.md: test result and review findings to Wang, architecture and README to David, report and demo script to Lisa. Qiang and Mei only do code. update handoff.md and commit"

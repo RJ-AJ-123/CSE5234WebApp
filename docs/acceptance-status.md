@@ -130,4 +130,4 @@
 
 ## Assignments
 
-Not-done items are assigned in the PM Lin entry of `docs/handoff.md` (2026-12-14 04:35 UTC), as the user asked, to Qiang or Mei. AC-SUB-1 (repo visibility) is the user's decision and AC-SUB-2 is PM Lin's final pass, so those two are not assigned to an engineer.
+Not-done and partial items are assigned by role (`docs/roles.md`) in the PM Lin reassignment entry of `docs/handoff.md` (2026-12-14 04:30 UTC), which replaces the earlier 04:35 assignment table. Qiang and Mei only get code work. AC-SUB-1 (repo visibility) is the user's decision and AC-SUB-2 is PM Lin's final pass.
