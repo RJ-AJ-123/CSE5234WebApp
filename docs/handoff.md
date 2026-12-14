@@ -313,3 +313,51 @@ Every role session appends an entry here when it finishes, or when its context i
 
 **User prompts received in this session** (verbatim)
 - "start a new thread for frontend Mei. read roles.md, handoff.md, acceptance-status.md first. do your items: make a real home page at / not redirect, change about us to fictional people and remove real name email photo, add customer email to checkout with validation. run npm test, commit after each item, dont push"
+
+### 2026-12-14 04:45 UTC · Backend Qiang · DONE (order persistence, error codes, transaction)
+
+**What I did**
+- AC-DATA-3: every new order now saves `CUSTOMER_ORDER.CONFIRMATION_NUMBER` (`CONF-` + zero-padded order ID, written in the checkout transaction), `TOTAL_PRICE` and `CUSTOMER_EMAIL`; every line saves `UNIT_PRICE` (catalog price at checkout) and `LINE_TOTAL`. New migration `004_order_totals.sql`.
+- AC-DATA-3 / Mei's request: `ShippingRequest` accepts `shipping.email` (sent by the frontend since `354ab33`). Malformed email → 400, same rule as the frontend form. Optional, so older clients still work.
+- AC-BIZ-5: an unknown product ID in an order now returns **400** `{"message": "Product not found: <id>", "productId": "<id>"}` before any stock change or payment, instead of 502. Only an unreachable or failing inventory service still gives 502.
+- AC-INT-3: confirmed the checkout is one transaction (`OrderPlacementService.place`, `@Transactional`: stock deduction, payment call, `SHIPPING_INFO`, `CUSTOMER_ORDER`, confirmation number, line items) and added two tests that pin it down. Both tests fail when `@Transactional` is removed (checked locally, then restored).
+- Commits (local, not pushed): `f3c72f2` (save number/total/prices + migration 004), `3dd859b` (unknown product → 400), `c2e09b4` (line-ending fix for two files in `3dd859b`, no content change), `64c2d69` (transaction tests), `b8987c2` (customer email).
+
+**Files changed**
+- `services/database/migrations/004_order_totals.sql` – new: adds `CONFIRMATION_NUMBER`, `CUSTOMER_EMAIL`, `TOTAL_PRICE`, `UNIT_PRICE`, `LINE_TOTAL` and `UK_ORDER_CONFIRMATION` if missing; backfills missing confirmation numbers (`CONF-000001` …); never overwrites existing numbers; does not guess old prices (they stay NULL). Safe to rerun.
+- `services/database/README.md` – documents 004 and the new saved columns
+- `services/order-processing/src/main/...`: `OrderRepository` (priced `OrderLine`, total, email, confirmation number), `OrderMapper.java/.xml` (new columns, `setConfirmationNumber`), `OrderPlacementService`, `OrderService` (400 for unknown product, email check), `InventoryClient` (404 → `ProductNotFoundException`), `OrderRequest` (`ShippingRequest.email`)
+- `services/order-processing/README.md` – error codes and transaction boundary
+- Tests (user asked for them in this session; `roles.md` gives test files to Wang): `OrderStockTransactionTest` (+3: saved number/total/prices/email, one-transaction visibility, last-write failure rollback), `OrderServiceTest` (+2: unknown product 400, email), new `InventoryClientTest` (3: 200 / 404 / 500 mapping), `ShippingEventPublisherTest` and `checkout-schema.sql` updated for the new fields.
+
+**Evidence**
+- `mvn -B test` in `services/order-processing`, JDK 21.0.13, Maven 3.9.11: before my changes 19 tests, BUILD SUCCESS. After each commit: 20 → 24 → 26 → 27 tests, 0 failures, 0 errors, BUILD SUCCESS (OrderStockTransactionTest 10, OrderServiceTest 13, InventoryClientTest 3, ShippingEventPublisherTest 1).
+- Mutation check: with `@Transactional` commented out in `OrderPlacementService` and `OrderRepository`, `stockPaymentAndOrderRowsRunInOneTransactionThatOthersCannotSeeUntilCommit` and `failureOnTheLastWriteRollsBackStockShippingOrderAndLines` both FAIL (2 of 2). Restored afterwards.
+- MySQL 8.0.46, throwaway local instance (not the compose DB, not RDS):
+  - `schema.sql` + `seed.sql`, 2 orders without number + 1 legacy order `LEGACY-77`; ran 004 twice → OK; result `CONF-000001`, `CONF-000002`, `LEGACY-77` kept; totals stay NULL.
+  - Insert shaped like the new mapper → `CONF-000004`, `TOTAL_PRICE 44.50`; line `UNIT_PRICE 12.00`, `LINE_TOTAL 36.00`.
+  - Old layout without the five columns → 004 twice OK; columns and `UK_ORDER_CONFIRMATION` added; old order got `CONF-000001`, `CUSTOMER_EMAIL` NULL.
+
+**Where to run migration 004 / 003**
+- Could not check whether the AWS RDS database still exists: this session has no working AWS credentials (`aws rds describe-db-instances` → `InvalidClientTokenId`). Nothing was changed on AWS.
+- Per the user's instruction: if RDS was torn down, run everything locally. The local Docker DB is built from `schema.sql`, which already has all these columns, so a fresh `docker compose up` needs no migration. For an existing local volume with old orders, 004 only backfills confirmation numbers (optional): `docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < services/database/migrations/004_order_totals.sql`.
+- If RDS still exists: run 003 then 004 by hand, only after the user says so.
+
+**Acceptance criteria moved**
+- AC-DATA-3: Partial → Done (code + migration + tests; needs Wang's real-DB check)
+- AC-BIZ-5: Partial → Partial (unknown product fixed; still open: 400 messages per field instead of per group, a payment-service 400 reported as 402, no 503 path)
+- AC-INT-3: Done, now with explicit transaction tests
+- AC-DATA-6: the `UNIQUE(CONFIRMATION_NUMBER)` column is now filled for new orders
+
+**What is left**
+- AC-BIZ-5 remaining gaps listed above.
+- AC-DATA-4 / 004 on RDS: only if RDS still exists and the user approves.
+
+**Requests for other roles**
+- @Wang: real MySQL check after one order: `SELECT CONFIRMATION_NUMBER, CUSTOMER_EMAIL, TOTAL_PRICE FROM CUSTOMER_ORDER ORDER BY ID DESC LIMIT 1;` and the line rows; POST an order with an unknown product ID and expect 400. Review the test files I changed.
+- @Mei: a 400 for an unknown product has `message` "Product not found: <id>" and `productId`; `api/order.ts` already shows `message` for 400.
+- @Lin: update AC-DATA-3 / AC-BIZ-5 status.
+
+**User prompts received in this session**
+- "start a new thread for backend Qiang. read roles.md, handoff.md, acceptance-status.md first. do your items: save confirmation number, total and unit price into database with a migration, return 400 or 404 not 502 when product id not exist, and make sure order is one transaction with a test. run mvn test, commit after each item, dont push"
+- "那条"在 RDS 上执行 migration 003"要先确认 AWS 上的数据库还在不在。如果已经 teardown 了，只在本地 Docker 跑就行，作业允许全部本地运行" (written in the earlier Qiang thread, passed on to this session)
